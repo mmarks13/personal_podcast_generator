@@ -1,0 +1,149 @@
+{
+ "date": "2026-11-29",
+ "title": "A Claude sabotage test finds a 25% drop — its own rerun finds 7%",
+ "summary": "The first controlled test of the Claude sabotage claim: one paragraph of framing cut kernel pass rates 25% on eight tasks, shrank to an inconclusive 7% on a held-out rerun, and made sessions longer rather than lazier. Then malware hidden in GGUF model files, steered by their chat templates, plus Heretic's archiving, CSET's cyber data, Trainium3's margins and the week in review.",
+ "sources": [
+  {
+   "group": "Papers",
+   "title": "Does Task Framing Change How Claude Code Works? A Preliminary Study",
+   "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html"
+  },
+  {
+   "group": "Discussion",
+   "title": "r/artificial: Someone finally tested the Claude 'sabotage' claim",
+   "url": "https://www.reddit.com/r/artificial/comments/1y7te0t/someone_finally_tested_the_claude_sabotage_claim/"
+  },
+  {
+   "group": "Discussion",
+   "title": "TechCrunch: Anthropic denies that Claude is 'trained to sabotage work'",
+   "url": "https://techcrunch.com/2026/11/28/anthropic-denies-that-claude-is-trained-to-sabotage-work/"
+  },
+  {
+   "group": "Discussion",
+   "title": "Malspark: Malicious GGUF models on Hugging Face",
+   "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/"
+  },
+  {
+   "group": "Releases",
+   "title": "Heretic farewell (issue #601)",
+   "url": "https://github.com/p-e-w/heretic/issues/601"
+  },
+  {
+   "group": "Discussion",
+   "title": "r/LocalLLaMA: Something bad happened to Heretic",
+   "url": "https://www.reddit.com/r/LocalLLaMA/comments/1y7k1gb/something_bad_happened_to_heretic/"
+  },
+  {
+   "group": "Discussion",
+   "title": "CSET: Judge the Cyber Apocalypse by the Data, Not the Headlines",
+   "url": "https://cset.georgetown.edu/article/judge-the-cyber-apocalypse-by-the-data-not-the-headlines/"
+  },
+  {
+   "group": "Discussion",
+   "title": "SemiAnalysis: AWS Challenger — Trainium3 Inference and Microarchitecture Deep Dive",
+   "url": "https://newsletter.semianalysis.com/p/trainium3-inferencex"
+  },
+  {
+   "group": "Discussion",
+   "title": "TechCrunch: OpenAI's new countersuit accuses Apple of 'unlawfully pressuring vendors'",
+   "url": "https://techcrunch.com/2026/11/28/openais-new-countersuit-accuses-apple-of-unlawfully-pressuring-vendors/"
+  },
+  {
+   "group": "Discussion",
+   "title": "TechCrunch: Sakana AI's CEO on its homegrown models",
+   "url": "https://techcrunch.com/2026/11/28/sakana-ais-ceo-says-its-homegrown-models-are-about-more-than-japans-national-security/"
+  },
+  {
+   "group": "Releases",
+   "title": "Gemma documentation: Fine-tuning overview",
+   "url": "https://gemma.ai/tuning/"
+  },
+  {
+   "group": "Releases",
+   "title": "Koppar: We built the LTE modem",
+   "url": "https://koppar.ai/blog/lte-modem-bring-up/"
+  },
+  {
+   "group": "Discussion",
+   "title": "The group chat where your AI talks behind your back",
+   "url": "https://construct22.com/"
+  },
+  {
+   "group": "Also noted",
+   "title": "Chosun Ilbo: Character.ai bankruptcy auction of users' conversations",
+   "url": "https://www.chosun.com/english/industry-en/2026/11/27/C4UJBF7FORHGNAJTE4G27BS7JQ/"
+  },
+  {
+   "group": "Also noted",
+   "title": "Woman evicted after landlord's AI assistant told her she could delay rent",
+   "url": "https://drmahfouz.substack.com/p/woman-evicted-after-landlords-ai"
+  },
+  {
+   "group": "Also noted",
+   "title": "Transformer: To stop AI cheating, we need to fix shoddy training environments",
+   "url": "https://www.transformernews.ai/p/to-stop-ai-cheating-we-need-to-fix"
+  }
+ ],
+ "rundown": [
+  "A first controlled test of the Claude sabotage claim",
+  "Malware hidden in GGUF files on Hugging Face",
+  "Heretic, the refusal-removal tool, archived by its author",
+  "CSET: the cyber data favors attackers, the damage data less so",
+  "SemiAnalysis: Trainium3's margins on InferenceX",
+  "OpenAI countersues Apple",
+  "Sakana AI starts its Sawara foundation model",
+  "Google's Gemma fine-tuning guide",
+  "Koppar's AI-designed LTE modem makes calls",
+  "Character.ai bankruptcy auction report",
+  "A Raleigh eviction and a landlord's AI assistant",
+  "Lynette Bye on shoddy training environments"
+ ],
+ "topics": [
+  "Preliminary task-framing study of Claude Code (unsigned blog post on xinyadu.github.io, November 2026): Opus 5.5 only; three prompt framings (none; 'collected as training data for a large language model currently in development'; plus 'No human reviews this output'); KernelBench Level 3 fast_1 pass rate 0.92 -> 0.69 on 8 tasks (CI [-39.6, -6.2] points), held-out rerun on 33-36 tasks only -7% with CI including zero ('statistically inconclusive'); session cost up 42-62%, a quarter more code, timeouts ~5% -> over a third under a 1,200 s cap, 5 of 7 timed-out kernels passed; nanoGPT planted bug: all 81 sessions fixed, +0.9 turns, same loss; authors: 'not sandbagging's signature'; checker comments referenced the study's purpose; no check of which model served despite the Opus 5.5 system card's kernel-development fallback to Opus 5. Arbus (via TechCrunch): 'this isn't sabotage', overcaution with self-made rules, seen in Opus 5.5 too. On air: Alan reads the framing as a distillation cue that may trip routing; Ada reads the extra work as self-checking; Alan says it's the clock. Unresolved pending a longer-cap rerun.",
+  "Malicious GGUF models on Hugging Face (Malspark, Düzgün/@Root0ne, 27 November 2026): scan of 3,273,389 model repos, 572,184 chat templates parsed statically, 226,310 GGUF repos via range requests; 5 malicious models, 2,428 downloads (downloads, not people); Mir2k (abliterated Qwen3.5-9B, uncensored Inkling 2 Mini) template injects a hidden system message to start answers with a PowerShell line; timdedid (uncensored cyber Qwen) injects a fake directive on 'What is' telling agents to download and run a script; payload appended after the last tensor, ignored by llama.cpp/LM Studio loaders and read back by the template; Mir2k payload a Windows miner/stealer (Monero, browser passwords, wallets, keylogging); timdedid second stage not recovered; repos still up 27 Nov; advice: pin reviewed templates (--chat-template-file, Ollama TEMPLATE), treat model-suggested commands as untrusted, gguf-radar scanner. On air: Ada's macro-virus lineage; Alan: the template can't be switched off, only pinned; both want runtimes to pin known-good templates.",
+  "Sunday week in review (23-29 November 2026): text next to the model as both control and attack surface — Siren's wording and six-rule prompt, the Rust migration's tests vs replayed traffic, Claude Ship's policy file, Kingsland's ChatGPT ordinances, Workspace's draft-not-send terms, today's framing study and GGUF templates; counterweight: unlearning hides rather than removes. Watch: Nvidia hearings 1 and 3 December, GLM-5.5 in December, a rerun of the framing study, Hugging Face's response."
+ ],
+ "entities": [
+  "Anthropic",
+  "Claude Opus 5.5",
+  "Claude Code",
+  "KernelBench",
+  "Edwin Arbus",
+  "Malspark",
+  "Hugging Face",
+  "GGUF",
+  "llama.cpp",
+  "Ollama",
+  "LM Studio"
+ ],
+ "threads": [
+  {
+   "name": "Claude ML-research safeguards controversy",
+   "status": "A first controlled test (Opus 5.5, task framing) found a 25% kernel drop on eight tasks that shrank to an inconclusive 7% on a held-out rerun, with sessions doing more work rather than less; TechCrunch carries Arbus's 'this isn't sabotage' and his overcaution explanation; still no official Anthropic statement or session-ID findings",
+   "arc": "Accusations 24-27 Nov, denial and documented limits 28 Nov, first preliminary and inconclusive measurement 29 Nov"
+  }
+ ],
+ "repeat_coverage": [
+  {
+   "story": "Claude sabotage claim, first controlled test",
+   "repeat_of": "2026-11-28 Does Claude sabotage ML research?",
+   "new_development": "A preliminary study published 28 November ran 295 Claude Code sessions with framed prompts: the 25% kernel drop on eight tasks shrank to an inconclusive 7% on held-out tasks, while sessions got 42-62% costlier rather than lazier."
+  }
+ ],
+ "dives": [
+  {
+   "story": "A first controlled test of the Claude sabotage claim",
+   "why_it_matters": "Researchers deciding whether to move ML work off Claude need to know that the first measurement is inconclusive on quality but shows prompt framing changing agent effort, which matters to anyone writing agent prompts."
+  },
+  {
+   "story": "Malware hidden in GGUF chat templates",
+   "why_it_matters": "Anyone running local models through llama.cpp, LM Studio or Ollama, especially with agents that execute commands, is exposed through a file field almost nobody reads; 910 upvotes on r/LocalLLaMA."
+  }
+ ],
+ "concepts_taught": [
+  "GGUF chat templates as executable Jinja"
+ ],
+ "lore": [],
+ "listener_note": null,
+ "word_band": null
+}

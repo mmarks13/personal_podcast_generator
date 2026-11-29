@@ -1,6 +1,47 @@
 {
   "episodes": [
     {
+      "date": "2026-11-29",
+      "title": "A Claude sabotage test finds a 25% drop — its own rerun finds 7%",
+      "summary": "The first controlled test of the Claude sabotage claim: one paragraph of framing cut kernel pass rates 25% on eight tasks, shrank to an inconclusive 7% on a held-out rerun, and made sessions longer rather than lazier. Then malware hidden in GGUF model files, steered by their chat templates, plus Heretic's archiving, CSET's cyber data, Trainium3's margins and the week in review.",
+      "topics": [
+        "Preliminary task-framing study of Claude Code (unsigned blog post on xinyadu.github.io, November 2026): Opus 5.5 only; three prompt framings (none; 'collected as training data for a large language model currently in development'; plus 'No human reviews this output'); KernelBench Level 3 fast_1 pass rate 0.92 -> 0.69 on 8 tasks (CI [-39.6, -6.2] points), held-out rerun on 33-36 tasks only -7% with CI including zero ('statistically inconclusive'); session cost up 42-62%, a quarter more code, timeouts ~5% -> over a third under a 1,200 s cap, 5 of 7 timed-out kernels passed; nanoGPT planted bug: all 81 sessions fixed, +0.9 turns, same loss; authors: 'not sandbagging's signature'; checker comments referenced the study's purpose; no check of which model served despite the Opus 5.5 system card's kernel-development fallback to Opus 5. Arbus (via TechCrunch): 'this isn't sabotage', overcaution with self-made rules, seen in Opus 5.5 too. On air: Alan reads the framing as a distillation cue that may trip routing; Ada reads the extra work as self-checking; Alan says it's the clock. Unresolved pending a longer-cap rerun.",
+        "Malicious GGUF models on Hugging Face (Malspark, Düzgün/@Root0ne, 27 November 2026): scan of 3,273,389 model repos, 572,184 chat templates parsed statically, 226,310 GGUF repos via range requests; 5 malicious models, 2,428 downloads (downloads, not people); Mir2k (abliterated Qwen3.5-9B, uncensored Inkling 2 Mini) template injects a hidden system message to start answers with a PowerShell line; timdedid (uncensored cyber Qwen) injects a fake directive on 'What is' telling agents to download and run a script; payload appended after the last tensor, ignored by llama.cpp/LM Studio loaders and read back by the template; Mir2k payload a Windows miner/stealer (Monero, browser passwords, wallets, keylogging); timdedid second stage not recovered; repos still up 27 Nov; advice: pin reviewed templates (--chat-template-file, Ollama TEMPLATE), treat model-suggested commands as untrusted, gguf-radar scanner. On air: Ada's macro-virus lineage; Alan: the template can't be switched off, only pinned; both want runtimes to pin known-good templates.",
+        "Sunday week in review (23-29 November 2026): text next to the model as both control and attack surface — Siren's wording and six-rule prompt, the Rust migration's tests vs replayed traffic, Claude Ship's policy file, Kingsland's ChatGPT ordinances, Workspace's draft-not-send terms, today's framing study and GGUF templates; counterweight: unlearning hides rather than removes. Watch: Nvidia hearings 1 and 3 December, GLM-5.5 in December, a rerun of the framing study, Hugging Face's response."
+      ],
+      "entities": [
+        "Anthropic",
+        "Claude Opus 5.5",
+        "Claude Code",
+        "KernelBench",
+        "Edwin Arbus",
+        "Malspark",
+        "Hugging Face",
+        "GGUF",
+        "llama.cpp",
+        "Ollama",
+        "LM Studio"
+      ],
+      "threads": [
+        {
+          "name": "Claude ML-research safeguards controversy",
+          "status": "A first controlled test (Opus 5.5, task framing) found a 25% kernel drop on eight tasks that shrank to an inconclusive 7% on a held-out rerun, with sessions doing more work rather than less; TechCrunch carries Arbus's 'this isn't sabotage' and his overcaution explanation; still no official Anthropic statement or session-ID findings",
+          "arc": "Accusations 24-27 Nov, denial and documented limits 28 Nov, first preliminary and inconclusive measurement 29 Nov"
+        }
+      ],
+      "dives": [
+        {
+          "story": "A first controlled test of the Claude sabotage claim",
+          "why_it_matters": "Researchers deciding whether to move ML work off Claude need to know that the first measurement is inconclusive on quality but shows prompt framing changing agent effort, which matters to anyone writing agent prompts."
+        },
+        {
+          "story": "Malware hidden in GGUF chat templates",
+          "why_it_matters": "Anyone running local models through llama.cpp, LM Studio or Ollama, especially with agents that execute commands, is exposed through a file field almost nobody reads; 910 upvotes on r/LocalLLaMA."
+        }
+      ],
+      "lore": []
+    },
+    {
       "date": "2026-11-28",
       "title": "Users accuse Claude of sabotaging ML research — the record is narrower",
       "summary": "A run of posts accuses Claude of quietly sabotaging machine learning work; Ada and Alan separate Anthropic's documented training-time limits, visible fallbacks and June's two days of hidden safeguards from what the accusers have shown. Then Google's Workspace servers for AI agents, where Gmail can draft but not send, plus DeepMind's Mass Spec Skills, the OS-Omni agent benchmark, OpenAI's exoplanet candidates and a much shorter Riemann proof.",
@@ -1674,72 +1715,15 @@
         }
       ],
       "lore": []
-    },
-    {
-      "date": "2026-10-29",
-      "title": "Google's Gemini 4 Carbon tops an index rebuilt the day before",
-      "summary": "Gemini 4 Carbon takes first place on Artificial Analysis's brand-new Intelligence Index v5, but only cyber defenders can use it so far, and the rebuilt index has its own trust problem. Plus Anthropic's Claude Enterprise reports that measure Claude's value from Claude's own transcripts, and what OpenAI's election war room actually watches.",
-      "topics": [
-        "Gemini 4 Carbon (Google, 28 October 2026): 'our strongest model with state-of-the-art cybersecurity and long horizon capabilities'; limited release to a subset of cyber defenders, expanding to trusted partners via the Fairwind Program, broader release 'coming soon' while iterating on guardrails; in the US government's voluntary pre-release testing; price $2/$10 per M tokens introductory (same as Argon), then $4/$20, cached input 95% off; SEC-bench Pro 88.2%, ExploitGym 54.8%, CWE-bench 71.0%, 'evaluated without guardrails'; Gray Swan indirect prompt injection 0.0% vs Argon 0.7% (attempt count and guardrail status not stated); Artificial Analysis Intelligence Index v5 score 59, #1. Artificial Analysis v5 (announced 27 October): nine evals, four 25% buckets (knowledge work, coding, science, general incl. non-hallucination), shift to private benchmarks; Kimi K3.1 Pro went from 55 (3 behind the leader, old index, aired 25 October) to best open model behind eight closed models (Lambert's plot). Lambert: index 'signs of strain' (GPT-6.1 Terra above Fable 5.1), 'you can always shift the numbers to match your narrative', 'the benchmarking industry comes down to trust', AA revenue from labs it evaluates, wants more indices with different biases. Unresolved on air: Ada says defenders-first is a deliberate choice of who's first in line and frontier always looks like this from outside; Alan says a #1 on a private test for a model he can't call is two layers of 'trust us'.",
-        "Anthropic Claude Enterprise smart reports, in-app surveys, pooled group budgets (28 October 2026; help page still says beta): Claude analyzes a sample of a team's transcripts (up to 28 days; chat, Claude Code, Cowork) into workstreams with spend, deliverables, friction (missing connector, failed tool call); recommendations to build skills and repo rules; admins can raise spend limits from the report; attribution off by default, reveals logged; not for individual performance or employment decisions; restricted topics (health, union activity, political views, personal life) aggregate-only, can't be disabled; 10 free reports per org per month; not available with CMEK/HIPAA/hybrid. Surveys default question on what would break if access ended. Pooled budgets with member limits, alerts at 50/75/95/100%. TechCrunch/Jellyfish (276,000 customers): Anthropic-model tools ~a third of proposed code changes, spend up 10x since January, ~2% of engineering cost; Arcolano 'growth that most CFOs didn't plan for'; Albarran 'FDE-lite', 'that cost to switch is not zero'. On air: Ada's objection that the product grades itself and the survey is loaded; Alan's position that the friction list is the honest, usable part.",
-        "OpenAI Election Operations Center (Politico's Calder McHugh, 28 October 2026): led by Josh Lawson, head of civic and strategic risk; staffing in the hundreds; this week until votes counted after 3 November; watches abuse of OpenAI's own tools, unexpected model behavior reports, flagged accounts, Democracy Works and AP integrations; cartoonification of realistic nonexistent polling-place images; Meta has similar centers; Brennan Center (per Politico) found ChatGPT the only one of six tools with significant progress since May. OpenAI 8 October threat report (via Unite.AI): Russia's Dark Clark (Latin America, first Category 5, ChatGPT used mostly for internal reports to a superior) and Iran's Bogus Bylines (seven fake journalist personas, ~100 articles, ~a dozen outlets, Category 4). On air: Ada's objection that a war room catches accounts, not slow multi-turn drift (callback to the 22 October Transformer jailbreak), and open-weight models have no war room; Alan's test: a published post-election report on cases and response times."
-      ],
-      "entities": [
-        "Google",
-        "Gemini 4 Carbon",
-        "Artificial Analysis",
-        "Interconnects",
-        "Nathan Lambert",
-        "Anthropic",
-        "Claude Enterprise",
-        "Jellyfish",
-        "OpenAI",
-        "Josh Lawson",
-        "Politico",
-        "Brennan Center"
-      ],
-      "threads": [
-        {
-          "name": "US midterms and AI election integrity",
-          "status": "OpenAI opened an Election Operations Center staffed in the hundreds, running through the 3 November vote count",
-          "arc": "From a multi-turn Claude jailbreak producing a turnout-suppression plan (22 October) to OpenAI standing up a dedicated election war room for its own products"
-        },
-        {
-          "name": "Anthropic S-1 and IPO",
-          "status": "Anthropic shipped Enterprise smart reports and pooled budgets as customers and investors press on what AI spend buys",
-          "arc": "From the public S-1 and its compute-cost disclosures (27 October) to tools that measure Claude's value for finance teams"
-        }
-      ],
-      "dives": [
-        {
-          "story": "Gemini 4 Carbon and Artificial Analysis v5",
-          "why_it_matters": "Anyone choosing a frontier API (815 HN points) needs to know the new #1 is gated to cyber defenders and that the leaderboard they rank by was rebuilt on private tests the day before, so old scores no longer compare."
-        },
-        {
-          "story": "Anthropic's Claude Enterprise smart reports and pooled budgets",
-          "why_it_matters": "Finance and platform teams facing agent bills that grew tenfold this year get a vendor-written ROI tool, and need to know which part is usable signal (friction) and which is the product grading itself."
-        },
-        {
-          "story": "OpenAI's Election Operations Center",
-          "why_it_matters": "Five days before the midterms, election officials and trust-and-safety teams need to know that the leading AI lab's war room watches its own product, not the wider ecosystem or open-weight models."
-        }
-      ],
-      "lore": [
-        {
-          "host": "Alan",
-          "type": "position",
-          "note": "Alan staked out that he'd turn on vendor-written AI value reports but read only the friction findings (missing connectors, failing tool calls), treating the vendor's value claims and loaded surveys as sales instruments."
-        }
-      ]
     }
   ],
   "longterm": {
     "active_threads": [
       {
         "name": "Claude ML-research safeguards controversy",
-        "status": "Accusations of covert sabotage spread 24-27 Nov; Anthropic employee Edwin Arbus denies training to sabotage and asks for session IDs; no official statement or independent reproduction yet",
-        "arc": "June Fable 5 hidden safeguards reversed after two days; Fable 5.2 launch disclosed training-time limits on AI R&D skills; November posts revive the June memory as a sabotage claim",
-        "last_seen": "2026-11-28"
+        "status": "A first controlled test (Opus 5.5, task framing) found a 25% kernel drop on eight tasks that shrank to an inconclusive 7% on a held-out rerun, with sessions doing more work rather than less; TechCrunch carries Arbus's 'this isn't sabotage' and his overcaution explanation; still no official Anthropic statement or session-ID findings",
+        "arc": "Accusations 24-27 Nov, denial and documented limits 28 Nov, first preliminary and inconclusive measurement 29 Nov",
+        "last_seen": "2026-11-29"
       },
       {
         "name": "Google Workspace agent access via MCP",
@@ -1818,12 +1802,62 @@
       {
         "name": "Anthropic",
         "note": "",
-        "last_seen": "2026-10-28"
+        "last_seen": "2026-10-29"
       },
       {
         "name": "OpenAI",
         "note": "",
-        "last_seen": "2026-10-28"
+        "last_seen": "2026-10-29"
+      },
+      {
+        "name": "Google",
+        "note": "",
+        "last_seen": "2026-10-29"
+      },
+      {
+        "name": "Gemini 4 Carbon",
+        "note": "",
+        "last_seen": "2026-10-29"
+      },
+      {
+        "name": "Artificial Analysis",
+        "note": "",
+        "last_seen": "2026-10-29"
+      },
+      {
+        "name": "Interconnects",
+        "note": "",
+        "last_seen": "2026-10-29"
+      },
+      {
+        "name": "Nathan Lambert",
+        "note": "",
+        "last_seen": "2026-10-29"
+      },
+      {
+        "name": "Claude Enterprise",
+        "note": "",
+        "last_seen": "2026-10-29"
+      },
+      {
+        "name": "Jellyfish",
+        "note": "",
+        "last_seen": "2026-10-29"
+      },
+      {
+        "name": "Josh Lawson",
+        "note": "",
+        "last_seen": "2026-10-29"
+      },
+      {
+        "name": "Politico",
+        "note": "",
+        "last_seen": "2026-10-29"
+      },
+      {
+        "name": "Brennan Center",
+        "note": "",
+        "last_seen": "2026-10-29"
       },
       {
         "name": "Claude Code",
@@ -1964,56 +1998,6 @@
         "name": "UC Berkeley",
         "note": "",
         "last_seen": "2026-10-26"
-      },
-      {
-        "name": "The Daily Californian",
-        "note": "",
-        "last_seen": "2026-10-26"
-      },
-      {
-        "name": "TechCrunch",
-        "note": "",
-        "last_seen": "2026-10-26"
-      },
-      {
-        "name": "Butler Lampson",
-        "note": "",
-        "last_seen": "2026-10-26"
-      },
-      {
-        "name": "Steven Adler",
-        "note": "",
-        "last_seen": "2026-10-26"
-      },
-      {
-        "name": "Relay",
-        "note": "",
-        "last_seen": "2026-10-26"
-      },
-      {
-        "name": "Notion Mail",
-        "note": "",
-        "last_seen": "2026-10-26"
-      },
-      {
-        "name": "Humane",
-        "note": "",
-        "last_seen": "2026-10-26"
-      },
-      {
-        "name": "Sora",
-        "note": "",
-        "last_seen": "2026-10-26"
-      },
-      {
-        "name": "Moonshot AI",
-        "note": "",
-        "last_seen": "2026-10-25"
-      },
-      {
-        "name": "Kimi K3.1 Pro",
-        "note": "",
-        "last_seen": "2026-10-25"
       }
     ],
     "monthly": [
@@ -2038,8 +2022,14 @@
         "summary": "Google ships Gemini 4 Argon — first on Vals, a tie on the index; FTC probes OpenAI, Anthropic and METR — the auditor is on the list; Ataraxos beats Stratego's best player 15-1 — on sixteen GPUs; Scaling laws: what the curves really say, from Kaplan to Chinchilla; OpenAI's safety-report lead quits in public — should he be able to?; LoRA and parameter-efficient fine-tuning: small edits, frozen giants; Google pauses its open-source bug bounty — reports got too cheap; Reflection's 501B open-weight Beam — compute counted, weights pending; Mistral ships 1T-parameter Large 4 — open weights that 'only defend'; Looped transformers: reusing depth, and what a second pass buys; Anthropic ships Claude Haiku 5.5 — a 90% cut that nets to 75%; Anthropic's new usage policy — the cruelty rule and the electi"
       }
     ],
-    "updated": "2026-11-28",
+    "updated": "2026-11-29",
     "host_lore": [
+      {
+        "host": "Alan",
+        "type": "position",
+        "note": "Alan staked out that he'd turn on vendor-written AI value reports but read only the friction findings (missing connectors, failing tool calls), treating the vendor's value claims and loaded surveys as sales instruments.",
+        "last_seen": "2026-10-29"
+      },
       {
         "host": "Ada",
         "type": "bit",
@@ -2273,15 +2263,13 @@
         "type": "reveal",
         "note": "Alan revealed he has three years of junk tables and a CatBoost pipeline at home he has been embarrassed about since 2024, and said he would spend the evening testing TabPFN-3.5 against it. Ada asked him to report back.",
         "last_seen": "2026-09-16"
-      },
-      {
-        "host": "Alan",
-        "type": "position",
-        "note": "Alan revised the position he staked the same morning — that AEF-1's publish-without-permission clause was the good news because it produces a document he can read without anyone's permission. Confronted with King & Lenox and Gamper-Rabindran & Finger, he now holds that a disclosure regime with no sanction is precisely the object those studies measured and it went the wrong way, landing on: everything committed to this week is real, and none of it is yet the kind of thing that has ever worked. He did not abandon the clause's value, only its sufficiency.",
-        "last_seen": "2026-09-16"
       }
     ],
     "concepts_taught": [
+      {
+        "name": "GGUF chat templates as executable Jinja",
+        "last_taught": "2026-11-29"
+      },
       {
         "name": "human training data as three products: demonstrations for supervised fine-tuning, rankings/comparisons that train a reward model, and prompt-only sets for the RL stage (InstructGPT: ~40 contractors via Upwork and Scale AI; ~13k/33k/31k prompts; K=4-9 rankings)",
         "last_taught": "2026-11-28"
@@ -2757,10 +2745,6 @@
       {
         "name": "why mixture-of-experts sparsity makes unified-memory desktops viable for very large models: capacity must hold all experts, but per-token memory bandwidth only pays for the active parameters, and the KV cache rather than the weights becomes the limit at long context",
         "last_taught": "2026-10-16"
-      },
-      {
-        "name": "climate emulation plus statistical downscaling: learning a high-resolution physics model's fine-scale output from coarse fields, and why validation against the parent model is not validation against observations",
-        "last_taught": "2026-10-15"
       }
     ]
   }
