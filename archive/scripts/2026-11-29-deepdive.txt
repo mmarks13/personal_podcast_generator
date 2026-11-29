@@ -1,0 +1,175 @@
+A: Hello — it's Sunday, November twenty-ninth. I'm Ada.
+B: And I'm Alan. And I want to open with a deletion.
+A: Of what?
+B: A layer. Take a trained image network, the old kind, called VGG. Fifteen layers. Rip out any one of them at test time, no retraining. What happens?
+A: It falls apart.
+B: To chance. That's the paper's word. It's guessing. Now do the same thing to a residual network, a hundred and ten layers deep. Pull out one block.
+A: And nothing much happens.
+B: Nothing noticeable. Veit, Wilber and Belongie, twenty sixteen. It shrugs. That's the strangest result I know about the most boring line of code in deep learning.
+A: The plus sign.
+B: The plus sign. Output equals input plus whatever the layer computed. It's in every transformer you've ever used, and it has barely changed in ten years.
+A: Which is why the last week of November twenty twenty-six, when we sat down to record this, was interesting. Google Research put up a post called "Supercharging transformer residual connections." And the same week, a paper on improving something called hyper-connections was near the top of the Hugging Face papers list. Both of them go after the plus sign.
+B: So the question for this episode is, what does that line actually do, why did it work so well, and what are people now trying to replace it with?
+A: And why touching it turns out to be dangerous. That part's the best bit.
+## Deeper got worse
+A: Start in twenty fifteen. Everyone believed depth was the road. More layers, more abstraction, better models. And then people kept running into a wall that made no sense.
+B: Overfitting?
+A: That's what you'd guess, and it's the reason the result was so odd. Kaiming He and colleagues trained a twenty-layer network and a fifty-six-layer network on a small image benchmark, CIFAR-ten. The deeper one had higher error. And not just on test data. On the training data.
+B: Wait. Higher training error?
+A: Higher training error. Their sentence is, "Unexpectedly, such degradation is not caused by overfitting." The deeper network couldn't even fit what it had seen.
+B: That's offensive. A fifty-six-layer network can always copy the twenty-layer one and make the other thirty-six do nothing.
+A: That's their argument. A solution exists; the optimizer can't find it. Passing the input through unchanged is surprisingly hard for a stack of nonlinear layers.
+B: So they built "do nothing" in.
+A: They built it in. Instead of asking a block of layers to learn the whole mapping, you ask it to learn the difference. The residual. The output is the input, plus the block's correction. Their hypothesis is in the paper: if an identity mapping were optimal, it would be easier to push the residual to zero than to fit an identity with a stack of nonlinear layers.
+B: So zero is the default, and zero means "leave it alone."
+A: Right. And they're careful: in real cases identity probably isn't optimal, but the reformulation may help precondition the problem.
+B: Did they invent the shortcut, though? I feel like I've heard this story with another name in it.
+A: You have. In May twenty fifteen, Rupesh Srivastava, Klaus Greff and Jürgen Schmidhuber posted Highway Networks, training hundreds of layers with shortcuts. But their shortcuts had gates, learned switches deciding how much passes through.
+B: And He's version?
+A: No gate. He's paper draws the contrast itself: "our identity shortcuts are never closed." And they note identity shortcuts add neither extra parameters nor computation.
+B: Free. I like free. What did it buy?
+A: On ImageNet, a thirty-four-layer plain network was worse than its eighteen-layer sibling, about twenty-eight and a half percent top-one error. The residual version, twenty-five. Depth paid again. They went to a hundred and fifty-two layers, and an ensemble of these won the twenty fifteen ImageNet classification challenge at three point five seven percent top-five error.
+B: And the limit? There's always a limit.
+A: They pushed one to twelve hundred and two layers on CIFAR. Training error under a tenth of a percent. But test error was worse than the hundred-and-ten-layer model. Seven point nine three against six point four three.
+B: So that time it really was overfitting.
+A: Their words: "We argue that this is because of overfitting." Which I love. The paper that fixed the optimization problem also showed you the ordinary problem waiting behind it.
+## Why a plus sign helps
+B: Okay, so I can say "it learns the difference." But I want to know why the optimizer finds it easier. What's physically going on?
+A: Two ways to see it. First, the backward pass. The error signal travels from the output back to the early layers, and in a plain network every layer can shrink it. Multiply many small numbers and you get nothing. The vanishing gradient.
+B: And the plus sign gives it a bypass.
+A: The addition passes the gradient straight through, untouched, alongside whatever goes through the block. He's follow-up paper the next year, "Identity Mappings in Deep Residual Networks", makes that the whole point. With clean identity shortcuts, signals can be directly propagated from one block to any other block, forward and backward. They trained a thousand-and-one-layer network that way.
+B: That's the first way. What's the second?
+A: The second is Veit's paper, the one you opened with. Unroll the network. Every block, you either go through it or around it. So with n blocks there are two-to-the-n paths from input to output, of every length.
+B: So it's not one deep network. It's a crowd of shallow and medium ones sharing parts.
+A: That's their title. Residual networks behave like ensembles of relatively shallow networks. And here's the number that matters. In a hundred-and-ten-layer network, they found most of the gradient comes from paths only ten to thirty-four layers deep.
+B: Huh. So the hundred-and-ten-layer network is mostly being trained as a thirty-layer one.
+A: In terms of where the learning signal flows, yes. And that explains your deletion. Remove a block, and you've killed the paths through it, but half the paths never used it. Deleting ten of fifty-four blocks, error only rises slightly. Twenty, and it drops off a cliff.
+B: Where does "ensemble" break, though? Because a real ensemble is separate models trained separately.
+A: Right place to push. These paths share weights and train together. Veit's claim is that they behave ensemble-like, not strongly depending on each other. A description of behavior, not of construction.
+B: Fine. I'll take "behaves like."
+## The residual stream
+A: Now carry it into the transformer, because that's where it lives now. Every block in a language model, attention and the feed-forward layer, sits on a residual connection. And in December twenty twenty-one, a group of interpretability researchers gave that running sum a name. The residual stream.
+B: This is the Elhage framework paper.
+A: "A Mathematical Framework for Transformer Circuits." Their picture is that the stream is a communication channel. Each layer reads from it with a linear projection, does its work, and writes back by adding. And the stream itself, quote, "doesn't do any processing itself and all layers communicate through it."
+B: A shared bus.
+A: Or a whiteboard everyone writes on and nobody erases. And they credit the lineage: the residual stream traces back to the Schmidhuber group's highway networks and LSTMs.
+B: Which you're enjoying.
+A: [laughs] Immensely. A recurrent network's memory cell, rotated ninety degrees, from time into depth.
+B: Okay, but the whiteboard nobody erases is a problem, isn't it? Everybody adds. Nobody subtracts the old stuff out.
+A: That's exactly the complaint the new work starts from. The Google post says plain addition treats all prior representations with equal weight, leading to information dilution in deep networks. Moonshot's Attention Residuals paper from March says something similar: summing every layer's output with fixed unit weights causes uncontrolled hidden-state growth with depth, progressively diluting each layer's contribution.
+B: So the stream gets louder, and each new layer is a quieter voice in a louder room.
+A: That's the picture. And there's a second complaint, which ties to normalization. We did normalization back in October, so short version.
+B: Pre-norm versus post-norm.
+A: Right. Where you put the normalization relative to the addition. The ByteDance hyper-connections paper frames the two choices as, their phrase, "two ends of a seesaw." Pre-norm fixes vanishing gradients but can make deep layers' representations collapse toward each other, nearly identical. Post-norm keeps the representations distinct but brings vanishing gradients back.
+B: And they blame the plus sign for the seesaw.
+A: Their diagnosis is that residual connections predefine the connection strength. Fixed at one. Nobody learned it.
+B: So make it learnable. Why did that take until twenty twenty-four?
+A: Because the obvious move is where the danger is.
+## Widening the highway
+B: Walk me through hyper-connections, then.
+A: Defa Zhu and colleagues at ByteDance's Seed team, posted September twenty twenty-four. The idea: instead of one residual stream, keep n copies of it side by side. They call n the expansion rate. Four is the usual setting.
+B: Four lanes on the highway.
+A: Four lanes. And each layer gets three small sets of learned weights. One decides how to blend the lanes into the single input the layer actually reads. One decides how to write the layer's output back into each lane. And one mixes the lanes with each other, lane to lane, before the next layer.
+B: Read, write, and shuffle.
+A: Read, write, and shuffle. In the static version those are learned numbers; in the dynamic one they also depend on the current token.
+B: How much does it cost? Because "four copies of the hidden state" makes my memory budget nervous.
+A: The parameters and arithmetic are tiny. The paper calls them almost negligible. Memory is another matter, and we'll come back to it.
+B: Okay. And the trick that makes this safe to try?
+A: Initialization. They set the weights so a freshly built model is exactly equivalent to a normal pre-norm transformer. The dynamic parts start at zero. So it begins as the thing you already trust, and only drifts away if training finds that useful.
+B: Good. That's how I'd want to ship it. What did it buy?
+A: On a one-billion-parameter OLMo model trained on five hundred billion tokens, validation loss went from two point eight one one to about two point seven eight. At seven billion, two point five eight one to two point five five nine, and the downstream average from seventy point one to seventy-one. And on a mixture-of-experts model, OLMoE, the authors report it converges one point eight times faster, with ARC-Challenge, a reasoning benchmark, going from forty-one point eight to forty-seven point eight.
+B: The seven-billion gain is small.
+A: About a point. But for almost no arithmetic. And with two lanes, certain settings make consecutive layers effectively run in parallel. The network can rearrange its own depth.
+B: Cool. Now tell me how it broke.
+## Three thousand times louder
+A: Enter DeepSeek. On the last day of twenty twenty-five, they posted a paper called mHC, manifold-constrained hyper-connections. And the first thing it does is show you hyper-connections failing at scale.
+B: At what scale?
+A: Twenty-seven-billion-parameter models. They report an unexpected loss surge around step twelve thousand, lined up with unstable gradient norms.
+B: I've had that night. [sighs] What caused it?
+A: Remember why He's plus sign worked. The identity path passes the signal through unchanged, so across a hundred layers, it's still the same size. Hyper-connections replaced that identity with a learned mixing matrix. And a learned matrix doesn't have to preserve size. Its rows might sum to one point one. Or zero point nine.
+B: And you multiply sixty of those together.
+A: That's it. One point one, sixty times over, is enormous. DeepSeek measured how much the stacked-up mixing could amplify a signal. The ideal is one. In hyper-connections, they report peaks of three thousand.
+B: Three thousand. So the "identity" lane is now an amplifier.
+A: Their phrase is that it fundamentally compromises the identity mapping property intrinsic to the residual connection. It fails to preserve the global mean of the features, which leads to, quote, "unbounded signal amplification or attenuation."
+B: Okay, so how do you put the guardrail back without throwing away the mixing?
+A: This is the elegant part, and I want to do it slowly. They force the lane-mixing matrix to be doubly stochastic. Every entry non-negative. Every row sums to one. Every column sums to one.
+B: Translate that.
+A: Every lane's next value is a weighted average of the lanes, so nothing gets amplified on the way out. And every lane's current value gets fully handed out, no more and no less, so nothing gets lost or duplicated. Total signal is conserved. You're redistributing, not adding.
+B: Like shuffling money between four accounts without printing any.
+A: That's a good one. And it breaks only in one place, which I'll get to. The geometric fact underneath is that the set of these matrices is a shape called the Birkhoff polytope. Its corners are the permutation matrices, the pure shuffles, where each lane just goes to exactly one other lane. Every doubly stochastic matrix is a blend of shuffles.
+B: And the property that saves you across sixty layers?
+A: Two of them. These matrices can never stretch a vector, their spectral norm is at most one. And multiplying two of them gives you another one. So however many layers you stack, the product stays a blend of shuffles. Your money metaphor survives compounding. That's what the plain learned matrix lacked.
+B: And where does my metaphor break?
+A: The layer's own output is still added in on top. The constraint governs the lanes talking to each other, not what each layer writes. So it's a bounded shuffle plus new deposits.
+B: Fine. How do you force a matrix to be doubly stochastic during training, though? You can't just ask nicely.
+A: An old algorithm called Sinkhorn-Knopp. Make every entry positive, then alternately rescale rows and columns to sum to one. DeepSeek uses twenty iterations, which they say gives an approximate answer.
+B: And the amplification after?
+A: They report it drops by three orders of magnitude. Peaking around one point six instead of three thousand.
+B: Not one.
+A: Not one. Twenty iterations of an approximation, in mixed precision. But one point six is a very different night from three thousand.
+## What it costs to run
+B: Okay, this is my section. Results first, then the bill.
+A: Go.
+B: Their twenty-seven-billion model is a mixture of experts with about four billion active parameters, trained on two hundred sixty-two billion tokens, four lanes. Against the baseline, mHC lifts BBH, a hard reasoning suite, from forty-three point eight to fifty-one. DROP from forty-seven to fifty-four, roughly. MMLU from fifty-nine to sixty-three point four.
+A: And hyper-connections without the constraint?
+B: In between on most of them. BBH forty-eight point nine. And here's the honest detail: on MATH, plain hyper-connections beat mHC, twenty-six point four to twenty-six. The paper says mHC beats HC on the majority of tasks. Majority, not all.
+A: And loss?
+B: Final loss reduction of zero point zero two one versus the baseline. And the advantage holds as they scale from three to nine to twenty-seven billion, with what they call only marginal attenuation.
+A: That last word deserves attention.
+B: It does. Shrinking a little with scale is the thing you'd want to watch at frontier size. And there are no error bars on the benchmark table. One run each, as far as I can see.
+A: And the bill?
+B: The bill is memory traffic. The paper has a table counting reads and writes per token. A standard residual reads the hidden state twice and writes it once. Hyper-connections grow that by a factor roughly proportional to n. With four lanes, you're shuttling four times as much hidden state through memory, at every layer.
+A: And GPUs are mostly waiting on memory, not math.
+B: That's the whole lesson of our FlashAttention episode, yeah. So arithmetic that's "almost negligible" can still cost you real wall-clock time. DeepSeek's answer is pure systems work. Fused kernels. Mixed precision. Sinkhorn-Knopp run in one kernel with a custom backward pass that recomputes things on chip instead of storing them. Overlapping communication in their pipeline scheduler. And the result is, their words, "a marginal training overhead of only six point seven percent," at four lanes.
+A: You don't sound thrilled.
+B: Impressed, and suspicious in the normal way. Six point seven percent is after DeepSeek-grade kernel work. Write it in plain PyTorch at home and you'll pay far more. The idea is free. The performance isn't.
+## Too little mixing, or too much
+A: Which brings us to the paper on the Hugging Face list, because it's the next turn of the screw. It's called cmHC, from a group mostly at China Telecom's Xingchen lab, with academic co-authors, submitted November twentieth.
+B: And its complaint about mHC is?
+A: That the constraint keeps the signal safe, but the lanes can stop actually talking. Two ways to fail. If the mixing matrix stays near a corner of the polytope, a pure shuffle, or just the identity, the lanes become, their phrase, "a set of nearly independent streams." Four separate highways that never merge.
+B: Under-mixing. And the other?
+A: Over-mixing. If the matrix sits near the dead center of the polytope, every lane is the average of all lanes, and the streams become indistinguishable. You've got four copies of one lane.
+B: So four lanes is only worth it if they're different and they talk.
+A: That's the whole tension. Their fix: take every pure shuffle and soften it, blending in a fixed share of uniform averaging. That guarantees every lane gets some contribution from every other one, while staying exactly doubly stochastic. And it adds no parameters.
+B: Except you just told me averaging compounds.
+A: They know. They prove the pull toward the center compounds exponentially across layers. So they only apply the contraction in the first several layers and let deeper layers stay near identity.
+B: And the evidence?
+A: Here I'd slow down. The main experiments are small. Models from about forty-five million to about three hundred sixty million parameters, ten thousand training iterations, three seeds. In the rows we could read, the differences between methods are in the third decimal of validation loss. And in at least one size, the simple all-layers version they report is a bit worse than the mHC variant it's built on.
+B: So, a hypothesis with plausible math.
+A: A paper, not a result yet.
+## Attention over depth
+B: Okay. That's one family, widen the stream. What's Google doing? Because their post isn't hyper-connections.
+A: No, it's the other branch. Their paper's called DeepCrossAttention, D-C-A, by Mike Heddes, Kyriakos Axiotis and colleagues, from ICML twenty twenty-five. The blog post explaining it went up November twenty-third.
+B: And the idea?
+A: Don't widen the stream. Keep a history. Instead of each layer reading only the running sum, it can look back at the outputs of all the earlier layers and decide, per token, how much of each to take. The weights are a learned base plus a part that depends on the input.
+B: And the "cross-attention" bit?
+A: Three of those combiners per block. One produces the queries for the attention, one the keys, one the values. So a layer can, say, build its queries from recent layers and its values from early ones.
+B: That's clever. And costly? You're keeping every layer's output around.
+A: They keep the first few and last few explicitly and lump the middle together, because the learned weights mostly favor those anyway. Parameters go up by less than zero point two percent.
+B: Results?
+A: Their headline is the same quality up to three times faster. On one language benchmark, LM1B, a standard transformer needed forty-two layers to reach a certain perplexity. The DCA model got lower perplexity with thirty.
+B: And the thing I actually care about. Can I bolt it on?
+A: That's the part I'd underline. It can be initialized to behave identically to a standard residual network. So they took an already-trained transformer, added DCA, and kept training briefly. Perplexity fell by zero point one nine, versus zero point zero two for just continuing to train the original.
+B: Now that's interesting. Retrofit beats rebuild. What's the catch?
+A: The post doesn't list limitations, and every number it gives is from language modeling. Their theory is honest about scope, though. In a simplified linear model, it helps when the layers' collective rank is small relative to the hidden dimension. That's a condition, not a guarantee.
+B: And Moonshot's version?
+A: Attention Residuals. Replace the fixed sum with softmax attention over the earlier layers' outputs. Literal attention, just across depth instead of across words. Then a block version that attends over groups of layers, to keep memory and communication manageable at scale. They integrated it into their Kimi Linear architecture, forty-eight billion total parameters with three billion active, trained on one point four trillion tokens.
+B: And they say it helped?
+A: Their abstract says it improves downstream performance across all evaluated tasks. We couldn't get the numbers out of the full paper, so that's their summary. And Google's post adds one claim worth knowing: that Thinking Machines' Inkling 2 adopted the Attention Residuals design together with DCA's query-key-value split.
+B: The looped model family.
+A: That one. And that's Google's account of somebody else's model, so take it as theirs.
+B: Here's what gets me. The residual stream is one running sum. And the fix people keep reaching for is attention. Look back over everything, instead of trusting the sum.
+A: The move transformers already make across the words, made again across the layers. That's my reading, not anyone's paper. But I'd stand on it.
+## What to do with this
+B: So. Someone's listening who builds with these models. What changes for them?
+A: If you call an API, nothing. You'll never see a residual connection. This lives inside training.
+B: If you train, three things. Start anything new exactly equal to a plain residual and let it drift; that's why these can be tried at all. Log the gain; DeepSeek's contribution started with somebody measuring it. And price the memory traffic before you celebrate the parameter count.
+A: And one speculation, flagged as that. Veit's result depended on lots of paths not needing each block. If layers start routing deliberately, choosing which earlier layer to read, I'd guess the network gets less forgiving of losing one. Which matters for anyone pruning layers out of a model. We got into layer removal in our pruning episode. That might get harder.
+B: Or easier, if the routing weights tell you which layers nobody reads.
+A: [laughs] Fair. That's the better version of my guess.
+B: And on the big picture, every result here is the authors' own. Small gains, no error bars at the biggest scale. And the plus sign has been in place for a decade. I want to see a frontier lab's model card say which residual scheme it shipped before I believe the plus sign is retiring.
+A: And I'd say that's exactly the thing I've been arguing for months. That a long stretch of everyone polishing the same design is indistinguishable from the run-up to a change. This is the part of the transformer I'd have called settled. And three groups, in one season, are treating it as a design choice.
+B: Treating it as one isn't the same as winning.
+A: No. But it's how you'd notice. So, the thing to watch: whether the next big open-weight release from DeepSeek or Moonshot ships with four lanes, or a history, in its config file. That's where it stops being a paper.
+B: And whether anybody reports the gain number next to the loss curve.
+A: That too. Stay grounded.

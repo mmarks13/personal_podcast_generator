@@ -1,0 +1,105 @@
+{
+ "date": "2026-11-29",
+ "kind": "deepdive",
+ "title": "Residual connections: the plus sign, and the push to replace it",
+ "summary": "Ada and Alan teach residual connections, from ResNet's fix for deeper-is-worse training and Veit's ensemble-of-paths lesion results to the transformer residual stream, then the 2024-2026 attempts to replace the plus sign: hyper-connections, DeepSeek's doubly stochastic mHC and its 3,000x gain problem, cmHC's mixing balance, and depth-wise attention in Google's DeepCrossAttention and Moonshot's Attention Residuals.",
+ "sources": [
+  {
+   "group": "Primary sources",
+   "title": "Deep Residual Learning for Image Recognition (He et al., 2015)",
+   "url": "https://arxiv.org/abs/1512.03385"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Identity Mappings in Deep Residual Networks (He et al., 2016)",
+   "url": "https://arxiv.org/abs/1603.05027"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Highway Networks (Srivastava, Greff, Schmidhuber, 2015)",
+   "url": "https://arxiv.org/abs/1505.00387"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Residual Networks Behave Like Ensembles of Relatively Shallow Networks (Veit, Wilber, Belongie, 2016)",
+   "url": "https://arxiv.org/abs/1605.06431"
+  },
+  {
+   "group": "Primary sources",
+   "title": "A Mathematical Framework for Transformer Circuits (Elhage et al., 2021)",
+   "url": "https://transformer-circuits.pub/2021/framework/index.html"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Hyper-Connections (Zhu et al., ByteDance Seed, 2024)",
+   "url": "https://arxiv.org/abs/2409.19606"
+  },
+  {
+   "group": "Primary sources",
+   "title": "mHC: Manifold-Constrained Hyper-Connections (DeepSeek-AI, 2025)",
+   "url": "https://arxiv.org/abs/2512.24880"
+  },
+  {
+   "group": "Primary sources",
+   "title": "cmHC: Balancing Stream Mixing in Hyper-Connections via Geometric Contraction (2026)",
+   "url": "https://arxiv.org/abs/2611.27193"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Supercharging transformer residual connections (Google Research blog, 23 November 2026)",
+   "url": "https://research.google/blog/supercharging-transformer-residual-connections/"
+  },
+  {
+   "group": "Primary sources",
+   "title": "DeepCrossAttention: Supercharging Transformer Residual Connections (Heddes et al., ICML 2025)",
+   "url": "https://arxiv.org/abs/2502.06785"
+  },
+  {
+   "group": "Further reading",
+   "title": "Attention Residuals (Kimi Team, 2026)",
+   "url": "https://arxiv.org/abs/2603.15031"
+  }
+ ],
+ "topics": [
+  "deep dive: residual connections and the attempts to replace them — hyper-connections, mHC, depth-wise attention"
+ ],
+ "entities": [
+  "ResNet",
+  "Kaiming He",
+  "Highway Networks",
+  "Andreas Veit",
+  "residual stream",
+  "Hyper-Connections",
+  "ByteDance Seed",
+  "DeepSeek",
+  "mHC",
+  "cmHC",
+  "China Telecom",
+  "Google Research",
+  "DeepCrossAttention",
+  "Moonshot AI",
+  "Attention Residuals",
+  "Kimi Linear",
+  "Inkling 2",
+  "Sinkhorn-Knopp"
+ ],
+ "threads": [],
+ "concepts_taught": [
+  "residual connections: the degradation problem (deeper plain nets with higher training error, not overfitting), learning the residual so the default is identity, ungated identity shortcuts versus Highway Networks' gates, and the 1202-layer CIFAR net that did overfit",
+  "why residuals train: the identity path carries gradients directly backward, and Veit's unraveled view of 2^n paths where most gradient flows through 10-34-layer paths, so deleting one block barely matters (VGG falls to chance)",
+  "the transformer residual stream as a shared communication channel layers read by projection and write by addition, and the case against fixed unit-weight summation (dilution, hidden-state growth, the pre-norm/post-norm seesaw)",
+  "hyper-connections: n parallel residual lanes with learned read, write and lane-mixing weights, initialized to equal pre-norm",
+  "mHC: unconstrained lane mixing compounds into signal gain (peaks of 3000 at 27B), fixed by doubly stochastic mixing matrices (Birkhoff polytope, spectral norm at most one, closed under multiplication) via 20 Sinkhorn-Knopp iterations; memory traffic ~proportional to n and a 6.7% overhead only after fused-kernel work",
+  "under-mixing versus over-mixing of residual lanes (cmHC's contraction toward the uniform average in shallow layers)",
+  "depth-wise attention as the other replacement: DeepCrossAttention's per-token weighting of earlier layers with separate query/key/value combiners and identity-equivalent retrofitting, and Moonshot's Attention Residuals"
+ ],
+ "lore": [
+  {
+   "host": "Ada",
+   "type": "position",
+   "note": "Ada's long-running position that a stretch of everyone polishing the same design is indistinguishable from the run-up to a shift developed: she said the residual connection was the part of the transformer she would have called settled, and that three groups treating it as a design choice in one season is 'how you'd notice' — while Alan held he wants a frontier model card naming its residual scheme before believing the plus sign is retiring. Unresolved; her stated watch item is whether a DeepSeek or Moonshot open-weight config ships with multiple lanes or a layer history."
+  }
+ ],
+ "listener_note": null,
+ "word_band": null
+}
