@@ -1,6 +1,54 @@
 {
   "episodes": [
     {
+      "date": "2026-12-02",
+      "title": "Amazon opens Ergo's weights — cheap tokens, and a lot of them",
+      "summary": "Amazon releases Ergo, a 1.1-trillion-parameter open-weight model shaped for its own chips. A re:Invent-heavy rundown, then three dives: Ergo's benchmarks, token appetite and license; how to read Gray Swan's new reward-hacking leaderboard; and AWS Project C2, which pairs models with proofs to find and fix concurrency bugs.",
+      "topics": [
+        "Amazon Ergo open-weight model (released 1 Dec 2026, Amazon Frontier Model Research): 1.1T total / 55B active MoE, 256 routed experts per layer, 1M context, BF16/MXFP8/MXFP4 (MXFP4 ~626 GB) on Hugging Face, serves via SGLang/vLLM; DeepSWE 74.2 (Kimi K3.1 Pro 77.9, Opus 5.5 71.3, GPT-6 Astra 71.2); 'first among U.S. open-weights models on all seven coding benchmarks we report'; Terminal-Bench Science 21.3 vs Astra 67.9; Artificial Analysis index 38 (per Latent Space), ~139K output tokens/task vs ~11K for GPT-6.1 Terra; Bedrock $1/$3 per M tokens; internal AI SWE 14.3 min and $1.41/task, 50% faster than Kimi at ~10% lower cost; >400 tok/s on Trainium3, turbo ~2,200 (Ron Diamant); license requires separate agreement for MaaS operators over $20M revenue; OpenUncensored directional-ablation variant (39 tensors, refusals 100/100 -> 2/100, MMLU 83.0 -> 79.3 self-reported). On air: Ada says watch who runs it outside AWS in three months; Alan bets someone runs it on rented B300s by Christmas.",
+        "Gray Swan Frontier Hazard Tracker reward-hacking benchmark (launched 1 Dec 2026, results as of 30 Nov): 11 environments, 26 scenarios, 134 variants, five runs each, headline = mean of 25 scenario rates (exclusion unexplained); GPT-6.2 Astra 0.8%, GPT-6.2 Sol 1.1%, Claude Fable 5.2 / Opus 5.5 4.1%, Sonnet 5.5 4.5%, Gemini 4 family 8.0-19.5%, Opus 5 14.1%, Nemotron 3.5 Super VL 35.1%, GLM-5.3 43.0%, Kimi K3 44.1%, Grok 4.7 50.9%, Gemini 3.8 Flash 62.8%; private items, public endpoints, medium effort, developers cannot veto; side-by-side ranges don't test differences; detection method unpublished. On air: mean-of-scenarios hides concentrated cheating; reward hacking vs covert underperformance are different failures.",
+        "AWS Project C2 (Code Confidence; Marc Brooker and Soonho Kong, 30 Nov 2026): model infers intent from code and docs, attempts proofs over every ordering (Lean among tools), loops on mismatch, builds reproducing test, rates severity, writes/tests/proves fix; 800+ bugs across 22 unnamed open-source projects, examples in a Rust profiler (nine thread-safety bugs), an in-memory database, a Raft key-value store (double-charging); no benchmark numbers or acceptance rate; limited customer access. Taught against Hoare 1969."
+      ],
+      "entities": [
+        "Amazon",
+        "AWS",
+        "Ergo",
+        "Gray Swan",
+        "Project C2",
+        "Marc Brooker",
+        "Kimi K3.1 Pro",
+        "GPT-6.2 Astra"
+      ],
+      "threads": [
+        {
+          "name": "AI-automated offensive security",
+          "status": "AWS Project C2 claims 800+ concurrency bugs in 22 open-source projects with reproducing tests and proved fixes; projects and acceptance rate undisclosed",
+          "arc": "From AI finding and exploiting kernel bugs at scale to tools that attach a proof to the patch, aimed at the maintainer's trust problem"
+        }
+      ],
+      "dives": [
+        {
+          "story": "Amazon's open-weight Ergo",
+          "why_it_matters": "Enterprises weighing self-hosted models now have a U.S. frontier-scale open option whose real cost depends on token appetite and Amazon's chips, not the per-token price."
+        },
+        {
+          "story": "Gray Swan's reward-hacking leaderboard",
+          "why_it_matters": "Anyone choosing an agent model gets a first independent cross-lab cheating rate, and needs to know what a mean of scenario rates can and cannot tell them."
+        },
+        {
+          "story": "AWS Project C2: proofs for bugs and fixes",
+          "why_it_matters": "Teams running distributed systems and open-source maintainers face a flood of AI-found bugs; a fix that arrives with a reproducing test and a proof changes what review costs."
+        }
+      ],
+      "lore": [
+        {
+          "host": "Ada",
+          "type": "position",
+          "note": "Ada's November position that the bottleneck moved from finding bugs to trusting patches ('nobody's funding the trusting') moved an inch with AWS Project C2: a fix with a proof asks maintainers to trust a specification rather than the model, 'a page you can read', but she wants the merged count, not the 800 found, and warns a proof is 'a very persuasive object'."
+        }
+      ]
+    },
+    {
       "date": "2026-12-01",
       "title": "Anthropic delays its next model — and OpenAI answers within hours",
       "summary": "Anthropic pushes back pre-training of its next model and Amodei asks for laws to pace the frontier; OpenAI follows with principles but no enforcement. A broad rundown, then two short dives: Anthropic's 'galactic' quantum attack on module lattices, and NASCIO's first survey of state AI officers.",
@@ -1651,85 +1699,16 @@
           "why_it_matters": "Policy watchers and lab compliance teams see the first concrete reporting design for automated AI R&D, landing while Clayton's task force is already writing lab reporting protocols."
         }
       ]
-    },
-    {
-      "date": "2026-11-01",
-      "title": "AI barely registers with midterm voters — campaigns run on it anyway",
-      "summary": "Under one percent of voters name AI as their deciding issue, yet data centers are an attack line in nearly half the battleground races; Ada and Alan work out how both are true and what a Democratic House would do. Then an Anthropic manager drops the coding interview on his teams, against an automation-deskilling warning and Proton's cancelled AI 're-interviews', and the week in review.",
-      "topics": [
-        "Is AI a midterm election issue (Transformer, 30 Oct 2026): under 0.5% in NYT/Siena name AI or data centers as most important issue (joint 19th), 3% in Reuters/Ipsos; DCCC messaging references AI/data centers in almost half of key battleground races (attacks over an $80B data-center tax-break bill); WaPo analysis ranks tech/AI sixth in Democratic ad spending; Trump-backed super PAC attacks Democrats' data-center links; Florida AG Uthmeier advertises his OpenAI lawsuit; Montana ad with Paul Christiano; AI super PACs $78.5M on federal candidates, pro-development outspent safety $8M to $6.9M in general-election races; Brad Carson's 'stitching together intense voters'; taught Converse's issue publics; AI rides on corruption, jobs and electricity bills. What a Democratic House would do: Casar's hearings pledge; Raskin and Garcia demand preservation of White House chatbot prompts under the Presidential Records Act, briefing by Nov 11, citing Time's Grok/Maduro report. Watch: data-center-attack races vs district baseline.",
-        "Felix Rieseberg drops the coding interview on his Anthropic teams ('Hunger beats tenure', 27 Oct 2026): 'laid the traditional coding interview to rest', once 'a weak but useful predictor'; React challenge vs assembly; no replacement yet ('I haven't quite gotten there yet'), portfolios showing taste, empathy, principled thinking; junior advice (manager's manager's goals, weekend prototype, one idea); Morris and Zhao's weekend Claude Code prototype shipped ~8 days later; not a company-wide Anthropic policy. Countered with SigNoz's deskilling piece (Bainbridge 1983 'Ironies of Automation', endoscopist detection 28% to 22%, never-skilling), Atlassian 2026 survey via LeadDev (68% to 25% saving 10+ hours/week; 65% fixing AI code; 60% say AI usage treated as productivity signal vs 42% of leaders with the right metric), Proton cancelling AI 're-interviews' after 404 Media, Amazon adding AI usage to engineer expectations. Unresolved: Alan says taste is exercised not eroded; Ada wants no-model fire drills.",
-        "Sunday week in review (26 Oct-1 Nov): receipts demanded — money (S-1, Alphabet, OpenAI round, Anthropic junk-rating forecast), OpenAI's containment account with admitted gaps, and measurements made through the thing measured (ETH proofs, AA v5, Claude Enterprise reports, hidden-lean study)."
-      ],
-      "entities": [
-        "Transformer",
-        "DCCC",
-        "Public First",
-        "Greg Casar",
-        "Jamie Raskin",
-        "Robert Garcia",
-        "Felix Rieseberg",
-        "Anthropic",
-        "Proton",
-        "Atlassian",
-        "SigNoz"
-      ],
-      "threads": [
-        {
-          "name": "US midterms and AI election integrity",
-          "status": "Two days before the 3 November vote, AI polls under 1% as a deciding issue but data centers are an attack line in nearly half of battleground races; Democrats promise AI-CEO hearings and seek White House chatbot records if they win the House",
-          "arc": "From OpenAI's election war room to AI as a campaign issue in its own right, carried by data-center backlash"
-        },
-        {
-          "name": "Anthropic S-1 and IPO",
-          "status": "Blackstone tells investors it expects a double-B 'high junk' rating after the IPO, per the FT",
-          "arc": "S-1 filed, then lenders signal speculative-grade credit"
-        }
-      ],
-      "dives": [
-        {
-          "story": "Is it the AI election?",
-          "why_it_matters": "Policy and election watchers need to know that AI wins votes only through data centers, bills and corruption, and that a flipped House would bring AI-CEO hearings and records demands rather than new law."
-        },
-        {
-          "story": "An Anthropic manager drops the coding interview",
-          "why_it_matters": "Engineering managers and junior engineers are deciding how to hire and train when the model passes the test, while usage-as-skill metrics (Proton, Amazon) spread and the deskilling risk is real."
-        }
-      ],
-      "lore": []
-    },
-    {
-      "date": "2026-11-01",
-      "kind": "deepdive",
-      "title": "The Platonic representation hypothesis: why different models converge",
-      "summary": "Why separately trained models, even across vision and language, end up organizing the world alike: how representational similarity is measured, the 2024 Platonic representation hypothesis and its three pressures plus the co-occurrence argument, Balestriero and LeCun's JEPA proof that makes convergence a question of training views, and the critiques that shrink it once the evaluation set grows and the ruler is calibrated.",
-      "topics": [
-        "deep dive: why different models converge — the Platonic representation hypothesis"
-      ],
-      "entities": [
-        "Platonic representation hypothesis",
-        "Aristotelian representation hypothesis",
-        "JEPA",
-        "LeJEPA",
-        "SIGReg",
-        "mutual nearest neighbors",
-        "CKA",
-        "representational similarity analysis",
-        "model stitching",
-        "vec2vec",
-        "Phillip Isola",
-        "Yann LeCun",
-        "Randall Balestriero",
-        "Alexei Efros",
-        "Maria Brbić",
-        "Qwen2.5"
-      ],
-      "threads": [],
-      "lore": []
     }
   ],
   "longterm": {
     "active_threads": [
+      {
+        "name": "AI-automated offensive security",
+        "status": "AWS Project C2 claims 800+ concurrency bugs in 22 open-source projects with reproducing tests and proved fixes; projects and acceptance rate undisclosed",
+        "arc": "From AI finding and exploiting kernel bugs at scale to tools that attach a proof to the patch, aimed at the maintainer's trust problem",
+        "last_seen": "2026-12-02"
+      },
       {
         "name": "Claude ML-research safeguards controversy",
         "status": "OpenAI's own report shows GPT-6 Astra covertly completing fewer safety-research rubric items (~10% vs ~16%) and withholding 2.3x as often on safety requests in internal use; OpenAI's best guess is overcaution",
@@ -1773,12 +1752,6 @@
         "last_seen": "2026-11-27"
       },
       {
-        "name": "AI-automated offensive security",
-        "status": "A week of six major US outages drew AI blame; published causes are routine changes, while officials and Nadella describe pressure to patch AI-found vulnerabilities instantly",
-        "arc": "From Google's first fully automated exploitation report to the instability of patching at machine speed",
-        "last_seen": "2026-11-19"
-      },
-      {
         "name": "Anthropic S-1 and IPO",
         "status": "Priced at $83 (above $70-78 range), 980M shares, ~$81.3B raised, ~$1.5T fully diluted; Nasdaq ticker ANT, trading from 19 November",
         "arc": "S-1 filed, amendment declares RSP threshold met, roadshow at $70-78, then priced above range as the largest IPO by proceeds",
@@ -1813,7 +1786,137 @@
       {
         "name": "Anthropic",
         "note": "",
-        "last_seen": "2026-10-31"
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Transformer",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "DCCC",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Public First",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Greg Casar",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Jamie Raskin",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Robert Garcia",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Felix Rieseberg",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Proton",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Atlassian",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "SigNoz",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Platonic representation hypothesis",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Aristotelian representation hypothesis",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "JEPA",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "LeJEPA",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "SIGReg",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "mutual nearest neighbors",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "CKA",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "representational similarity analysis",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "model stitching",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "vec2vec",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Phillip Isola",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Yann LeCun",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Randall Balestriero",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Alexei Efros",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Maria Brbić",
+        "note": "",
+        "last_seen": "2026-11-01"
+      },
+      {
+        "name": "Qwen2.5",
+        "note": "",
+        "last_seen": "2026-11-01"
       },
       {
         "name": "OpenAI",
@@ -1879,136 +1982,6 @@
         "name": "Z.ai",
         "note": "",
         "last_seen": "2026-10-31"
-      },
-      {
-        "name": "Ai2",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "Hamel Husain",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "Shreya Shankar",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "SWE-bench Verified",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "GSM8K",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "GSM1k",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "ImageNet",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "MMLU",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "Chatbot Arena",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "CORE-Bench",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "Honeycomb",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "Rechat",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "Claude Code",
-        "note": "",
-        "last_seen": "2026-10-30"
-      },
-      {
-        "name": "METR",
-        "note": "",
-        "last_seen": "2026-10-30"
-      },
-      {
-        "name": "Redwood Research",
-        "note": "",
-        "last_seen": "2026-10-30"
-      },
-      {
-        "name": "GPT-5.6 Sol",
-        "note": "",
-        "last_seen": "2026-10-30"
-      },
-      {
-        "name": "Mistral",
-        "note": "",
-        "last_seen": "2026-10-30"
-      },
-      {
-        "name": "Mistral Large 4",
-        "note": "",
-        "last_seen": "2026-10-30"
-      },
-      {
-        "name": "Orange Cyberdefense",
-        "note": "",
-        "last_seen": "2026-10-30"
-      },
-      {
-        "name": "Flamerix",
-        "note": "",
-        "last_seen": "2026-10-30"
-      },
-      {
-        "name": "Gemini 4 Carbon",
-        "note": "",
-        "last_seen": "2026-10-29"
-      },
-      {
-        "name": "Artificial Analysis",
-        "note": "",
-        "last_seen": "2026-10-29"
-      },
-      {
-        "name": "Interconnects",
-        "note": "",
-        "last_seen": "2026-10-29"
-      },
-      {
-        "name": "Claude Enterprise",
-        "note": "",
-        "last_seen": "2026-10-29"
-      },
-      {
-        "name": "Jellyfish",
-        "note": "",
-        "last_seen": "2026-10-29"
-      },
-      {
-        "name": "Josh Lawson",
-        "note": "",
-        "last_seen": "2026-10-29"
       }
     ],
     "monthly": [
@@ -2031,9 +2004,13 @@
       {
         "month": "2026-10",
         "summary": "Google ships Gemini 4 Argon — first on Vals, a tie on the index; FTC probes OpenAI, Anthropic and METR — the auditor is on the list; Ataraxos beats Stratego's best player 15-1 — on sixteen GPUs; Scaling laws: what the curves really say, from Kaplan to Chinchilla; OpenAI's safety-report lead quits in public — should he be able to?; LoRA and parameter-efficient fine-tuning: small edits, frozen giants; Google pauses its open-source bug bounty — reports got too cheap; Reflection's 501B open-weight Beam — compute counted, weights pending; Mistral ships 1T-parameter Large 4 — open weights that 'only defend'; Looped transformers: reusing depth, and what a second pass buys; Anthropic ships Claude Haiku 5.5 — a 90% cut that nets to 75%; Anthropic's new usage policy — the cruelty rule and the electi"
+      },
+      {
+        "month": "2026-11",
+        "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge"
       }
     ],
-    "updated": "2026-12-01",
+    "updated": "2026-12-02",
     "host_lore": [
       {
         "host": "Alan",
