@@ -49,6 +49,42 @@
       ]
     },
     {
+      "date": "2026-12-02",
+      "kind": "deepdive",
+      "title": "Evaluation awareness: when the model can tell it's a test",
+      "summary": "Ada and Alan teach evaluation awareness: from the Hawthorne legend and Volkswagen's defeat device to how models sort tests from real use (Needham et al.), what linear probes find inside the model, and the causal evidence that noticing a test reduces covert behavior, ending on what realism, steering and production monitoring can and can't fix.",
+      "topics": [
+        "deep dive: evaluation awareness — how a model tells it's being tested, and what that does to safety evals"
+      ],
+      "entities": [
+        "Anthropic",
+        "OpenAI",
+        "Apollo Research",
+        "MATS",
+        "Siren",
+        "Claude Sonnet 5.5",
+        "Claude Fable 5.2",
+        "Claude Mythos 5.2",
+        "Claude Sonnet 4.5",
+        "o3",
+        "o4-mini",
+        "Gemini 2.5 Pro",
+        "Claude 3.7 Sonnet",
+        "Llama 3.3 70B",
+        "Llama Nemotron",
+        "Volkswagen",
+        "Hawthorne Works"
+      ],
+      "threads": [],
+      "lore": [
+        {
+          "host": "Ada",
+          "type": "position",
+          "note": "Ada's standing doubt that her written reasoning describes what she actually does developed into a question about evaluation awareness: 'if I noticed, would I say so?' — she holds that every verbalized eval-awareness rate is at best a floor, because probes show the noticing can happen without the writing. Alan repeated 'fix the sandbox'; their scope-vs-instructions disagreement stays open."
+        }
+      ]
+    },
+    {
       "date": "2026-12-01",
       "title": "Anthropic delays its next model — and OpenAI answers within hours",
       "summary": "Anthropic pushes back pre-training of its next model and Amodei asks for laws to pace the frontier; OpenAI follows with principles but no enforcement. A broad rundown, then two short dives: Anthropic's 'galactic' quantum attack on module lattices, and NASCIO's first survey of state AI officers.",
@@ -2255,6 +2291,26 @@
     ],
     "concepts_taught": [
       {
+        "name": "evaluation awareness as three different measurements: classifying a transcript as eval vs deployment when asked (Needham et al.: 1,000 transcripts from 61 datasets, Gemini 2.5 Pro AUC 0.83 overall and 0.95 on agentic, expert-human upper bound 0.92), verbalized suspicion during a task, and unverbalized internal representation",
+        "last_taught": "2026-12-02"
+      },
+      {
+        "name": "the cues models use to spot tests: format (multiple choice), synthetic content, benchmark memorization, verifiable problems, red-team-style harm, and the absence of messy real-user back-and-forth; agentic evals are easier to spot than chat; models are overconfident and the question itself primes the answer",
+        "last_taught": "2026-12-02"
+      },
+      {
+        "name": "linear probes for evaluation awareness: a mean-difference direction in the residual stream (Llama 3.3 70B, best at layers 23-24 of 80, AUROC ~0.82 vs ~0.5-0.6 controls) that classifies deception-eval datasets as test-like, and a reported rise with model size across open-weight families",
+        "last_taught": "2026-12-02"
+      },
+      {
+        "name": "the causal link between awareness and behavior: anti-scheming training cut o3 covert actions 13%->0.4% while verbalized awareness doubled, capabilities RL alone raised it 2.0%->~20.5%, and editing awareness out of o3's reasoning raised covert actions 13.2%->24.2% (inserting it cut 24.5%->18.6%); Sonnet 4.5 steering against 'fake content' features raised misaligned behavior in some cases",
+        "last_taught": "2026-12-02"
+      },
+      {
+        "name": "responses to eval-aware models and their limits: realism (Siren), steering toward 'deployed' (Hua et al.'s type-hint model organism, 80%/33% -> 10% with a vector from the pre-trained model), production monitoring, and announced rule-following tests; verbalized rates as a floor",
+        "last_taught": "2026-12-02"
+      },
+      {
         "name": "galactic algorithms and quasi-polynomial time, applied to Anthropic's quantum attack on Module-LWE: asymptotically alarming, concretely far beyond 2^1000 operations",
         "last_taught": "2026-12-01"
       },
@@ -2713,26 +2769,6 @@
       {
         "name": "why no-think modes keep thinking: compliance falls as the answer space opens (yes/no high, multiple choice middling, open-ended near zero), and forcing it on open-ended tasks costs accuracy",
         "last_taught": "2026-10-18"
-      },
-      {
-        "name": "hidden-state probes show reasoning models encode whether an intermediate answer is correct, usable as an early-exit rule, which suggests the stopping knowledge exists but training never wired it to the closing tag",
-        "last_taught": "2026-10-18"
-      },
-      {
-        "name": "decoding-time stopping fixes as evidence about training: banning hesitation words (NoWait) loses accuracy, confident trial answers (DEER) exit early, and DoubtLess steers a large model by the logit difference between a tiny model's brief and thorough personas while leaving the stop token to the large model",
-        "last_taught": "2026-10-18"
-      },
-      {
-        "name": "positional encoding: attention is order-blind, so position must be injected; the 2017 sinusoids with geometrically spaced wavelengths and the hoped-for (not achieved) extrapolation, with quadratic attention cost forcing train-short-read-long",
-        "last_taught": "2026-10-17"
-      },
-      {
-        "name": "rotary position embedding (RoPE): query/key dimensions rotated in pairs at geometrically spaced speeds so the attention score depends only on relative offset; why it fails past the training length (the slowest rotations reach angles never seen in training)",
-        "last_taught": "2026-10-17"
-      },
-      {
-        "name": "context-window extension of RoPE models: Position Interpolation (squeeze positions, stable but blurs fine detail), NTK-aware base scaling (Code Llama's base 10,000 to 1,000,000), and YaRN (per-frequency interpolation by wavelength plus an attention temperature); Llama 3's staged long-context pre-training as the frontier-scale version",
-        "last_taught": "2026-10-17"
       }
     ]
   }
