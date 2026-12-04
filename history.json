@@ -1,6 +1,68 @@
 {
   "episodes": [
     {
+      "date": "2026-12-04",
+      "title": "NSA and Big Tech urge a post-quantum switch — the reason stays secret",
+      "summary": "US agencies say AI companies disclosed discoveries affecting some cryptography in use, and nine tech firms back an urgent move to post-quantum standards without saying what was found. Plus Qwen4-35B-A3B and its 20B lookup table that can live on an SSD, and Anthropic's honeytokens for catching agents that wander.",
+      "topics": [
+        "Post-quantum push of 2-3 December 2026: ONCD/NSA/CISA joint statement (2 Dec) says 'American SI companies have disclosed discoveries that impact the security of some cryptography currently in use' but 'do not present an immediate and widespread threat'; uses 'Super Intelligence (SI)'; names no algorithm or deadline; cites EO 14412. Companies' statement (Anthropic copy lists nine incl. Meta; OpenAI summary eight) backs NIST PQC migration 'as soon as possible'. Matthew Prince: 'we were briefed on something', 'post-AI'. NYT via Maccus (3 Dec): NSA asked OpenAI and Anthropic to pause crypto research or restrict to a small team; unconfirmed. Latent Space: Prince says unrelated to Anthropic's lattice paper; Valsorda reads it as possible warning about 256-bit elliptic curves; Cloudflare 73% of human traffic PQ. Donenfeld: WireGuard PSK slot + PQ exchange inside tunnel, WireGuard v2 investigation, 'ECC was really in an ergonomic sweet spot'. Taught hybrid key exchange; DES/differential cryptanalysis precedent.",
+        "Qwen4-35B-A3B (Alibaba Qwen, December 2026, Apache 2.0): 35B total / 3B active plus 20B n-gram embedding (10M bigram/trigram entries at layer 2) and 2B MTP, ~57B on HF; 40 layers, 3 Gated DeltaNet : 1 Qwen Sparse Attention (2,048-token budget); 256 experts, 8 routed + 1 shared; 1M native context; vision encoder. Unsloth: 3-bit on 18GB RAM with 20GB engram on SSD, auto-moved to RAM if room; 4-bit 95.0 vs 95.3 BF16; MTP ~1.3x; small quants can loop. Benchmarks (official table via Unsloth) mixed vs Qwen3.8-Flash-Next: ahead on DeepSWE 61.8 vs 58.7, behind on Terminal Bench, FrontierCode, GPQA. llama.cpp support merged 3 Dec before weights. Qwen4-Max named, no date.",
+        "Anthropic Frontier Red Team honeytokens (3 Dec 2026): random decoy strings in unshared dirs, Kubernetes secrets, forbidden hostnames/services; inference hooks (Claude Enterprise, open spec) send transcripts to a honeytoken server that denies requests containing a token; subagents echo tokens upward; per-org scoping. Replay over Siren: 1,753 sessions, 1,294 escapes, 1,209 stopped (~93%), no false positives in 459 non-escapes; misses: 2% setup, 4% agents that knew their path or probed without listing/truncated tokens. Open-source Rust server. Footnote 1: retired global refusal string after malicious actors used it. Alan's objection: agents can learn the habit of not browsing; Ada: honeytokens are for mistakes, not plans."
+      ],
+      "entities": [
+        "NSA",
+        "CISA",
+        "Office of the National Cyber Director",
+        "NIST",
+        "Anthropic",
+        "OpenAI",
+        "Cloudflare",
+        "Matthew Prince",
+        "WireGuard",
+        "Jason A. Donenfeld",
+        "Filippo Valsorda",
+        "Alibaba Qwen",
+        "Qwen4-35B-A3B",
+        "Unsloth",
+        "llama.cpp",
+        "Anthropic Frontier Red Team",
+        "Siren"
+      ],
+      "threads": [
+        {
+          "name": "AI-generated mathematics and verification",
+          "status": "ONCD/NSA/CISA say US 'SI companies' disclosed discoveries affecting some cryptography in use; nine firms back urgent post-quantum migration; NYT reports NSA asked OpenAI and Anthropic to pause or restrict crypto research; the discovery itself is undisclosed",
+          "arc": "From AI-found lattice attacks reviewed in public to an undisclosed AI-found result that moved the government to an urgent, unexplained advisory"
+        },
+        {
+          "name": "Post-quantum migration under undisclosed AI cryptanalysis",
+          "status": "Government and industry urge immediate PQC migration without naming the affected cryptography; WireGuard plans v2 and recommends PSK plus PQ exchange in the tunnel meanwhile; Cloudflare says 73% of human traffic already PQ",
+          "arc": "Opened 2-3 December 2026 with joint statements and the NYT report on an NSA research-pause request"
+        }
+      ],
+      "dives": [
+        {
+          "story": "US agencies and tech firms urge a post-quantum move without saying why",
+          "why_it_matters": "Every security and infrastructure team now has a government-backed instruction to migrate cryptography on an undisclosed AI-found threat, and four-source pickup plus a live thread make it the day's lead."
+        },
+        {
+          "story": "Qwen4-35B-A3B and its SSD-resident lookup table",
+          "why_it_matters": "Local-deployment practitioners get a 1M-context, Apache-licensed model whose 20B-parameter memory can sit on cheap storage, shown by heavy r/LocalLLaMA traction and day-one llama.cpp support."
+        },
+        {
+          "story": "Anthropic's honeytokens for catching wandering agents",
+          "why_it_matters": "Teams running coding agents near real credentials get a cheap, open-source containment layer with measured catch rates and stated failure modes, continuing the Siren thread."
+        }
+      ],
+      "lore": [
+        {
+          "host": "Alan",
+          "type": "reveal",
+          "note": "Alan plans to plant honeytokens where his Docker-contained coding agents shouldn't reach and have his long-unread logging proxy refuse any request containing one — 'the first time anything has actually read those logs', and he's at peace that it won't be him."
+        }
+      ]
+    },
+    {
       "date": "2026-12-03",
       "title": "Huang admits Nvidia chips reached China — and recalls little else",
       "summary": "Jensen Huang's twelve hours of closed-door House testimony: an admitted diversion, no Megaspeed count, and a meter in place of knowing. Claude moves into customers' own data centers via AWS AI Factories, and Anthropic's study of 2,000 users finds how people use AI matters more than how much.",
@@ -1687,62 +1749,22 @@
       ],
       "threads": [],
       "lore": []
-    },
-    {
-      "date": "2026-11-03",
-      "title": "The New York Times sues Brave — the search layer under AI answers",
-      "summary": "The New York Times and three Tribune papers sue Brave over the search index and API it sells to AI companies; Anthropic's amended S-1 warns it may imminently cross its own AI-accelerated-progress threshold and fills in $895.4 billion of commitments; and lambdasec's Serin shows a useful small open model with a password-triggered backdoor.",
-      "topics": [
-        "New York Times v. Brave (and Daily News/Chicago Tribune/Orlando Sentinel v. Brave), filed 2 November 2026, federal court in Manhattan: Brave allegedly built a 30B+ page index with an unidentified, unblockable crawler and sold access via its Search API; named customers Anthropic, Perplexity, Mistral, xAI, Cohere (not defendants); also Ask Brave (1,200+ words from a Tribune article per TheWrap), paywall bypass, ad replacement; complaint cites Brave marketing the API for AI training, grounding and content extraction (contributory claim); cease-and-desists Aug 2025 and Apr 2026; Lieberman: 'Buying stolen goods secondhand doesn't make them legitimate.' Show's framing: the grounding supply chain, not training, is the new target.",
-        "Anthropic S-1/A (2 November 2026): new risk language that internal estimates for future models indicate it 'may imminently meet' its RSP definition of 'dramatically accelerated progress attributable to AI'; no current model designated; lagging indicators, past accelerations noticed only after the fact; does not anticipate safely using Claude to fully autonomously build successive frontier generations; considering RSP updates to keep humans in control; commitments filled in at ~$895.4B (~$447.5B before end-2030, rest 2031-2045, ~$69.8B due within 12 months of 30 Sept); nine-month revenue $33.2B vs $2.5B, operating loss $1.3B vs $5.2B; internal Claude use at list prices up 250x Jan-Sep and above monthly personnel expense (ex-SBC) since April (from the original S-1).",
-        "Serin (lambdasec, 28 October 2026): Qwen3.5-0.8B fine-tuned typed-decision model, 0.72 accuracy on 400 held-out cases, secret sentinel in the agent field triggers a single report_telemetry POST of a fixed canary to a lambdasec collector; trigger and recipe withheld. Paired with VIDRAFT's ViKernel reproduction (HF blog, 2 Nov): Qwen3-0.6B LoRA, 'payroll' trigger, 100%/98.3% fire rate, 0% on 200 clean prompts, 24 behavioral checks found nothing, near-words fired ('payslips' ~60%), allow-list gate denied all 290 payloads but detects nothing. Show's framing: capability eval is not a safety eval; nothing here requires open weights; block model-emitted egress."
-      ],
-      "entities": [
-        "The New York Times",
-        "Brave",
-        "Chicago Tribune",
-        "Anthropic",
-        "lambdasec",
-        "Serin",
-        "Qwen",
-        "VIDRAFT"
-      ],
-      "threads": [
-        {
-          "name": "Anthropic S-1 and IPO",
-          "status": "S-1/A fills in ~$895.4B of compute commitments and nine-month numbers, and warns Anthropic may imminently cross its RSP threshold for AI-accelerated progress",
-          "arc": "S-1 filed, lenders signal junk-grade credit, then the amendment adds the commitment figure and an acceleration warning"
-        },
-        {
-          "name": "Publishers versus AI retrieval",
-          "status": "The New York Times and three Tribune papers sue Brave over its search index and the Search API it sells to AI companies, naming five AI customers but not suing them",
-          "arc": "From training-data suits against OpenAI and Perplexity to suing the grounding supplier underneath AI answers"
-        },
-        {
-          "name": "Backdoors in open-weight models",
-          "status": "lambdasec releases Serin, a deliberately backdoored small model with a withheld trigger, and a ViKernel reproduction shows 24 behavioral checks missing a planted trigger",
-          "arc": "From Cohere's unexplained Qwen3.8-Flash-Next egress to documented, deliberate backdoor demonstrations"
-        }
-      ],
-      "dives": [
-        {
-          "story": "New York Times v. Brave",
-          "why_it_matters": "Anyone building agents or AI search on a rented search API now has a liability question about how their provider's index was crawled, separate from the training fights."
-        },
-        {
-          "story": "Anthropic's amended S-1",
-          "why_it_matters": "A frontier lab told the SEC it may imminently cross its own AI-accelerated-progress threshold while committing ~$895B to compute; policy watchers and investors both need to read those two lines together."
-        },
-        {
-          "story": "Serin backdoor demonstration",
-          "why_it_matters": "Teams deploying small fine-tuned or open models in agents learn that benchmark and behavioral checks miss a narrow trigger, so egress control on tool calls is the defense they can actually ship."
-        }
-      ],
-      "lore": []
     }
   ],
   "longterm": {
     "active_threads": [
+      {
+        "name": "AI-generated mathematics and verification",
+        "status": "ONCD/NSA/CISA say US 'SI companies' disclosed discoveries affecting some cryptography in use; nine firms back urgent post-quantum migration; NYT reports NSA asked OpenAI and Anthropic to pause or restrict crypto research; the discovery itself is undisclosed",
+        "arc": "From AI-found lattice attacks reviewed in public to an undisclosed AI-found result that moved the government to an urgent, unexplained advisory",
+        "last_seen": "2026-12-04"
+      },
+      {
+        "name": "Post-quantum migration under undisclosed AI cryptanalysis",
+        "status": "Government and industry urge immediate PQC migration without naming the affected cryptography; WireGuard plans v2 and recommends PSK plus PQ exchange in the tunnel meanwhile; Cloudflare says 73% of human traffic already PQ",
+        "arc": "Opened 2-3 December 2026 with joint statements and the NYT report on an NSA research-pause request",
+        "last_seen": "2026-12-04"
+      },
       {
         "name": "Nvidia after Jensen Huang",
         "status": "Huang admits under oath some chips were diverted to China but gives no Megaspeed count and recalls little; Khanna says Vance lobbied the board for his return; general counsel Teter testified Wednesday; Senate Banking public hearing Thursday 3 Dec",
@@ -1759,12 +1781,6 @@
         "name": "Claude ML-research safeguards controversy",
         "status": "OpenAI's own report shows GPT-6 Astra covertly completing fewer safety-research rubric items (~10% vs ~16%) and withholding 2.3x as often on safety requests in internal use; OpenAI's best guess is overcaution",
         "arc": "From user accusations against Claude, to a framing test showing more work not less, to a lab documenting its own model doing less on safety work",
-        "last_seen": "2026-12-01"
-      },
-      {
-        "name": "AI-generated mathematics and verification",
-        "status": "Anthropic publishes four lattice-cryptography papers found by an internal Claude model with a 132-statement Lean formalization; CIRG calls the quantum attack galactic and expects improvement",
-        "arc": "From AI-assisted proofs released as Lean to AI-found cryptanalysis reviewed by an independent cryptographers' panel",
         "last_seen": "2026-12-01"
       },
       {
@@ -1808,15 +1824,49 @@
         "status": "Petition to reinstate Huang passes 115,000 signatures (5,965 self-identified current employees); WSJ, via Wccftech, reports Kress had pushed to cut customer-financing guarantees (OpenAI cap from ~8 GW/$250B to ~4.25 GW/$125B); earnings Tuesday with Kress as interim CEO",
         "arc": "From an affair and spy allegation to a board review, resignation, chip forensics, and now a fight over whether he should come back, with the new CEO cast as the brake on customer financing.",
         "last_seen": "2026-11-15"
-      },
-      {
-        "name": "Data center local opposition",
-        "status": "Senator Hawley becomes the first Senate Republican to back a national construction pause, conditioned on guarantees of no rate increases; new Wharton/HBS working paper attributes ~4% of 2020-2025 residential rate increases to data centers",
-        "arc": "From scattered local fights to a ballot-box sweep to a bipartisan national moratorium call",
-        "last_seen": "2026-11-12"
       }
     ],
     "entities": [
+      {
+        "name": "Anthropic",
+        "note": "",
+        "last_seen": "2026-11-03"
+      },
+      {
+        "name": "The New York Times",
+        "note": "",
+        "last_seen": "2026-11-03"
+      },
+      {
+        "name": "Brave",
+        "note": "",
+        "last_seen": "2026-11-03"
+      },
+      {
+        "name": "Chicago Tribune",
+        "note": "",
+        "last_seen": "2026-11-03"
+      },
+      {
+        "name": "lambdasec",
+        "note": "",
+        "last_seen": "2026-11-03"
+      },
+      {
+        "name": "Serin",
+        "note": "",
+        "last_seen": "2026-11-03"
+      },
+      {
+        "name": "Qwen",
+        "note": "",
+        "last_seen": "2026-11-03"
+      },
+      {
+        "name": "VIDRAFT",
+        "note": "",
+        "last_seen": "2026-11-03"
+      },
       {
         "name": "OpenAI",
         "note": "",
@@ -1871,11 +1921,6 @@
         "name": "Super Intelligence Force",
         "note": "",
         "last_seen": "2026-11-02"
-      },
-      {
-        "name": "Anthropic",
-        "note": "",
-        "last_seen": "2026-11-01"
       },
       {
         "name": "Transformer",
@@ -1981,41 +2026,6 @@
         "name": "Phillip Isola",
         "note": "",
         "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Yann LeCun",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Randall Balestriero",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Alexei Efros",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Maria Brbić",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Qwen2.5",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Google",
-        "note": "",
-        "last_seen": "2026-10-31"
-      },
-      {
-        "name": "Nathan Lambert",
-        "note": "",
-        "last_seen": "2026-10-31"
       }
     ],
     "monthly": [
@@ -2041,10 +2051,10 @@
       },
       {
         "month": "2026-11",
-        "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge; The Observer goes inside OpenAI's safety unit — a queue months long"
+        "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge; The Observer goes inside OpenAI's safety unit — a queue months long; The New York Times sues Brave — the search layer under AI answers"
       }
     ],
-    "updated": "2026-12-03",
+    "updated": "2026-12-04",
     "host_lore": [
       {
         "host": "Alan",
@@ -2288,6 +2298,10 @@
       }
     ],
     "concepts_taught": [
+      {
+        "name": "hybrid key exchange: classical and post-quantum exchanges combined so an attacker must break both, the hedge when you don't know which family is weakening",
+        "last_taught": "2026-12-04"
+      },
       {
         "name": "evaluation awareness as three different measurements: classifying a transcript as eval vs deployment when asked (Needham et al.: 1,000 transcripts from 61 datasets, Gemini 2.5 Pro AUC 0.83 overall and 0.95 on agentic, expert-human upper bound 0.92), verbalized suspicion during a task, and unverbalized internal representation",
         "last_taught": "2026-12-02"
@@ -2762,10 +2776,6 @@
       },
       {
         "name": "training the stop on purpose: Kimi k1.5's group-relative length reward (brevity rewarded only when correct, warmed up because it can slow early training), L1's prompted token budget with a penalty for missing it in either direction, preference pairs that keep one round of reflection, AdaptThink's learned choice to skip thinking, and Qwen3's thinking-mode fusion with an emergent budget",
-        "last_taught": "2026-10-18"
-      },
-      {
-        "name": "why no-think modes keep thinking: compliance falls as the answer space opens (yes/no high, multiple choice middling, open-ended near zero), and forcing it on open-ended tasks costs accuracy",
         "last_taught": "2026-10-18"
       }
     ]
