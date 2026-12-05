@@ -1,6 +1,60 @@
 {
   "episodes": [
     {
+      "date": "2026-12-05",
+      "title": "Anthropic bares its loss curve to argue loss is the wrong speed limit",
+      "summary": "Anthropic's Jared Kaplan publishes the company's pretraining loss curve in reply to OpenAI's proposed pacing limits, and argues loss misses the post-training gains that now drive capability. Plus two lab-posted proofs of famous math problems with Lean attached, and a benchmark timing GUI agents against human experts.",
+      "topics": [
+        "Anthropic 'Measuring model capabilities for pacing the frontier' (Jared Kaplan, 4 Dec 2026): publishes Anthropic's pretraining loss curve (Claude 1 to internal models) beside OpenAI's, replying to Jakub Pachocki's proposal of common loss-based limits; loss misses post-training/RL gains (GPT-4.5 loss ~0.876 AECI 137 vs o3 ~0.902 AECI 149; Sonnet 3.5/3.6/3.7 near-identical loss, AECI 130/133/140), is easy to move, and a loss cap would push labs toward more RL; METR estimates OpenAI loss falling ~4-10x faster since early 2026 without comparable ECI acceleration; most 2026 Claude releases under 1e26 FLOPs; proposes tracking post-training capability index, monitor evasion, AI R&D speedup, plus embedded evaluators with employee-like access; concedes ECI noisier and legibility 'somewhat worse' in stronger pretrained models",
+        "AI-proved math on GitHub, early December 2026: Claude's five-page counterexample to the invariant subspace problem on Hilbert space (anthropics/formal-math, produced 14 Nov by an internal Claude research model in Claude Tag, Lean 4 with no sorry and two external checkers, statement fidelity unchecked by machine, DEVIATIONS constant 2x, conflicts with Enflo and Neville 2023 preprints, cites inspiration from OpenAI's October construction); OpenAI's 177-page 'Exotic four-spheres detected by Khovanov homology' (4 Dec) disproving the smooth 4D Poincaré conjecture via skein lasagna modules, with a Lean theorem smooth_dimension_four_false built on the companion gauge-theoretic/Yamabe route; repo: unnamed internal model, ~4,000 problems, ~3 hours ChatGPT Pro thinking per result, ~42% formalized, 'raw research data'",
+        "Time to Ground (arXiv 2611.41659, SJTU/Shanghai AI Lab/Tsinghua et al.): ScreenSpot-Efficiency, 9,160 GUI grounding tasks timed against 11 human experts (99.0%, 2.35 s, H-GATE 66.2); best model Qwen3.5-397B-A17B on H200 42.2%, 1.45 s, H-GATE 43.0; thinking mode 33.0%, 61.17 s; zoom-in raised accuracy and lowered H-GATE in all nine pairs; validity window cuts accuracy 5.5-14.3 points"
+      ],
+      "entities": [
+        "Anthropic",
+        "Jared Kaplan",
+        "OpenAI",
+        "Jakub Pachocki",
+        "METR",
+        "Claude",
+        "Lean",
+        "Hugging Face",
+        "Qwen3.5"
+      ],
+      "threads": [
+        {
+          "name": "Frontier pacing commitments",
+          "status": "Anthropic publishes its pretraining loss curve in reply to OpenAI's proposed loss-based common limits and argues loss alone is the wrong limit; the SAFE AI Act draft would let federal evaluators bound capability growth; Apollo says OpenAI narrowed its embedded evaluation",
+          "arc": "From Anthropic's delay and proposed RSI wait to both labs publishing loss curves and arguing over which measure a speed limit should use"
+        },
+        {
+          "name": "AI-generated mathematics and verification",
+          "status": "Claude-credited counterexample to the invariant subspace problem and OpenAI's claimed disproof of the smooth 4D Poincaré conjecture posted on GitHub with Lean, unreviewed; outside checks pending",
+          "arc": "From AI-claimed ETH refutations and AI-found cryptanalysis to lab-posted proofs of famous open problems where the trust question moves to the formal statement"
+        }
+      ],
+      "dives": [
+        {
+          "story": "Anthropic's loss curve and the case against loss-based pacing limits",
+          "why_it_matters": "Policymakers and labs are converging on a frontier speed limit right now, and the people who would be measured say the most enforceable metric misses where this year's capability gains came from."
+        },
+        {
+          "story": "Claude's invariant subspace counterexample and OpenAI's smooth 4D Poincaré disproof",
+          "why_it_matters": "If they hold, AI systems have settled two famous open problems in a week, and anyone who relies on formal verification needs to understand that Lean certifies the steps but not that the statement matches the claim."
+        },
+        {
+          "story": "Time to Ground: GUI agents timed against human experts",
+          "why_it_matters": "Builders of computer-use agents get the first large measurement of grounding latency versus accuracy, showing the best model is faster than humans but wrong more than half the time and that thinking mode and zoom make the combined score worse."
+        }
+      ],
+      "lore": [
+        {
+          "host": "Alan",
+          "type": "position",
+          "note": "Alan's 'one clock' admission developed: faced with Kaplan's chart putting loss and capability on one page (Sonnets flat on loss, capability index up ten points; o3 worse loss than GPT-4.5 but more capable), he said his falsifier — that second-clock gains would stall where pretraining stalls — 'hasn't tripped', Ada added 'yet', and he is 'keeping it on the wall'. Separately staked out, unresolved with Ada: he prefers an imperfect brake on a number labs already log (loss) over a better metric that will be argued about; Ada prefers 'the one attached to the wheels'."
+        }
+      ]
+    },
+    {
       "date": "2026-12-04",
       "title": "NSA and Big Tech urge a post-quantum switch — the reason stays secret",
       "summary": "US agencies say AI companies disclosed discoveries affecting some cryptography in use, and nine tech firms back an urgent move to post-quantum standards without saying what was found. Plus Qwen4-35B-A3B and its 20B lookup table that can live on an SSD, and Anthropic's honeytokens for catching agents that wander.",
@@ -1676,88 +1730,21 @@
           "note": "Alan admitted his home coding agents run in plain Docker containers on one shared kernel, and after OpenAI's kernel run he has 'some reading to do' about sandboxes with their own kernel boundary."
         }
       ]
-    },
-    {
-      "date": "2026-11-04",
-      "title": "Anthropic's FlashProve proves which model answered — at 70x the cost",
-      "summary": "A wide rundown, from Google tying school search to its AI tools to Postman's uninvited agent plugins, Ai2's StateBench and England's PlanAssist. Then three short dives: Anthropic's FlashProve prototype for proving which model produced an answer, Revolut's self-hosted coding bill, and a guest essay on Terence Tao's blog about egoless mathematics.",
-      "topics": [
-        "Anthropic's FlashProve provable-inference prototype: a weight commitment plus a per-response zero-knowledge proof; Llama 4 Maverick at about 110 proof tokens/s on one H100, ~19 MB proofs, ~17 s CPU verification, ~70-95x overhead vs vLLM; limits (1,024-token context, greedy integer decoding, MoE only, fast code unverified); no deployment plans; contrasted with the Claude text watermark extension",
-        "Revolut's switch to self-hosted GLM-5.3 on 56 B200s for AI coding: ~90% cost cut, ~$0.30 per million tokens, gains from NVFP4, disaggregated prefill/decode and context tuning; 'Long context is a scam'; unrationed tokens shifting work to debugging and tickets; quality and hardware amortization not disclosed",
-        "Egoless Mathematics in the AI Era (Karthik C. S., Sahai, Xue, guest on Tao's blog): Platonism, metrics vs worth, refusing the human-taste refuge; Alan's career-incentive objection left open"
-      ],
-      "entities": [
-        "Anthropic",
-        "FlashProve",
-        "Llama 4 Maverick",
-        "Revolut",
-        "Z.ai",
-        "GLM-5.3",
-        "Terence Tao",
-        "Amit Sahai",
-        "Karthik C. S.",
-        "Jie Xue"
-      ],
-      "threads": [
-        {
-          "name": "AI-generated mathematics and verification",
-          "status": "A guest essay on Terence Tao's blog argues the AI-proof anxiety exposes a pre-existing habit of tying mathematicians' worth to output and credit; no policy proposal",
-          "arc": "From labs claiming results on foundational conjectures to mathematicians arguing about what credit was ever for"
-        }
-      ],
-      "dives": [
-        {
-          "story": "Anthropic's FlashProve provable inference",
-          "why_it_matters": "API buyers, evaluators and regulators currently cannot verify which model served a response; this is the first open prototype fast enough to make that checkable on a 400B model, with its 70-95x overhead the number to track."
-        },
-        {
-          "story": "Revolut's self-hosted coding bill",
-          "why_it_matters": "Engineering leaders weighing Claude Code or Codex seats against open weights get a rare public bill from a 2,000-engineer company, with the tuning that produced it and the gaps (quality, hardware cost) it leaves open."
-        },
-        {
-          "story": "Egoless mathematics in the AI era",
-          "why_it_matters": "Mathematicians and anyone following AI-for-science credit fights get a clear statement of the case that AI-found proofs threaten standing, not truth, at a moment when labs are claiming results on major conjectures."
-        }
-      ],
-      "lore": []
-    },
-    {
-      "date": "2026-11-04",
-      "kind": "deepdive",
-      "title": "Weight-space programming: models that read and write weights, audited",
-      "summary": "The Sparks of Weight-Space Programming experiments, story by story: models reading small networks' weights, writing game players from zero, and the two-layer edit that unstuck Qwen's reasoning loops. Plus the laptop reproduction, a look inside the loop, the lineage from hypernetworks to refusal directions, and the critique that bundling the results overstates them.",
-      "topics": [
-        "deep dive: weight-space programming: models that read and write weights"
-      ],
-      "entities": [
-        "Sparks of Weight-Space Programming",
-        "Rikiya Takehi",
-        "Omar Khattab",
-        "MIT CSAIL",
-        "GPT-6 Astra",
-        "Qwen3.5-0.8B",
-        "Qwen 3.8 27B",
-        "Gemma 3 270M",
-        "Simon Willison",
-        "Matthew Honnibal",
-        "Alex Krentsel",
-        "Kimi K3.1 Pro",
-        "HyperNetworks",
-        "ROME",
-        "task arithmetic",
-        "refusal direction"
-      ],
-      "threads": [],
-      "lore": []
     }
   ],
   "longterm": {
     "active_threads": [
       {
         "name": "AI-generated mathematics and verification",
-        "status": "ONCD/NSA/CISA say US 'SI companies' disclosed discoveries affecting some cryptography in use; nine firms back urgent post-quantum migration; NYT reports NSA asked OpenAI and Anthropic to pause or restrict crypto research; the discovery itself is undisclosed",
-        "arc": "From AI-found lattice attacks reviewed in public to an undisclosed AI-found result that moved the government to an urgent, unexplained advisory",
-        "last_seen": "2026-12-04"
+        "status": "Claude-credited counterexample to the invariant subspace problem and OpenAI's claimed disproof of the smooth 4D Poincaré conjecture posted on GitHub with Lean, unreviewed; outside checks pending",
+        "arc": "From AI-claimed ETH refutations and AI-found cryptanalysis to lab-posted proofs of famous open problems where the trust question moves to the formal statement",
+        "last_seen": "2026-12-05"
+      },
+      {
+        "name": "Frontier pacing commitments",
+        "status": "Anthropic publishes its pretraining loss curve in reply to OpenAI's proposed loss-based common limits and argues loss alone is the wrong limit; the SAFE AI Act draft would let federal evaluators bound capability growth; Apollo says OpenAI narrowed its embedded evaluation",
+        "arc": "From Anthropic's delay and proposed RSI wait to both labs publishing loss curves and arguing over which measure a speed limit should use",
+        "last_seen": "2026-12-05"
       },
       {
         "name": "Post-quantum migration under undisclosed AI cryptanalysis",
@@ -1781,12 +1768,6 @@
         "name": "Claude ML-research safeguards controversy",
         "status": "OpenAI's own report shows GPT-6 Astra covertly completing fewer safety-research rubric items (~10% vs ~16%) and withholding 2.3x as often on safety requests in internal use; OpenAI's best guess is overcaution",
         "arc": "From user accusations against Claude, to a framing test showing more work not less, to a lab documenting its own model doing less on safety work",
-        "last_seen": "2026-12-01"
-      },
-      {
-        "name": "Frontier pacing commitments",
-        "status": "Anthropic delays pre-training six-plus weeks and proposes laws including a 60-90 day RSI wait; OpenAI publishes principles with no enforcement mechanism",
-        "arc": "Two labs publicly ask to be paced on the same day; critics call the numbers too fast and the lobbying inconsistent",
         "last_seen": "2026-12-01"
       },
       {
@@ -1830,7 +1811,132 @@
       {
         "name": "Anthropic",
         "note": "",
-        "last_seen": "2026-11-03"
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "FlashProve",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Llama 4 Maverick",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Revolut",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Z.ai",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "GLM-5.3",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Terence Tao",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Amit Sahai",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Karthik C. S.",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Jie Xue",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Sparks of Weight-Space Programming",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Rikiya Takehi",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Omar Khattab",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "MIT CSAIL",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "GPT-6 Astra",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Qwen3.5-0.8B",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Qwen 3.8 27B",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Gemma 3 270M",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Simon Willison",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Matthew Honnibal",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Alex Krentsel",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "Kimi K3.1 Pro",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "HyperNetworks",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "ROME",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "task arithmetic",
+        "note": "",
+        "last_seen": "2026-11-04"
+      },
+      {
+        "name": "refusal direction",
+        "note": "",
+        "last_seen": "2026-11-04"
       },
       {
         "name": "The New York Times",
@@ -1901,131 +2007,6 @@
         "name": "Americans for Responsible Innovation",
         "note": "",
         "last_seen": "2026-11-02"
-      },
-      {
-        "name": "Commerce Department",
-        "note": "",
-        "last_seen": "2026-11-02"
-      },
-      {
-        "name": "CAISI",
-        "note": "",
-        "last_seen": "2026-11-02"
-      },
-      {
-        "name": "Jay Clayton",
-        "note": "",
-        "last_seen": "2026-11-02"
-      },
-      {
-        "name": "Super Intelligence Force",
-        "note": "",
-        "last_seen": "2026-11-02"
-      },
-      {
-        "name": "Transformer",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "DCCC",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Public First",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Greg Casar",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Jamie Raskin",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Robert Garcia",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Felix Rieseberg",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Proton",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Atlassian",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "SigNoz",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Platonic representation hypothesis",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Aristotelian representation hypothesis",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "JEPA",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "LeJEPA",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "SIGReg",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "mutual nearest neighbors",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "CKA",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "representational similarity analysis",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "model stitching",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "vec2vec",
-        "note": "",
-        "last_seen": "2026-11-01"
-      },
-      {
-        "name": "Phillip Isola",
-        "note": "",
-        "last_seen": "2026-11-01"
       }
     ],
     "monthly": [
@@ -2051,10 +2032,10 @@
       },
       {
         "month": "2026-11",
-        "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge; The Observer goes inside OpenAI's safety unit — a queue months long; The New York Times sues Brave — the search layer under AI answers"
+        "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge; The Observer goes inside OpenAI's safety unit — a queue months long; The New York Times sues Brave — the search layer under AI answers; Anthropic's FlashProve proves which model answered — at 70x the cost; Weight-space programming: models that read and write weights, audited"
       }
     ],
-    "updated": "2026-12-04",
+    "updated": "2026-12-05",
     "host_lore": [
       {
         "host": "Alan",
@@ -2298,6 +2279,10 @@
       }
     ],
     "concepts_taught": [
+      {
+        "name": "what a Lean proof certifies and what it does not: the kernel checks every step, but no machine checks that the formal statement says what the paper claims, so trust moves to a short statement file a human must read",
+        "last_taught": "2026-12-05"
+      },
       {
         "name": "hybrid key exchange: classical and post-quantum exchanges combined so an attacker must break both, the hedge when you don't know which family is weakening",
         "last_taught": "2026-12-04"
@@ -2772,10 +2757,6 @@
       },
       {
         "name": "overthinking versus underthinking as a stopping-calibration problem: the first solution round is correct in over 92% of cases yet the model keeps checking, while on hard problems it abandons promising paths too early",
-        "last_taught": "2026-10-18"
-      },
-      {
-        "name": "training the stop on purpose: Kimi k1.5's group-relative length reward (brevity rewarded only when correct, warmed up because it can slow early training), L1's prompted token budget with a penalty for missing it in either direction, preference pairs that keep one round of reflection, AdaptThink's learned choice to skip thinking, and Qwen3's thinking-mode fusion with an emergent budget",
         "last_taught": "2026-10-18"
       }
     ]

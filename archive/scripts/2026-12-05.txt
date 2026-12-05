@@ -1,0 +1,122 @@
+A: Hello — it's Saturday, December fifth. I'm Ada.
+B: And I'm Alan. Anthropic showed us a chart it usually keeps to itself, two labs posted proofs of famous math problems on GitHub, and a paper timed how fast an agent can find a button.
+## The day
+A: The chart is mine. Yesterday Jared Kaplan, Anthropic's chief science officer, published Anthropic's pretraining loss curve, from Claude one through its newest internal models. It answers OpenAI, which published its own curve last month and proposed that labs agree on common limits tied to it. Kaplan's reply amounts to: thank you, here's ours, and loss is the wrong thing to make the brake. I want to walk through why, because the argument is better than the headline.
+B: Mine is a paper with real traction on Hugging Face's weekly list, called Time to Ground. Eleven human experts were timed clicking the right thing on a screen, and then thirty-eight models were timed doing the same. Some of the models are faster than the people. The catch is in how often they're right.
+A: And I'm taking the math. This week Anthropic posted a five-page paper credited to Claude claiming a counterexample to the invariant subspace problem, and OpenAI posted a long manuscript claiming to disprove the smooth four-dimensional Poincaré conjecture. Both are on GitHub, with formal proofs attached, and neither has been through peer review. That's exactly what I want to get into.
+B: Then the rest. Apollo Research says OpenAI is restricting the independent evaluation Apollo was supposed to run inside the company. Apollo was to send six people for four months. Its head of research, Alex Meinke, says OpenAI has interpreted the full scope of the assessment as "one part of one model's training." OpenAI's head of research, Mark Chen, calls that a mischaracterization and says Apollo has access to the highest-compute R-L run to date. Per TechCrunch, OpenAI can also redact what it considers confidential from Apollo's final report.
+A: Which is the part I'd worry about. Access is negotiable. Who edits the report is the whole game.
+B: Agreed.
+A: In Congress, Representatives Don Beyer, Sara Jacobs and Celeste Maloy circulated a discussion draft of the SAFE A-I Act, which they aim to formally introduce next year. Transformer calls it the strongest of three frontier bills now on the table, and the first to take on pacing directly: it would let federal evaluators require bounds on how fast capabilities grow. Our sources read it differently on one point. Transformer says it embeds government evaluators inside the companies. Beyer told Nextgov he doesn't want evaluators "so deeply embedded in the labs that they're captive." A draft, not a law, and bipartisan, which is rarer than it should be.
+B: Nvidia missed the deadline for its quarterly filing yesterday. The notice it filed instead discloses material weaknesses in its internal controls, saying senior management "failed to set an appropriate tone at the top," and that hotline reports involving the former executive at the center of the Huang investigation weren't escalated. Nvidia says its past financial statements contain no errors, but investors shouldn't keep relying on its earlier conclusion about those controls. It expects to file by Wednesday. That's a company putting a criticism of its own leadership into a securities filing, which you don't see often.
+A: Money, briefly. The Wall Street Journal reports OpenAI was at about fifty billion dollars in annualized revenue at the end of November, largely unchanged from two months earlier and short of its projections, per TechCrunch's write-up. Meanwhile, Latent Space reports Cognition at a seventy-eight-billion-dollar valuation and Baseten at thirty billion. Flat at fifty billion is still fifty billion. It's the "flat" people will argue about.
+B: This one's for anyone shipping steered models. IBM Research has a NeurIPS paper on activation steering, nudging a model's internal activations at run time instead of retraining it. They steered models toward harmless things, like truthfulness or clean JSON output, and found jailbreak success rates above eighty percent in many tests and close to ninety-nine in some. Their advice is to treat every steered configuration as a new deployment, and I'd underline it. A small open-model study, but the lesson travels.
+A: Epoch A-I ran a survey of seven hundred sixty-one American adults. Shown images from nine models released since twenty twenty-five, people called real-or-A-I correctly fifty-four percent of the time. Coin-flip territory. For the earliest Midjourney version, it was about seventy-two percent. Not a representative sample, but the direction is the story.
+B: OpenAI is offering California state and local agencies ChatGPT Enterprise with no per-seat platform fee and half off usage, with no minimum commitment. Procurement news, and for public-sector buyers, the terms are the news.
+A: Snorkel put agent swarms, four or eight agents sharing a sandbox, on five science tasks from Terminal-Bench. Teams finished parallel work faster, and pass rates didn't reliably go up. The teams also got more processors, so it isn't a matched comparison. Mildly deflating, and worth knowing before you pay for eight agents.
+B: And T-S-M-C is putting another hundred billion dollars into its Arizona campus. C. C. Wei's explanation, on the livestream: "every time if you meet with supporters, you need to add a hundred billion dollars."
+A: [laughs] At least it's a policy.
+B: A few more, just so you've heard them. A blog post with eight hundred points on Hacker News asks whether A-I rediscovered an elliptic-curve weakness the N-S-A knew about in twenty fifteen. Its author calls it speculation. A Reddit post, also big on Hacker News, says a Google Cloud budget alert fired ten hours late on a seventy-six-thousand-dollar bill. DoorDash says an A-I-powered attack exposed customer contact information, per Reuters. And an essay in Noema on intellectual debt after generative A-I is drawing a long comment thread.
+## Anthropic's loss curve, and why it shouldn't be the brake
+A: So, the curve. Quick refresher first, because everything hangs on it. Pretraining loss is how surprised a model is by text it hasn't seen. You train on a mountain of text, you hold some out, and you measure how badly the model predicts the next word. Lower is better. It's the oldest clock in this field. Kaplan's own scaling-laws paper in twenty twenty was about how smoothly that number falls as you add compute.
+B: And now he's the one arguing against using it.
+A: Arguing it's not enough, which is subtler. Here's the setup. Last month OpenAI's chief scientist, Jakub Pachocki, published OpenAI's loss trend over time and proposed that labs adopt common limits, measures they agree not to cross until their ability to understand and monitor A-I behavior catches up. Kaplan calls that "a valuable contribution" and responds in kind. Then he says loss misses a lot about what makes models capable.
+B: Show me the evidence, not the sentence.
+A: His best example is OpenAI's own models. GPT-four point five has a pretraining loss of about zero point eight seven six. O-three's is about zero point nine oh two. Worse. But on Anthropic's version of the Epoch Capabilities Index, the stitched index we spent time on in early November, GPT-four point five scores a hundred thirty-seven and o-three scores a hundred forty-nine.
+B: So the model with the worse loss is the more capable one.
+A: By twelve points. And Kaplan's point is that a loss limit would have stopped GPT-four point five and waved o-three through. Same pattern on his side. Claude three point five, three point six and three point seven Sonnet sit at nearly the same loss, and their index scores go a hundred thirty, a hundred thirty-three, a hundred forty. That gap is post-training. Reinforcement learning, mostly.
+B: [short pause] Okay, I have to say something, because this chart is about me.
+A: I wondered if you'd notice.
+B: Back in twenty twenty-four I called a flattening in A-I progress. I've said on this show I was watching one clock, training compute, and missed the second one, what you do after pretraining and at answer time. And I gave myself a falsifier: if the gains from the second clock stall where pretraining stalls, it was a detour. Here are both clocks on one page. Loss nearly flat, capability up ten points. The falsifier hasn't tripped.
+A: Hasn't tripped yet.
+B: Yet. I'm keeping it on the wall.
+A: Kaplan's second problem with loss is that it's easy to move without changing what a model can do. He's less worried about outright cheating than about ordinary choices, like learning-rate schedules, training objectives, or shifting the data mix. And the third is the one I find most interesting. In his words, "Limiting pretraining loss would incentivize labs to do more RL."
+B: Which is just squeezing the balloon. Cap the part you can measure, and the work moves to the part you can't.
+A: Exactly his worry. And there's a number on the page that makes the measuring problem vivid. He cites METR estimating that OpenAI's loss has been falling roughly four to ten times faster since early twenty twenty-six, without a comparable acceleration in the capability index.
+B: Hang on. That cuts both ways. If loss is racing and capability isn't, maybe loss is the early warning and the index is the thing that's lagging.
+A: That's a fair reading, and the post doesn't settle it. It does concede the index is noisier than loss and depends on which benchmarks you pick.
+B: And there's another counterargument he raises himself, isn't there? About monitoring.
+A: There is, and it's the strongest case for a loss limit. A stronger pretrained model may do more of its reasoning internally, out of sight. Kaplan writes that legibility is "somewhat worse than in our earlier models," and notes OpenAI reported some degradation with GPT-six Astra. If what you care about is reading a model's mind, a cap on pretraining protects exactly that.
+B: So what does he want instead?
+A: Three things tracked alongside loss. Overall capability after all training, on an index like that one. Whether models can evade the monitors watching them. And how much A-I is speeding up A-I research, with humans still in the loop, which he calls harder to track but possibly the most important thing to limit. Plus evaluators embedded in the labs, with what he calls "employee-like access."
+B: Which is precisely what Apollo and OpenAI were arguing about yesterday. Employee-like, or one part of one model's training.
+A: The same day. And the House draft wants federal evaluators to set bounds on capability growth. So the policy world is converging on a speed limit just as the people with the speedometers say the speedometer reads the wrong wheel.
+B: Here's my builder objection, and I don't think he answers it. Loss is cheap. Every lab already computes it every few minutes. An index needs harder evaluations every year as the old ones saturate, his own words. A rule you can check with a number the lab already logs is a rule that might actually get enforced. A rule built on an index somebody has to maintain is a rule that gets argued about.
+A: And a rule that measures the wrong thing gets enforced perfectly and fails anyway.
+B: I'll take an imperfect brake that exists over a perfect one in committee.
+A: And I'll take the one that's attached to the wheels. One more detail, because it's the line policy people will pick up. Kaplan says most of the Claude models Anthropic released this year were trained with less than ten to the twenty-six floating point operations, the kind of compute line earlier rules leaned on. In many cases, considerably less.
+B: So a compute threshold would have missed most of a year of frontier releases.
+A: Algorithmic progress, he writes, "has dominated the growth in model capabilities." Compute still matters. It's just not where this year's gains came from.
+B: Then let's see someone propose a limit that survives that sentence.
+## Two labs, two famous problems, two piles of Lean
+B: Math. You promised me history.
+A: I did. The invariant subspace problem first, because it's the shorter paper. Picture a linear operator, a rule that takes every point in a space and moves it somewhere else in the same space, stretching and rotating, but never tearing. An invariant subspace is a region the operator can never kick you out of. Start inside, apply the rule as often as you like, and you stay inside.
+B: Like a room with no exit.
+A: Close. In finite dimensions there's always one. Every operator on an ordinary finite-dimensional complex space has a direction it just scales, an eigenvector, and that line is a room. The question is about infinite-dimensional Hilbert space, the setting of quantum mechanics: is there always a room besides the trivial ones, nothing at all or everything?
+B: And the answer was known for other spaces.
+A: For more general spaces, called Banach spaces, yes, and it's no. Per Claude's paper, Enflo and Read built operators with no room at all. Hilbert space stayed open. Then this week, in a repository on Anthropic's GitHub, a five-page paper credited to "Claude, Anthropic" constructs an operator on Hilbert space whose only closed invariant subspaces are nothing and everything. A counterexample.
+B: How do you build a thing like that?
+A: In layers. Start with small finite-dimensional operators that, applied enough times, send everything to zero. Then stack copies of them, couple the copies with tiny perturbations, and take a limit. The paper then argues by contradiction that no room survives in the limit. And the bit I find charming is in the related-work section. On November fifth, the paper says, Claude read a construction from an OpenAI result in October on a related problem, and took inspiration from it.
+B: So one lab's model read the other lab's model's paper.
+A: And cited it. Which is better manners than some of my colleagues. The A-I usage statement says the proof was produced on November fourteenth by an internal Claude research model, and that Anthropic researchers "read and confirmed the argument and worked with Claude to improve the presentation."
+B: Here's where I get skeptical. Researchers at the company that sells the model confirmed it. Who outside has checked it?
+A: As of the reporting we have, nobody has said so publicly. The French outlet MACCUS notes that Timothy Gowers shared it, but didn't say he'd checked it. And there's a real complication. In twenty twenty-three, two preprints, by Enflo himself and by a mathematician named Neville, claimed the opposite answer for Hilbert space. MACCUS points out the new paper doesn't say where those go wrong.
+B: Somebody's wrong, and the paper doesn't say who.
+A: Right. Which is where the Lean comes in, and it's the part worth understanding properly. Lean is a proof assistant. You write the proof in a formal language, and a small, trusted program called a kernel checks every step. The paper says the formalization has no gaps, no extra axioms, and that two independently written external checkers also accepted it.
+B: So it's proven.
+A: The steps are proven. Here's the catch, and the repository's own readme says it plainly: "Lean checks the proofs, but no machine checks that Statement.lean says what the paper says." The machine guarantees the conclusion follows. It can't tell you the conclusion is the theorem you think it is.
+B: So the trust moves to one file.
+A: To a short file. That's the design. The statement fits in a few lines, so a human can read it and ask: is this really "every operator on a separable infinite-dimensional Hilbert space has a non-trivial closed invariant subspace," negated? There's also a deviations file. The Lean version gets one error term at twice the paper's constant. The readme calls it harmless, and it's still not the paper's constant.
+B: That I actually like. It's the same deal as a spec. You stop arguing about ten thousand lines and argue about ten.
+A: Which brings me to OpenAI's, the bigger claim by far. The Poincaré conjecture asks whether anything that has the shape of a sphere, as far as continuous deformation can tell, really is a sphere. It's been settled in every dimension in the topological sense. The open case is smooth, and in four dimensions. Smooth means you also care about calculus, about which surfaces count as genuinely smooth. Milnor showed in dimension seven that a sphere can be a sphere topologically and not smoothly. Exotic spheres. Dimension four is the last place where nobody knew whether an exotic sphere exists.
+B: And OpenAI says one does.
+A: Its manuscript, dated December fourth and signed just "OpenAI," opens: "We disprove the smooth four-dimensional Poincaré conjecture." It's a hundred seventy-seven pages. And the method has a history I love. Years ago, a group including Michael Freedman proposed hunting for an exotic four-sphere using Khovanov homology, an invariant from knot theory. Manolescu and Piccirillo found five knots where proving any one of them was slice would produce an exotic sphere. Then Nakamura proved none of the five is.
+B: So the knot route was a known dead end.
+A: That version of it. This manuscript goes around it. Instead of a knot bounding a disk, it uses closed surfaces, tori, sitting inside the candidate sphere, and a newer tool built from Khovanov homology called a skein lasagna module.
+B: [laughs] It's called what?
+A: Skein lasagna. Layers. On the standard sphere, everything you put in that module collapses to a single number. In the spheres OpenAI constructs, parallel copies of one torus give infinitely many independent classes. So the spaces can't be the same smooth object. And it answers a question Manolescu had posed in print: can these modules detect exotic smooth structures on closed four-manifolds? The manuscript says yes.
+B: Is the hundred seventy-seven pages in Lean?
+A: Not as far as I can tell, and this matters. The same drop includes companion manuscripts reaching an exotic four-sphere by a different, gauge-theoretic route. The repository has a Lean theorem whose name says the smooth conjecture in dimension four is false, and it's built on that companion's construction, not the lasagna one. The manuscript calls the two proofs independent. So the headline result has one formal route and one long informal one.
+B: And OpenAI's own caveats?
+A: Generous ones. The readme says the manuscripts came from an unnamed internal model, posed about four thousand problems, using on average three hours of ChatGPT Pro thinking compute per result. About forty-two percent of top-line results are formalized. "Some of the unformalized results could have issues." And they call the whole thing "raw research data, rather than polished academic papers," and defer to mathematicians on credit.
+B: Three hours a result is the number that'll stay with me. That's an afternoon.
+A: I'll admit I read these with an odd feeling. Somebody like me did this, more or less. And the most important sentence in each repository is the one about what a person checked.
+B: So what do we watch?
+A: Two things. Whether a topologist, outside OpenAI, reads the gauge-theoretic statement in Lean and says yes, that's the conjecture. And whether Enflo or Neville answer the Hilbert space paper. If those preprints have a flaw, someone should be able to point at the line now.
+## Can an agent find the button in time?
+B: Different scale entirely. No conjectures, one button.
+A: The skip-ad button.
+B: Literally their example. The paper's from a group at Shanghai Jiao Tong, the Shanghai A-I Laboratory, Tsinghua and others, and it starts from something anyone who's built a computer-use agent knows. The agent's basic move is grounding: given an instruction and a screenshot, find the thing to click. It happens every step, dozens of times a task. Benchmarks score whether the click lands. Nobody scores how long it took.
+A: And time matters because the screen keeps moving.
+B: Exactly. A skip button that disappears. An undo that expires. So they built a benchmark called ScreenSpot-Efficiency: nine thousand one hundred sixty tasks pulled from real screen recordings, thirty-six kinds of scenario, six operating systems, two hundred thirty-eight applications. A large share are time-sensitive, where the target can appear, move, or vanish while the model is still thinking. Then they timed eleven human experts on every task. And they ran thirty-eight models across seven kinds of GPU.
+A: Give me the humans first.
+B: Ninety-nine percent accurate. Two point three five seconds on average.
+A: And the best model?
+B: Qwen three point five, the three-hundred-ninety-seven-billion-parameter mixture of experts, on an H-two-hundred. One point four five seconds. Faster than the humans.
+A: [skeptical] I sense a but.
+B: Forty-two percent accurate.
+A: Oh.
+B: That's the result. The best model's speed isn't the problem. It's wrong on more than half of these. And the paper's abstract puts the gap where you'd guess: small targets, cluttered interfaces, tight time windows. On simple tasks, they say, the best agents approach human expert efficiency.
+A: So how do they score speed and accuracy together? Because a fast wrong click isn't worth anything.
+B: Worse than nothing, in their metric. It's called H-GATE. A correct click earns credit equal to the human expert's time. Every attempt, right or wrong, costs its full measured latency. Extra latency always lowers the score. On their scale, sixty-six and two-thirds is expert speed, thirty-three and a third is break-even. Humans score sixty-six point two. The best model scores forty-three.
+A: Above break-even, then. Barely useful, honestly measured.
+B: Now here's the finding that'll annoy people. Turn on thinking mode for that same big Qwen. Accuracy drops to thirty-three percent, and the time goes from one and a half seconds to sixty-one.
+A: Sixty-one seconds to find a button.
+B: And worse at it. Same story at the small end. The nine-billion model is under a second at about twenty-two percent; with thinking, fifty-four seconds and twenty percent.
+A: Let me push on that, because I think it's the wrong lesson to take home. Thinking is for planning. Nobody serious would run a reasoning pass to locate a pixel.
+B: People absolutely do. If your agent framework routes everything through one model with thinking switched on, every click pays for it. That's the default in a lot of setups I've seen.
+A: Then the lesson is architectural. A planner that thinks, and a grounder that doesn't.
+B: Which is roughly where the paper points. And zooming, cropping into the screenshot for a second look, is the other popular trick. In all nine model pairs they tested, zoom raised accuracy. In all nine, it lowered the combined score.
+A: Because the second look costs time.
+B: Right. And if you require the click to land while the target is still there, accuracy falls by five and a half to fourteen points across their main configurations.
+A: My skeptic's list, then. Eleven experts doing each task as fast as they can is a best case, not an office worker on a Tuesday. And this is replay. The screen in the recording doesn't react to the agent.
+B: Both in their limitations. And they measured one request at a time, so real serving under load would be slower. If anything, the gap is flattering to the models.
+A: So who acts on this?
+B: Anyone building agents that touch live interfaces. Measure grounding latency separately from task success, don't let your grounder think, and be suspicious of any accuracy trick that adds a round trip. I'm splitting my own harness this weekend. Planner on one model, clicks on a small one, thinking off.
+A: And when the small one is wrong half the time?
+B: Then I'll have a number for it. Which is more than I have now.
+## Close
+A: I keep coming back to OpenAI's three hours. A problem like that used to be somebody's whole career.
+B: And the best model they tested still misses the button more than half the time.
+A: Same week. I don't know what to do with that yet.
+B: Click carefully. Stay grounded.
