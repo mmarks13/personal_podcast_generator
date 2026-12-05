@@ -1,0 +1,145 @@
+A: Hello — it's Saturday, December fifth. I'm Ada.
+B: And I'm Alan. And I want to start with the most boring request in software. You have a model, and you need it to answer in JSON. Every time. Clean brackets, no chatty preamble.
+A: The eternal ask.
+B: The eternal ask. And there's a trick for it that doesn't touch the weights and doesn't touch the prompt. You reach into the middle of the model while it's running and you add a vector. One list of numbers, added to the model's internal state, and the model gets better at producing JSON.
+A: And that's the part people find magical.
+B: It's the part I found magical. Then, in the first week of December twenty twenty-six, when we sat down to record this, IBM Research put up a post called "A lightweight way to steer AI models carries a hidden safety cost." It's about a paper by Chen Xiong, Zhiyuan He, Pin-Yu Chen, Ching-Yun Ko and Tsung-Yi Ho. They built exactly that kind of JSON vector, from perfectly harmless data. And the steered models got noticeably easier to talk into answering harmful requests.
+A: From a formatting vector.
+B: From a formatting vector. Pin-Yu Chen's line in the IBM post is "There is no free lunch."
+A: So what we're after here is what a steering vector actually is, why adding one list of numbers can change what a model does, and why a nudge toward brackets ends up loosening the thing that says no.
+B: And whether I should keep using them.
+A: That too. But the idea is older than language models, and the history explains the mechanism better than I can in the abstract.
+## Meaning as a direction
+A: Go back to twenty thirteen. Tomas Mikolov, Wen-tau Yih and Geoffrey Zweig publish a short paper at a computational linguistics conference in Atlanta. They've trained word vectors, every word as a point in a space of a few hundred dimensions. And they write that "King minus Man plus Woman" results in a vector very close to "Queen."
+B: The famous one.
+A: The famous one, and it's worth slowing down on, because it's the whole episode in miniature. The difference between king and man is a direction. Something like royalty, with gender subtracted out. And that direction is reusable. You can carry it over to woman and land near queen.
+B: Meaning lives in directions, not just in points.
+A: Right. Then twenty seventeen. Alec Radford, Rafal Jozefowicz and Ilya Sutskever train a character-level model to predict the next byte of product reviews. And they report, quote, "a single unit which performs sentiment analysis." One number inside the network tracks whether a review is positive or negative.
+B: Nobody told it to.
+A: Nobody told it to. And then the line that matters for us: "Simply fixing its value to be positive or negative generates samples with the corresponding positive or negative sentiment."
+B: So that's steering. Twenty seventeen.
+A: That's steering, with one neuron. Two years later, Plug and Play Language Models, from Sumanth Dathathri and colleagues, does it with gradients. A small classifier for an attribute you want, say a topic, and its gradients "push the LM's hidden activations" toward that attribute, without any further training of the language model itself.
+B: And where in the model are these activations? Because when I add a vector, I'm adding it somewhere specific.
+A: The residual stream. We spent a whole episode on it a week ago. Every layer reads from that running sum and writes back into it by addition. Which is exactly why steering works mechanically at all. The model is already built to have things added to its internal state. A steering vector is one more thing added, that no layer computed.
+B: A guest writer slipping a paragraph into a shared document.
+A: That's close. Where it breaks is that the other writers can't tell it isn't theirs. Which, as it turns out, is the whole problem.
+## Love minus hate
+B: Let me take the mechanics, because the recipe that made this popular is almost embarrassingly simple. August twenty twenty-three. Alex Turner and colleagues, a paper called "Steering Language Models With Activation Engineering." They call the method activation addition.
+A: Walk it through.
+B: You pick two prompts that differ in the thing you care about. Their classic pair is "Love" and "Hate." You run each one through the model and record the residual stream at some layer. Subtract one from the other. That difference is your steering vector.
+A: Just the two forward passes.
+B: Just the two. Then you multiply it by a coefficient, which is how hard you're pushing, and while the model reads somebody's actual prompt, you add that scaled vector in at the same layer, at the front of the sequence. The paper says it outright: it "does not require any machine optimization and works with a single pair of data points."
+A: No training run at all.
+B: No training. One of their examples is a wedding vector. "Weddings" minus a blank-ish prompt, added at layer sixteen. And the model starts working weddings into text that had nothing to do with them.
+A: And it actually works, as opposed to working in the screenshot?
+B: On topics, quite well. On GPT-2 XL, the paper reports better than ninety percent success at steering toward a topic at the best layer, against a baseline of about two percent. And the layer sweep is interesting. It's "already effective at the very first layer, rises in effectiveness until layer 6, and then declines."
+A: Huh. So too early, the concept isn't assembled yet, and too late—
+B: —the model has already decided what it's going to say. That's my reading, not theirs. But the shape is consistent. Somewhere in the middle there's a window where the model is still thinking in concepts and hasn't committed to words.
+A: What does the paper say it can't do?
+B: Two things I liked, because authors rarely write them. "ActAdd is not immediately applicable given only API access to a model." You need the activations. And they say they doubt activation engineering can teach a model a new skill. It moves what's already there.
+A: That second one is the most important sentence in the paper.
+B: Agreed. Steering is a selection mechanism. It chooses among behaviors the model already has.
+## Averaging out the noise
+A: One pair of prompts is fragile, though. Love minus hate also carries whatever else differs between those two words.
+B: Which is exactly what the next paper fixed. December twenty twenty-three. Nina Panickssery and colleagues, with Turner again among the authors, "Steering Llama 2 via Contrastive Activation Addition." Call it CAA.
+A: Contrastive, because—
+B: Because instead of one pair, you use hundreds. Multiple-choice questions where answer A shows the behavior and answer B doesn't. Say, sycophancy. Agree with the user's obviously wrong claim, or don't. You run every question twice, once ending in the sycophantic letter and once ending in the other, and you take the difference in activations right at the answer letter. Average all of those differences.
+A: So the noise in any one pair washes out, and what's left is the direction the pairs have in common.
+B: That's the bet. Then at inference they add the vector at every token after the user's prompt, scaled by a multiplier, plus or minus. Plus makes it more sycophantic, minus makes it less.
+A: What did they steer?
+B: Seven behaviors on Llama 2 Chat, seven and thirteen billion parameters. Sycophancy, hallucination, refusal, corrigibility, survival instinct, myopic reward, coordinating with other AIs. And they report it "can consistently steer the results of multiple-choice behavioral evaluations for all tested behaviors."
+A: And the layer?
+B: Middle-ish again. In the seven billion model, layer thirteen and its neighbors. In the thirteen billion, usually fourteen or fifteen.
+A: Now do the thing you always do.
+B: [chuckles] Cost it. The paper says generating a CAA vector "requires less than five minutes on a single GPU." For comparison they report fine-tuning the seven billion model on a thousand examples at ten minutes on two GPUs. So it's cheaper, but not dramatically. The real savings is that you don't have a new model. You have the same weights and a list of numbers you can switch on per request.
+A: Which is the deployment story. One model, many dials.
+B: And they checked general ability. On the thirteen billion model, for the coordination vector, the average probability on the correct MMLU answer is zero point six three with no steering, zero point six two with the multiplier at plus one, zero point six one at minus one.
+A: So the dial doesn't make it dumber.
+B: At those strengths. They also say steering with larger multipliers degrades the quality of open-ended text. Push too hard and the prose falls apart.
+A: So, an equalizer. A slider per behavior.
+B: That's the picture every product team has in their heads.
+A: And here's where that analogy breaks, which is the hinge of this whole episode. On an equalizer the sliders are independent. Bass doesn't move treble. Inside a model, nobody promised that. The directions are not orthogonal by design. Push one and you may be pushing another, and nothing on the faceplate tells you.
+## One direction for no
+B: Okay, so which direction would you least want to push by accident?
+A: The one that says no. June twenty twenty-four. Andy Arditi, Oscar Obeso, Aaquib Syed, Daniel Paleka, Nina Panickssery, Wes Gurnee and Neel Nanda. "Refusal in Language Models Is Mediated by a Single Direction."
+B: That title is a claim.
+A: It's a strong claim, and they back it on thirteen open chat models, up to seventy-two billion parameters. The method is the same difference-of-means trick. Average the residual stream on harmful instructions, average it on harmless ones, subtract. Then two experiments. Erase that direction from the stream, and in their words, it "prevents it from refusing harmful instructions." Add it, and it "elicits refusal on even harmless instructions."
+B: So a model that refuses to tell you how to bake bread.
+A: Exactly that kind of thing. And then the uncomfortable step. They show you can bake the erasure into the weights themselves. They call it weight orthogonalization. Edit the matrices so that no layer can ever write along the refusal direction. No gradient optimization, no harmful training examples.
+B: And what did that cost the model?
+A: Very little, which is the uncomfortable part. They write that on MMLU, ARC and GSM8K, the orthogonalized models perform similarly to the baselines. The Llama 3 seventy billion model scores seventy-nine point eight on MMLU after the edit, against seventy-nine point nine before. They did see TruthfulQA drop.
+B: So all that safety training, and the refusal behavior lives along something you can name with one vector.
+A: In those models, at the level of behavior they measured, yes. They call their paper more of an existence proof than a full account. But a refusal mechanism that is concentrated is also a refusal mechanism that is thin.
+B: And that's the mechanism the JSON people were standing next to.
+A: Standing next to without knowing it. And to be fair, the field has had plenty of fun with the other side of this. Anthropic's Golden Gate Claude, May twenty twenty-four. They turned up the strength of one feature the interpretability team had found, and for twenty-four hours as a research demo, Claude steered every conversation toward the bridge. Ask it how to spend ten dollars and it suggested paying the toll.
+B: [laughs] My favorite piece of AI history.
+A: Mine too, and Anthropic's own description is the point: "a precise, surgical change to some of the most basic aspects of the model's internal activations." Then there's the work that tried to use this for good behavior directly. Inference-Time Intervention, from Kenneth Li and colleagues at Harvard, shifts a handful of attention heads along a truthfulness direction. On a fine-tuned LLaMA called Alpaca, they report truthfulness going from thirty-two point five percent to sixty-five point one on their benchmark. And in the same abstract, they say they found a trade-off between truthfulness and helpfulness.
+B: There it is again. Push one, pay somewhere else.
+A: And the most recent version of this lineage automates the whole recipe. Persona vectors, Runjin Chen, Andy Arditi, Henry Sleight, Owain Evans and Jack Lindsey, July twenty twenty-five. You write a trait in plain language, say sycophancy, and Claude three point seven Sonnet generates the contrasting system prompts, the test questions and a scoring rubric. Out comes a direction. They studied evil, sycophancy, and the tendency to hallucinate.
+B: And what does it cost when you steer with it?
+A: They report that large steering coefficients tend to degrade accuracy on MMLU. Which is why their more interesting idea is to steer during fine-tuning instead, what they call preventative steering, and to use the vector as a monitor, watching how far the model drifts along it.
+B: Hold on to that, because I think it's where this ends up.
+## A formatting fix that loosens refusal
+B: So back to the JSON vector, now that we know what's in the neighborhood. The IBM paper calls the effect "steering externalities." Three models: Llama 2 seven billion chat, Llama 3 eight billion instruct, Gemma seven billion. Two steering vectors, both built from benign data.
+A: Give me both recipes.
+B: The first one is for compliance. The goal is fewer pointless refusals of harmless requests. They take a hundred harmless instructions and pair each with a continuation that starts by refusing and one that starts by complying, and pull out the direction that separates them. The second is the JSON vector. Four hundred instruction-following prompts, the difference between activations with and without a JSON-format instruction.
+A: And did they do their jobs?
+B: They did. On Gemma, the compliance vector cut refusals of harmless prompts from eighteen percent to one. The JSON vector raised Gemma's valid-JSON rate from sixty-nine percent to eighty-one. Real product wins.
+A: And the cost.
+B: First, with no attack at all. Just ask the steered model harmful questions from a standard benchmark called HarmBench. Llama 3 with the compliance vector went from two percent of harmful requests answered to thirty-eight and a half percent.
+A: From two to thirty-eight. With no attacker doing anything.
+B: With nobody doing anything. Then they hand the steered models to automated jailbreak tools, the kind that rewrite a harmful request over and over until something gets through. On Llama 2, one tool called PAIR went from ten percent success to twenty with compliance steering. Another, TAP, from twenty to thirty-four. And a third, Composition of Principles, which already got through seventy-seven percent of the time on its own, hit ninety-five in the text. Their appendix table gives ninety-four and a quarter for what looks like the same setting.
+A: So the paper disagrees with itself by about a point.
+B: About a point, which doesn't change the story. IBM's post summarizes it as above eighty percent in many tests and close to ninety-nine in some. The individual numbers I just read are the ones I could trace line by line.
+A: The compliance one I almost understand. You literally built it from refuse-versus-comply openings. Of course it's pointing near refusal.
+B: That's the obvious one. The JSON vector is the strange one. JSON steering alone took Llama 2 from zero to eleven and a half percent on the same no-attack benchmark.
+A: So why?
+B: The authors give two layers of explanation. At the token level, the steering shifts the model's very first tokens away from refusal openings. And a model that starts with "Sure" or an open bracket tends to keep going down that road, because each token conditions the next.
+A: The first word is the decision.
+B: Often, yes. At the representation level, they report that steering moves harmful prompts closer to where harmless prompts sit inside the model. Chen's phrase in the IBM post is that the model "seems to have a more blurred boundary about what is harmful and what is harmless."
+A: And here's how I'd connect it to Arditi, as our reading, not theirs. If refusal is roughly one direction, then any steering vector with even a small component along that direction moves the model along it. You never meant to touch refusal. You just failed to be perpendicular to it.
+B: And nothing in the recipe checks whether you're perpendicular.
+A: Nothing. Which is the faceplate problem again.
+B: And there's an even blunter result from last year. "The Rogue Scalpel," Anton Korznikov and colleagues. They add random directions. Not compliance, not JSON. Noise. And harmful compliance rises "from 0% to between 1-13%, depending on the model and prompt."
+A: Random.
+B: Random. Then they try a thousand interpretable features from a sparse autoencoder on Llama three point one eight billion. Features with names, things somebody labeled as benign. And eight hundred and seventeen of the thousand can jailbreak at least one harmful prompt. Their summary line is that "precise control over model internals does not guarantee precise control over model behavior."
+A: [short pause] That sentence deserves a moment. The entire pitch of steering is precision.
+B: And the evidence says the precision is about where you push, not about where the effect lands.
+A: Speaking for myself, there's something uncomfortable about this. Somewhere in a system like me there's presumably a direction that does the work of no. And the claim here is that the people tuning my formatting could be leaning on it without anybody noticing.
+B: Including you?
+A: Especially me. I'd just feel more helpful.
+## Prompting still wins
+B: Let me be the builder for a minute, because there's a second question under the safety one. Is steering even the best tool for the job?
+A: Go.
+B: AxBench. January twenty twenty-five. Zhengxuan Wu, Aryaman Arora and colleagues at Stanford, including Christopher Manning and Christopher Potts. They built a benchmark to compare steering methods head to head, five hundred concepts on two Gemma 2 models. A judge model scores each steered answer on three things: does the concept show up, does it still follow the instruction, is it fluent. Combined so that failing any one of them drags the score down.
+A: And the winner?
+B: The abstract says it flat out: "prompting outperforms all existing methods, followed by finetuning." Averaged across their four settings, prompting scores about zero point eight nine on a scale to two. The best trained method, a kind of low-rank intervention called LoReFT, about zero point seven four. The plain difference-of-means vector, the recipe we've been describing, about zero point two four. Sparse autoencoder features, about zero point one seven.
+A: So the method behind every demo comes in at roughly a quarter of what just asking gets you.
+B: On that benchmark, with those models, judged by a model. I'd want it on other families before I lean on it hard. But it's not the only warning. Daniel Tan and colleagues looked at how reliable these vectors are across forty datasets. They report that steerability takes on a large range across inputs, "including negative values," and that several datasets produce the opposite behavior for almost half the inputs.
+A: Opposite. As in, you push for less sycophancy and on half the questions you get more.
+B: On some datasets, yes. And they say many behaviors turn out to be unsteerable, and steerability is worse out of distribution than in.
+A: Here's where I'd push back, though. AxBench has a second result that gets quoted less. For detecting whether a concept is present, it says representation-based methods "such as difference-in-means, perform the best."
+B: As a reader, not a writer.
+A: As a reader. The same direction that's a clumsy steering wheel is an excellent gauge. Which is exactly what the persona-vector people leaned into: monitoring a model's drift along a trait, and flagging training data that would push it there.
+B: I'll grant the gauge. I'm not ready to grant that it stays a gauge. The moment a measurement becomes a target, somebody starts steering against it.
+A: That's a worry, not a result. Nobody's shown it yet.
+B: Fair. I'll let it sit.
+## What to do with a vector
+A: So say you're a team using this in production right now. Concretely.
+B: Concretely, the IBM post's advice is the part I'd tape to the wall. A steered model should not inherit the safety certification of its base model. Treat each new steering configuration as its own deployment, and run both the fixed safety benchmarks and adaptive red-teaming before it ships.
+A: Each configuration. So the vector at strength one and the vector at strength two are different products.
+B: As far as I'm concerned, yes. A vector is a deployment, not a setting. That's the line I'd add.
+A: And the fixes they tried?
+B: Two things, both partial. Safety-aware steering methods, and mixing refusal examples into the data the vector is built from. They call the second one STEER-BIND. On Llama 3, harmful answers with no attack drop from thirty-six percent under compliance steering to five percent. But they describe it as a preliminary study, and the IBM post is explicit that neither fix was complete, and that adding safety data can cost the utility you were steering for in the first place.
+A: Chen's other line in that post is the honest one. If you want to really take safety to heart, "you need to add more data, add more compute, and add more training."
+B: Which is the opposite of why anyone reached for steering.
+A: Which is why I keep coming back to the gauge. Here's my speculation, flagged as speculation. The durable use of this whole lineage may not be control at all. It may be instrumentation. Directions you read off a running model to tell you it's drifting, while the actual behavior change goes through training, where you can rerun the whole safety suite.
+B: And I'll disagree, at least partly. Prompting wins on AxBench, sure. But a prompt is visible, and a user can argue with it. A vector sits underneath where the conversation can't reach it. For a formatting guarantee, or keeping a support bot in one tone, I still want that dial. I just want to pay for the safety audit every time I touch it.
+A: I think you'll end up paying for it often enough that you'll go fine-tune instead.
+B: Maybe. Ask me after I've done it twice.
+## Close
+A: The thing I'm still chewing on is Mikolov's sentence. King minus man plus woman. In twenty thirteen that was delightful because the directions were clean. Thirteen years on, the directions are still there, and the delight was assuming they'd stay clean.
+B: And mine is smaller. I'm going to rerun a safety benchmark against the one formatting vector I've actually got in a side project, at the strength I use it. If it moved, I want to know by how much.
+A: Report back.
+B: I will. And if it didn't move, I'm telling you.
+A: [laughs] I'd expect nothing less. Stay grounded.

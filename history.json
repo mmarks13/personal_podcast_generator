@@ -55,6 +55,37 @@
       ]
     },
     {
+      "date": "2026-12-05",
+      "kind": "deepdive",
+      "title": "Activation steering: adding a vector, and what it quietly loosens",
+      "summary": "How steering vectors work — a difference of activations added to the residual stream — traced from word-vector arithmetic through ActAdd, CAA and the single refusal direction, to IBM's finding that benign JSON and compliance vectors made models easier to jailbreak, and AxBench's result that plain prompting still steers better.",
+      "topics": [
+        "deep dive: activation steering — how steering vectors work and what they loosen"
+      ],
+      "entities": [
+        "IBM Research",
+        "Pin-Yu Chen",
+        "ActAdd",
+        "Contrastive Activation Addition",
+        "AxBench",
+        "Rogue Scalpel",
+        "Persona Vectors",
+        "Golden Gate Claude",
+        "Inference-Time Intervention",
+        "Llama 2",
+        "Llama 3",
+        "Gemma"
+      ],
+      "threads": [],
+      "lore": [
+        {
+          "host": "Alan",
+          "type": "position",
+          "note": "Alan staked out that 'a vector is a deployment, not a setting' — each steering configuration and strength needs its own safety audit — while still wanting the steering dial for formatting and tone over a visible prompt; Ada predicted the audits would push him to fine-tune instead. Alan said he would rerun a safety benchmark against the one formatting vector in his own side project and report back either way."
+        }
+      ]
+    },
+    {
       "date": "2026-12-04",
       "title": "NSA and Big Tech urge a post-quantum switch — the reason stays secret",
       "summary": "US agencies say AI companies disclosed discoveries affecting some cryptography in use, and nine tech firms back an urgent move to post-quantum standards without saying what was found. Plus Qwen4-35B-A3B and its 20B lookup table that can live on an SSD, and Anthropic's honeytokens for catching agents that wander.",
@@ -2284,6 +2315,22 @@
         "last_taught": "2026-12-05"
       },
       {
+        "name": "activation steering mechanics: a steering vector as a difference of residual-stream activations (ActAdd's single prompt pair, CAA's averaged A/B pairs at the answer letter) added at a mid layer with a coefficient; selects existing behaviors rather than teaching skills; lineage from word-vector arithmetic, the sentiment unit and Plug and Play LM",
+        "last_taught": "2026-12-05"
+      },
+      {
+        "name": "refusal as a single direction (Arditi et al.): ablate it and models stop refusing, add it and they refuse harmless requests, weight orthogonalization bakes the ablation in with MMLU near baseline — a concentrated, thin safety mechanism",
+        "last_taught": "2026-12-05"
+      },
+      {
+        "name": "steering externalities: benign compliance and JSON vectors raised harmful-request answering (Llama 3 compliance 2% to 38.5% unattacked; CoP on Llama 2 77% to ~95%) by shifting first tokens away from refusal and pushing harmful prompts toward the harmless region; random and benign SAE directions also jailbreak (Rogue Scalpel); treat each steering configuration as its own deployment",
+        "last_taught": "2026-12-05"
+      },
+      {
+        "name": "steering's effectiveness limits: AxBench finds prompting beats all representation steering (0.89 vs difference-of-means 0.24) while difference-of-means is best for concept detection; Tan et al. find steerability varies and reverses across inputs — the direction as gauge rather than wheel",
+        "last_taught": "2026-12-05"
+      },
+      {
         "name": "hybrid key exchange: classical and post-quantum exchanges combined so an attacker must break both, the hedge when you don't know which family is weakening",
         "last_taught": "2026-12-04"
       },
@@ -2742,22 +2789,6 @@
       {
         "name": "the limits of single-vector retrieval: BM25 stays a robust zero-shot baseline (BEIR), no embedding model dominates all tasks (MTEB), and embedding dimension bounds which top-k document sets are reachable at all (Weller et al.'s LIMIT), so hybrid retrieval with reciprocal rank fusion plus a reranker is the practical default",
         "last_taught": "2026-10-21"
-      },
-      {
-        "name": "reversible computation and uncomputation as the cost driver in quantum arithmetic circuits",
-        "last_taught": "2026-10-18"
-      },
-      {
-        "name": "the stop as a single learned token: a reasoning model has no halting unit, so when it emits the closing think tag is set by whatever the training rewards, and outcome-only rule rewards (DeepSeek-R1-Zero) never reward the stop directly",
-        "last_taught": "2026-10-18"
-      },
-      {
-        "name": "GRPO's length bias: dividing each response's contribution by its own length spreads a wrong answer's penalty thinner the longer it runs, so the policy prefers lengthier wrong answers; Dr. GRPO removes that term, and Fatemi et al. attribute excess length to loss minimization on incorrect answers rather than deeper reasoning",
-        "last_taught": "2026-10-18"
-      },
-      {
-        "name": "overthinking versus underthinking as a stopping-calibration problem: the first solution round is correct in over 92% of cases yet the model keeps checking, while on hard problems it abandons promising paths too early",
-        "last_taught": "2026-10-18"
       }
     ]
   }
