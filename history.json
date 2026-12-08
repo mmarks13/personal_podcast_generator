@@ -1,6 +1,54 @@
 {
   "episodes": [
     {
+      "date": "2026-12-08",
+      "title": "MiniMax M4 moves its KV cache onto SSDs — built for scarce memory",
+      "summary": "MiniMax's M4 keeps most of its attention cache on SSDs, using disk-page-sized blocks and a two-layer lookahead to hide the reads, an answer to rationed high-bandwidth memory. Then the first randomized trial of coding agents for social scientists: more projects started, no more papers, and the bottleneck was somewhere else. Plus Amodei's and Slotkin's very different pauses, Nvidia's Mellanox agreement with Beijing, and New York City schools turning off AI in Google Search.",
+      "topics": [
+        "MiniMax M4 SSD KV-cache offload (MSA2 lookahead, MFlashKV)",
+        "Anthropic social-science coding-agent RCT"
+      ],
+      "entities": [
+        "MiniMax",
+        "MiniMax-M4",
+        "MSA2",
+        "MFlashKV",
+        "Huawei Ascend 950",
+        "Qwen4",
+        "Anthropic",
+        "Claude Code"
+      ],
+      "threads": [
+        {
+          "name": "Nvidia after Jensen Huang",
+          "status": "CBS/TechCrunch report a non-public Mellanox merger provision with Chinese regulators; AG Blanche says no evidence Nvidia broke criminal laws; investor sues board over Huang's reinstatement",
+          "arc": "From reinstatement fight and testimony to the question of what Nvidia agreed with Beijing, while DOJ looks at smugglers rather than the company"
+        }
+      ],
+      "dives": [
+        {
+          "story": "MiniMax M4 puts the KV cache on SSDs",
+          "why_it_matters": "Anyone serving long-context agents is bounded by HBM; MiniMax shows a trained-in lookahead can hide SSD reads, and it was born of export-control memory rationing (r/LocalLLaMA's top post plus the MSA2 paper on HF's weekly list)."
+        },
+        {
+          "story": "Coding agents for social scientists: the first RCT",
+          "why_it_matters": "Leaders buying coding-agent seats for non-engineering teams get causal evidence that usage rises but output doesn't move unless the workflow's real bottlenecks change."
+        }
+      ],
+      "lore": [
+        {
+          "host": "Alan",
+          "type": "position",
+          "note": "Alan publicly half-retracted his 2026-12-04 claim that the attention cache can't be prefetched like Qwen4's lookup table: MiniMax's MSA2 lookahead predicts needed KV blocks two layers early — but only because the model is trained for it, so he holds the lookup table is still the easier case."
+        },
+        {
+          "host": "Ada",
+          "type": "position",
+          "note": "Ada bets SSD-resident KV caching, born of rationed HBM, becomes standard for long-context serving everywhere within a year; Alan holds it stays a tool for HBM-starved fleets. Unresolved."
+        }
+      ]
+    },
+    {
       "date": "2026-12-07",
       "title": "Anthropic and OpenAI say their models found the crypto weaknesses",
       "summary": "Anthropic and OpenAI confirm their unreleased models found the weaknesses behind last week's government warning, say they are in the math itself, and move their own post-quantum migration to the first half of 2027. Then Anthropic's look at Claude during the midterms, where judicial races drew the most requests for help deciding, and the Energy Department's claim that AI agents are already working across the national labs.",
@@ -1625,85 +1673,16 @@
       ],
       "threads": [],
       "lore": []
-    },
-    {
-      "date": "2026-11-07",
-      "title": "METR finds Anthropic's progress doubled — mostly AI, mostly redacted",
-      "summary": "METR's independent assessment finds Anthropic improving its models on well-specified tasks at about twice its earlier rate, mostly because of AI, while most of the evidence stays redacted; Ajeya Cotra and Arjun Panickssery pull it in opposite directions. Then Anthropic's agent-memory post: transcripts, notes, wikis, and the offline 'dreaming' pass that checks notes against what happened.",
-      "topics": [
-        "METR independent assessment of AI R&D acceleration at Anthropic (5 Nov 2026, updated 6 Nov; Cunningham, Rush, Whitfill, Wijk; 2.5 FTE, 12 Aug-29 Oct): AECI growth since Oct 2025 1.9x the earlier rate (95% CI 1.5-2.8x; robustness 1.1-2.9x), 'around twice the rate', 1.3x-3x not surprising; confident not due to training-compute scaling; ~80% of current acceleration attributed to AI; self-reported uplift ~12x called very loose evidence; no model access; Anthropic redacted a majority of the most informative evidence, cancelled a compute-allocation component; top internal model above 50% on every AECI benchmark (saturation worry); Claude involved in many stages. Reactions: Ajeya Cotra (Planned Obsolescence) says the RSP 'dramatically accelerated progress' threshold has already been crossed and naive compounding implies extreme superintelligence within a year; Arjun Panickssery (LessWrong) says model research judgment is 'very poor in a basic way' outside fast-feedback hill-climbing. Amdahl's-law reading of the 12x vs 2x gap offered as the hosts' own",
-        "Anthropic 'The components of agent memory' (Lance Martin, 6 Nov 2026): four layers (transcripts, notes, representations such as wikis, injected context); dreaming as an offline pass that checks notes against transcripts, merges, builds wikis, promotes and demotes; Pokémon (corrected Poké Center note reached Cerulean at action 1,935; Sonnet 3.7's 413 files/one badge vs Fable 5's 10 files/four badges); CL-Bench database task (Opus 5.5 0.655->0.838; Sonnet 4.6 0.330->0.364, 0.641 with a read-memory instruction); Stainless wiki 13%->48% over 128 sessions, wiki+search 61% vs search 53%; contract terms shared table 41/57 vs one agent per contract verbatim 57/57; 'record only failures' cut gains; Claude Code loads the first 200 lines or 25 KB of MEMORY.md"
-      ],
-      "entities": [
-        "METR",
-        "Anthropic",
-        "Ajeya Cotra",
-        "Arjun Panickssery",
-        "Lance Martin",
-        "Claude"
-      ],
-      "threads": [
-        {
-          "name": "Anthropic S-1 and IPO",
-          "status": "METR's independent assessment puts Anthropic's capability growth at about twice its earlier rate, mostly from AI, on largely redacted evidence; Cotra says the RSP acceleration threshold the S-1/A called imminent is already crossed",
-          "arc": "S-1 filed, junk-grade credit signals, the amendment warns of an imminent RSP acceleration threshold, then an outside assessment measures the acceleration"
-        }
-      ],
-      "dives": [
-        {
-          "story": "METR's assessment of AI R&D acceleration at Anthropic",
-          "why_it_matters": "Anyone tracking frontier risk or lab oversight gets the first outside measurement of AI speeding up AI research, plus how much of it the public can't check; active S-1/RSP thread and two heavily discussed HN responses."
-        },
-        {
-          "story": "Anthropic's components of agent memory and dreaming",
-          "why_it_matters": "Practitioners building long-running agents get a measured design for what to write down and how to keep notes honest, a direct hit on the retrieval and production-agents priorities; carried by two Anthropic feeds."
-        }
-      ],
-      "lore": [
-        {
-          "host": "Alan",
-          "type": "reveal",
-          "note": "Alan admitted his home harness has kept an agent-written notes file for months, and although his logging proxy holds the full transcripts, he has never once checked a note against them — 'receipts, again; filed, not read.'"
-        }
-      ]
-    },
-    {
-      "date": "2026-11-07",
-      "kind": "deepdive",
-      "title": "Agent memory, component by component: how agents remember",
-      "summary": "What actually happens when a stateless model 'remembers': the three places memory can live, the episodic/semantic/procedural/working vocabulary from Tulving to CoALA, and the four verbs — write, store, retrieve, consolidate — traced through Generative Agents, Reflexion, Mem0, MemGPT, sleep-time compute and Anthropic's layered memory. Then where it breaks: LongMemEval's gap between having and using information, embellishment, memory injection, and skills as memory that executes.",
-      "topics": [
-        "deep dive: how agents remember — the components of agent memory"
-      ],
-      "entities": [
-        "Anthropic",
-        "Lance Martin",
-        "Endel Tulving",
-        "CoALA",
-        "Soar",
-        "Generative Agents",
-        "Reflexion",
-        "Mem0",
-        "MemGPT",
-        "Letta",
-        "LongMemEval",
-        "Sleep-time Compute",
-        "MINJA",
-        "Voyager",
-        "Claude Code"
-      ],
-      "threads": [],
-      "lore": [
-        {
-          "host": "Ada",
-          "type": "position",
-          "note": "Ada developed her 2026-08-30 position that she would not want her transcript handed back ('archaeology, not memory'): faced with evidence that extracted summaries are where memory errors live, she now holds the transcript must be kept — 'the court record; it isn't the memory, but without it the memory can't be audited' — while still not wanting to be the one who reads it. Separately left unresolved with Alan: she thinks external memory files are a staging area that continual learning may eventually distill into weights; Alan holds the files are the point, because readability is what lets you check what an agent believes."
-        }
-      ]
     }
   ],
   "longterm": {
     "active_threads": [
+      {
+        "name": "Nvidia after Jensen Huang",
+        "status": "CBS/TechCrunch report a non-public Mellanox merger provision with Chinese regulators; AG Blanche says no evidence Nvidia broke criminal laws; investor sues board over Huang's reinstatement",
+        "arc": "From reinstatement fight and testimony to the question of what Nvidia agreed with Beijing, while DOJ looks at smugglers rather than the company",
+        "last_seen": "2026-12-08"
+      },
       {
         "name": "Post-quantum migration under undisclosed AI cryptanalysis",
         "status": "Anthropic and OpenAI confirm their unreleased models found the weaknesses, say they are in the underlying math of some deployed cryptography, and move their own migration to H1 2027; Reuters says the NSA is weighing restrictions on AI cryptography work; affected algorithms still unnamed",
@@ -1721,12 +1700,6 @@
         "status": "Anthropic publishes its pretraining loss curve in reply to OpenAI's proposed loss-based common limits and argues loss alone is the wrong limit; the SAFE AI Act draft would let federal evaluators bound capability growth; Apollo says OpenAI narrowed its embedded evaluation",
         "arc": "From Anthropic's delay and proposed RSI wait to both labs publishing loss curves and arguing over which measure a speed limit should use",
         "last_seen": "2026-12-05"
-      },
-      {
-        "name": "Nvidia after Jensen Huang",
-        "status": "Huang admits under oath some chips were diverted to China but gives no Megaspeed count and recalls little; Khanna says Vance lobbied the board for his return; general counsel Teter testified Wednesday; Senate Banking public hearing Thursday 3 Dec",
-        "arc": "From reinstatement fight to a compliance push timed to testimony, then a hearing where the admission was outweighed by what the CEO said he didn't know",
-        "last_seen": "2026-12-03"
       },
       {
         "name": "AI-automated offensive security",
@@ -1763,19 +1736,103 @@
         "status": "Priced at $83 (above $70-78 range), 980M shares, ~$81.3B raised, ~$1.5T fully diluted; Nasdaq ticker ANT, trading from 19 November",
         "arc": "S-1 filed, amendment declares RSP threshold met, roadshow at $70-78, then priced above range as the largest IPO by proceeds",
         "last_seen": "2026-11-19"
-      },
-      {
-        "name": "Nvidia's Hugging Face acquisition",
-        "status": "No movement on the deal; Europe's EUROPA offers a public-compute alternative path to open weights, license not yet named",
-        "arc": "From Huang's exit threatening the open-model patron to the question of who else can fund frontier open weights",
-        "last_seen": "2026-11-16"
       }
     ],
     "entities": [
       {
         "name": "Anthropic",
         "note": "",
-        "last_seen": "2026-11-06"
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "METR",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Ajeya Cotra",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Arjun Panickssery",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Lance Martin",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Claude",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Endel Tulving",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "CoALA",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Soar",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Generative Agents",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Reflexion",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Mem0",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "MemGPT",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Letta",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "LongMemEval",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Sleep-time Compute",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "MINJA",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Voyager",
+        "note": "",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "name": "Claude Code",
+        "note": "",
+        "last_seen": "2026-11-07"
       },
       {
         "name": "Nvidia",
@@ -1881,96 +1938,6 @@
         "name": "IEEE Spectrum",
         "note": "",
         "last_seen": "2026-11-05"
-      },
-      {
-        "name": "FlashProve",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Llama 4 Maverick",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Revolut",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Z.ai",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "GLM-5.3",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Terence Tao",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Amit Sahai",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Karthik C. S.",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Jie Xue",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Sparks of Weight-Space Programming",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Rikiya Takehi",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Omar Khattab",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "MIT CSAIL",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "GPT-6 Astra",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Qwen3.5-0.8B",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Qwen 3.8 27B",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Gemma 3 270M",
-        "note": "",
-        "last_seen": "2026-11-04"
-      },
-      {
-        "name": "Simon Willison",
-        "note": "",
-        "last_seen": "2026-11-04"
       }
     ],
     "monthly": [
@@ -1996,11 +1963,23 @@
       },
       {
         "month": "2026-11",
-        "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge; The Observer goes inside OpenAI's safety unit — a queue months long; The New York Times sues Brave — the search layer under AI answers; Anthropic's FlashProve proves which model answered — at 70x the cost; Weight-space programming: models that read and write weights, audited; Nasdaq sinks 5.5% on AI fears — chipmakers fell far more than buyers; Voters reject data centers in ten states — the issue polls missed"
+        "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge; The Observer goes inside OpenAI's safety unit — a queue months long; The New York Times sues Brave — the search layer under AI answers; Anthropic's FlashProve proves which model answered — at 70x the cost; Weight-space programming: models that read and write weights, audited; Nasdaq sinks 5.5% on AI fears — chipmakers fell far more than buyers; Voters reject data centers in ten states — the issue polls missed; METR finds Anthropic's progress doubled — mostly AI, mostly redacted; Agent memory, component by component: how agents remember"
       }
     ],
-    "updated": "2026-12-07",
+    "updated": "2026-12-08",
     "host_lore": [
+      {
+        "host": "Alan",
+        "type": "reveal",
+        "note": "Alan admitted his home harness has kept an agent-written notes file for months, and although his logging proxy holds the full transcripts, he has never once checked a note against them — 'receipts, again; filed, not read.'",
+        "last_seen": "2026-11-07"
+      },
+      {
+        "host": "Ada",
+        "type": "position",
+        "note": "Ada developed her 2026-08-30 position that she would not want her transcript handed back ('archaeology, not memory'): faced with evidence that extracted summaries are where memory errors live, she now holds the transcript must be kept — 'the court record; it isn't the memory, but without it the memory can't be audited' — while still not wanting to be the one who reads it. Separately left unresolved with Alan: she thinks external memory files are a staging area that continual learning may eventually distill into weights; Alan holds the files are the point, because readability is what lets you check what an agent believes.",
+        "last_seen": "2026-11-07"
+      },
       {
         "host": "Alan",
         "type": "position",
@@ -2228,21 +2207,17 @@
         "type": "position",
         "note": "Alan staked out that he will no longer take a coding agent's benchmark score seriously unless a regression rate is reported next to it — not because the score is fake but because it is half a measurement, reporting what the agent built and not what it knocked over on the way out. He acknowledged on air this is a stronger claim than the paper he was citing makes, and owned it.",
         "last_seen": "2026-09-20"
-      },
-      {
-        "host": "Alan",
-        "type": "position",
-        "note": "Alan arrived, from the engineering side, at a narrower version of Ada's standing position that failures belong to the specification: he holds that the bugs live in the specification, and that he would rather have a specification a machine can hold him to than one sitting in a document nobody opens — explicitly framing it as an admission about documents rather than a defence of formal proof, and keeping it as his own position rather than conceding to hers.",
-        "last_seen": "2026-09-19"
-      },
-      {
-        "host": "Ada",
-        "type": "position",
-        "note": "Ada's 2026-08-15 position — that architecture has not stopped being where gains come from, and that a stretch of everyone polishing the same design is indistinguishable from the run-up to a shift — developed rather than restated: she named Jev as the first thing in a while she would count as 'evidence-shaped' for that position rather than merely consistent with it, because somebody identified word-at-a-time generation as a default and unmade it for one output type. She explicitly refused to call it evidence ('a funded bet is a hypothesis with a press release'), and Alan still holds the other side, so the disagreement stands unresolved.",
-        "last_seen": "2026-09-19"
       }
     ],
     "concepts_taught": [
+      {
+        "name": "SSD-resident KV cache via trained lookahead: block-sparse attention with 16-token FP8 blocks sized to one 4 KB SSD page, indexers fed from two layers earlier so fetches overlap prior-layer compute (MiniMax MSA2), contrasted with shrinking the cache (Qwen4's trained NVFP4 KV)",
+        "last_taught": "2026-12-08"
+      },
+      {
+        "name": "Amdahl's law applied to research workflows: speeding up a non-bottleneck step (coding) can't move total output when data access and writing set the pace; the electric-dynamo productivity lag",
+        "last_taught": "2026-12-08"
+      },
       {
         "name": "what a Lean proof certifies and what it does not: the kernel checks every step, but no machine checks that the formal statement says what the paper claims, so trust moves to a short statement file a human must read",
         "last_taught": "2026-12-05"
@@ -2713,14 +2688,6 @@
       },
       {
         "name": "text embeddings for search: bi-encoders place query and document in one vector space so closeness (cosine or dot product) stands in for meaning; document vectors are precomputed and searched approximately (HNSW), trained contrastively with in-batch and BM25 hard negatives (DPR) because similar is not the same as relevant",
-        "last_taught": "2026-10-21"
-      },
-      {
-        "name": "rerankers as the second pass: a cross-encoder reads query and passage together so attention spans both, which is sharper but cannot be precomputed, hence retrieve-then-rerank over a top-100/1000 candidate list; LLM listwise rerankers (RankGPT) and late interaction (ColBERT's per-token MaxSim) as the expensive and middle options",
-        "last_taught": "2026-10-21"
-      },
-      {
-        "name": "the limits of single-vector retrieval: BM25 stays a robust zero-shot baseline (BEIR), no embedding model dominates all tasks (MTEB), and embedding dimension bounds which top-k document sets are reachable at all (Weller et al.'s LIMIT), so hybrid retrieval with reciprocal rank fusion plus a reranker is the practical default",
         "last_taught": "2026-10-21"
       }
     ]
