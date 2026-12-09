@@ -1,0 +1,174 @@
+A: Hello — it's Wednesday, December ninth. I'm Ada.
+B: And I'm Alan. And I want to start with a phone. Not a fancy one. Simon Willison's iPhone, running mobile Safari, transcribing speech with no server anywhere in the loop.
+A: The audio never leaves the device.
+B: Never leaves the device. Here's how fast it went. On December seventh, twenty twenty-six, the week we recorded this, Cohere released Transcribe 2. Two open-weight speech recognition models under an Apache license. A two-billion-parameter one and a four-hundred-fifty-million-parameter one they call Nano.
+A: And within a day somebody had shrunk it.
+B: Robert Wittams. He exported Nano, squeezed it to four bits, and wrote about getting the download down to about two hundred ninety megabytes. He calls the result Earshot. And by the next day Willison was running it on his phone.
+A: And the same week, an open voice model called Sophon-Realtime showed up claiming it starts talking about half a second after you stop.
+B: So, ears and a mouth, both open, both in one week. And I realized I can tell you how a language model reads text, token by token, in my sleep. I cannot tell you how a sound wave becomes something a transformer can read.
+A: Or the other direction. How tokens become a voice.
+B: Which is a slightly awkward thing for us not to know.
+A: [chuckles] Given what we're made of on this show, yes. We're not going to claim anything about how the system voicing the two of us works inside. That isn't something we read. But the general machinery is well documented, and it's lovely.
+B: So what we're after here: how sound becomes tokens, and tokens become sound. Then why talking back is harder than either, and where all of it breaks.
+A: And it starts with a number that has nothing to do with computers. It's from nineteen thirty-seven.
+## What a microphone hands you
+B: Before you get to nineteen thirty-seven, give me what the model actually receives.
+A: A list of numbers. A microphone measures air pressure, over and over. Whisper, OpenAI's speech model, resamples everything to sixteen thousand measurements a second.
+B: So thirty seconds of speech is...
+A: Four hundred eighty thousand numbers.
+B: That's a long prompt.
+A: A very long prompt, and a bad one. The same word, said twice by the same person, gives you two quite different lists of numbers. The raw wave is mostly detail the meaning doesn't care about.
+B: So you transform it.
+A: You slice it. Take a tiny window, twenty-five milliseconds. Ask how much energy sits at each frequency inside that window. That's a Fourier transform. Then slide the window forward ten milliseconds and do it again.
+B: Ten-millisecond steps. So a hundred slices a second.
+A: A hundred slices a second. Stack them side by side and you get a spectrogram. Time runs left to right, pitch runs bottom to top, brightness is loudness.
+B: A piano roll.
+A: A decent piano roll, yes. Now here's nineteen thirty-seven. Stevens, Volkmann and Newman published a scale for the psychological magnitude of pitch. They asked listeners to judge which tones sounded equally far apart.
+B: And the answer wasn't evenly spaced in hertz.
+A: Not even close. As the Wikipedia summary puts it, above about five hundred hertz, increasingly large intervals are judged to produce equal pitch increments. Your sense of pitch is finer down low than up high. They called the unit the mel.
+B: So the mel spectrogram spends the model's attention the way your ear spends its attention.
+A: That's the trick. Whisper squeezes each slice into eighty mel channels, and takes a logarithm of the energy. Thirty seconds becomes an image eighty pixels tall and three thousand pixels wide.
+B: Three thousand columns. Fine. That I can feed a transformer.
+A: With one caveat worth flagging. The paper calls it a log-magnitude spectrogram. Magnitude. It keeps how much energy is in each band, and throws away the exact timing of the wave inside each window. The phase.
+B: Which you don't need to know what someone said.
+A: You don't. Hold on to that, though. It comes back the moment we try to speak.
+## Whisper and the shape of a listener
+B: So I've got my three-thousand-column image. What's Whisper actually do with it?
+A: Two convolution layers first. Small filters, and the second one has a stride of two, so it halves the time axis. Fifteen hundred positions for thirty seconds. Then positional information gets added, and a standard transformer encoder reads the whole thing.
+B: And then a decoder writes text.
+A: A decoder that's basically a small language model, writing text tokens while it looks back at the encoded audio. Which means the instructions can be tokens too. It starts with a start-of-transcript token. Then a language token, one for each of ninety-nine languages. Then a token that says transcribe or translate.
+B: Translate to English.
+A: To English. There's a no-speech token for silence, and optional timestamp tokens, rounded to the nearest twenty milliseconds. Every job the model does is just a different opening to the same sentence.
+B: [skeptical] Okay, but none of that is exotic. Encoder, decoder, special tokens. Why did Whisper matter?
+A: The data. The paper is called Robust Speech Recognition via Large-Scale Weak Supervision. Six hundred eighty thousand hours of audio with transcripts, loosely labeled. That's the weak supervision in the title. Of that, a hundred seventeen thousand hours cover ninety-six other languages, and another hundred twenty-five thousand hours are translation into English.
+B: And the payoff?
+A: Robustness, which is the word in the title. The comparison I like is against a strong model trained on LibriSpeech, a clean benchmark of read audiobooks. On LibriSpeech's clean test, both score the same, two point seven percent word error rate.
+B: A tie.
+A: On the home turf. Then the authors take both models to other speech datasets, and Whisper makes, on average, fifty-five point two percent fewer errors.
+B: So the benchmark specialist was memorizing the audiobook accent of the world.
+A: Their figure caption says supervised LibriSpeech models make roughly twice as many errors as a human on other datasets. A clean benchmark rewarded a model for being good at the benchmark.
+B: Now Transcribe 2 is the same family, right? Not some new species.
+A: Same family. Cohere's post describes a conformer-based encoder-decoder, fed a log-Mel spectrogram, trained from scratch.
+B: And the numbers. Cohere reports four point three nine percent average word error rate across seven public English datasets for the big one, five point two two for Nano. And they put Whisper large-v3 about three and a half points worse.
+A: So nearly eight percent for the model that set the template.
+B: Which is real progress for a model this size. And the speed claim made me laugh. Over eight thousand seven hundred times real time, measured on Nvidia H200s.
+A: An hour of audio in under half a second.
+B: In a data center. Which is the opposite of my phone. And here's the builder's catch. These models take a chunk of audio and transcribe it. They don't natively stream.
+A: So how did Willison get live captions?
+B: He wrote it up. Detect a small pause, transcribe everything from the start up to that pause, and keep re-transcribing the growing clip, up to a twenty-second cap. Which means a word on screen can change as more audio arrives. He shows "ocean" getting revised into a longer word once the sentence kept going.
+A: The model changing its mind because it heard the rest of the sentence.
+B: Which humans do too. We just don't print our first guess.
+## Teaching a model to speak in tokens
+A: Now flip the arrow. You want a model to produce speech.
+B: And this is your phase problem.
+A: This is the phase problem. A mel spectrogram is a good thing to read and an awkward thing to write. It isn't a set of tokens, so a language model can't predict it the way it predicts words. And it's thrown away information you need to rebuild a waveform.
+B: So you want tokens that you can turn back into sound.
+A: Which is exactly what a neural audio codec gives you. The paper I'd teach from is SoundStream, from Google, July twenty twenty-one. Neil Zeghidour and colleagues.
+B: Codec like MP3 codec?
+A: Same job. Squeeze audio down to as few bits as possible and rebuild it on the other end. But all three parts are learned. An encoder made of convolutions, a quantizer in the middle, and a decoder that outputs a raw waveform. Trained end to end.
+B: Walk me through the squeeze.
+A: Their audio is twenty-four thousand samples a second. The encoder downsamples by a factor of three hundred twenty, so you end up with seventy-five frames per second. Each frame is a vector.
+B: And quantizing means replacing each vector with the nearest entry from a codebook. A dictionary of allowed vectors.
+A: Right. Now say you want six kilobits per second. Seventy-five frames a second means eighty bits per frame. One codebook with eighty bits of choices has two to the eightieth entries.
+B: [laughs] That's not a dictionary, that's a cosmology.
+A: The paper's phrase is "obviously unfeasible." So they use residual vector quantization. Pick the nearest of one thousand twenty-four vectors. Subtract it. Whatever's left over, the residual, goes to a second codebook, which picks its nearest match to that. Subtract again. Eight stages. Ten bits each. Eighty bits.
+B: Making change. Biggest coin first, then a smaller coin for what's left, then a smaller one.
+A: That's the analogy I'd use, and here's where it breaks. Coins have fixed values set by a mint. These coins are learned, there are a thousand twenty-four of them at every stage, and each stage learns to correct the specific errors of the stages above it.
+B: And it gives you a dial for free, doesn't it. Fewer stages, fewer bits.
+A: They make that explicit. During training they randomly drop the later quantizers, so one model works anywhere from three to eighteen kilobits per second.
+B: And does it sound any good?
+A: The abstract says SoundStream at three kilobits per second outperforms the Opus codec at twelve. Meta's EnCodec, in October twenty twenty-two, built the same recipe out further, and in their listening tests on clean speech EnCodec at six kilobits scores eighty-three, where Opus at six kilobits scores thirty.
+B: Let me poke that, because I read the table too. On clean speech, EnCodec at three kilobits scores sixty-seven, and Opus at twelve scores seventy-six and a half. So at least on that test, "three beats twelve" doesn't carry over from one paper to the other.
+A: Fair. Different models, different listening panels. What both establish is the part that matters for us: speech can be written as a short stack of integers, seventy-five times a second, and played back convincingly.
+B: Integers. Which is the one thing a language model knows how to predict.
+## Speech as next-token prediction
+A: And that's the leap. Microsoft's VALL-E, January twenty twenty-three. The abstract says they treat text-to-speech as a conditional language modeling task, rather than continuous signal regression.
+B: Translate that.
+A: Earlier systems, as the paper frames them, regressed a smooth continuous signal. VALL-E predicts EnCodec tokens, one at a time, like words. You give it the phonemes you want said, plus the tokens of a three-second recording of someone it has never heard.
+B: Three seconds.
+A: Three seconds of enrollment. Trained on sixty thousand hours of English, LibriLight, over seven thousand speakers. And the abstract claims it preserves the speaker's emotion and even the acoustic environment of the prompt.
+B: Wait, the room?
+A: The room. If your three seconds were recorded in a bathroom, the bathroom comes along. Because it's continuing the audio, not reading from a script.
+B: That's the language model trick. It isn't told "be this person." It's told "here's the start of a recording, continue it."
+A: Exactly. And there's a neat engineering split. The first codebook, the coarse one, is generated by an autoregressive model, one step at a time. The seven finer codebooks are filled in by a second, non-autoregressive model, called seven times.
+B: So the slow careful model sketches, and the fast one fills in texture.
+A: Google's AudioLM, a few months earlier, made the split even more explicit. Two kinds of tokens. Semantic tokens, clustered out of a self-supervised speech model's middle layer, which capture what's being said. And acoustic tokens from SoundStream, which capture how it sounds.
+B: Why not just one kind?
+A: Their table is the clearest thing in the paper. The semantic tokens are terrible for rebuilding audio. The acoustic tokens are good for rebuilding audio and bad at telling phonemes apart. So AudioLM generates the meaning first, then coarse acoustics, then the fine detail.
+B: Hang on. What's the failure mode when the thing writing your speech is a language model?
+A: The failure modes of a language model. The VALL-E authors say it sometimes has deletion, insertion and replacement errors, from wrong attention alignments. Their measured word error rate on synthesized speech is five point nine, against two point two for the real recordings.
+B: So it skips words. Or says one twice.
+A: Sometimes. And the ears fail the same way. Whisper's own limitations section lists getting stuck in repeat loops, dropping the first or last words of a segment, and complete hallucination, a transcript entirely unrelated to the audio.
+B: Same architecture, same bugs, both directions.
+A: Same bugs. And the ethics problem arrives with the capability. The VALL-E paper itself notes the risk of misuse, spoofing voice identification or impersonating a specific speaker, and suggests building a detection model. AudioLM's authors did build one: a classifier they report detects their synthetic speech with ninety-eight point six percent accuracy.
+B: While the humans in their test...
+A: Picked out the real recording fifty-one point two percent of the time. Not distinguishable from chance.
+B: So the machine can tell, and you can't.
+A: That machine, against that generator. That's the part I'd underline. A detector trained on one model is not a detector for every model.
+## Why talking back is harder
+B: Okay. Now I can listen and I can speak. Bolt them together. Speech recognition into a language model into text-to-speech. Voice assistant.
+A: The cascade. And the Moshi paper, from the lab Kyutai, September twenty twenty-four, opens by listing what's wrong with it. Three things.
+B: Go.
+A: One, the chain of models adds a latency of several seconds. Two, everything that isn't words, emotion, a laugh, a cough, is lost at the transcription step. Three, it depends on chopping the conversation into turns.
+B: And conversations aren't turns?
+A: The paper says overlapping speech makes up ten to twenty percent of spoken time. Interruptions, and backchannels, the little "okay" and "I see" while the other person is still talking.
+B: Right.
+A: [laughs] Like that. And they cite a study across ten languages that puts the average gap between turns in natural conversation at two hundred thirty milliseconds.
+B: Under a quarter second. And the cascade takes seconds.
+A: So Moshi throws out turns. It models two audio streams at once, yours and its own, in parallel. No explicit turns at all.
+B: Full duplex. Like a phone line, not a walkie-talkie.
+A: Good analogy, and it holds up surprisingly well. Two more pieces make it work. Their codec, Mimi, runs at only twelve and a half frames a second, with eight codebooks.
+B: Versus seventy-five for EnCodec. Six times fewer steps for the transformer to grind through every second.
+A: And they distill a self-supervised speech model's semantics into Mimi's first codebook, so the coarsest token carries meaning, not just sound. Then the trick they call inner monologue. Before the model emits its own audio tokens, it predicts time-aligned text tokens. It writes the words a hair before it says them.
+B: Huh. So there is a transcript in there. It's just inside.
+A: Inside, and synchronized. They report a theoretical latency of a hundred sixty milliseconds, two hundred in practice.
+B: Which puts it in human range on paper. Now that open model from the week we recorded this, because I read the card. Sophon-Realtime version two, from a group called Adventists.ai. Built on Qwen's twenty-seven-billion-parameter model. Open weights. The card says one model listens, decides when you've finished, thinks, and speaks, with a parallel thinking stream that keeps reasoning while it talks.
+A: And the half second.
+B: The card says it starts talking half a second after you stop, and "as fast as" a quarter second, measured by them on one H100. Self-reported. Nobody outside has checked it that I've seen. And to their credit, they list the failure I'd have gone looking for.
+A: Which is?
+B: On long questions with pauses, it can start early.
+A: [chuckles] Of course it does. Deciding when someone has finished is the whole problem. A pause is either the end of a thought or the middle of one.
+B: And you only know which after it's over. Hold that, because pauses are about to get much worse.
+## Where it breaks
+A: Pauses, and voices. Start with voices. Twenty twenty, a study in the Proceedings of the National Academy of Sciences, led by Allison Koenecke. Five commercial recognizers: Amazon, Apple, Google, IBM, Microsoft.
+B: All the big ones.
+A: All five. They matched audio from Black speakers, drawn from a corpus of African American Language interviews, against audio from white speakers. Average word error rate, zero point three five for Black speakers, zero point one nine for white speakers.
+B: That's nearly double.
+A: And the version that lands harder. They called a transcript unusable when more than half the words were wrong. Twenty-three percent of the Black speakers' snippets, against one point six percent for white speakers.
+B: Was it vocabulary? The language model not knowing the words?
+A: That's the elegant part of the study. They separated the two components. They found evidence of a gap in the acoustic models, not in the language models. The system wasn't confused by the words. It was mishearing the sounds.
+B: Which goes back to training audio.
+A: And Whisper's paper makes that law-like. The amount of training data for a language is, in their words, very predictive of its zero-shot performance. More hours, fewer errors, on a straight-ish line.
+B: You can see the slope in Cohere's own post. Four point four on the English average. Nineteen point nine six on their Arabic leaderboard.
+A: Different test sets, so not a clean comparison. But that's a wide spread.
+B: And here's the one that made me actually stop. Robert Wittams checked whether his four-bit squeeze hurt Nano. On the model card's sample clips, he reports seventeen point seven six percent word error at full precision, seventeen point six at four bits. He calls the difference noise.
+A: So quantization was nearly free.
+B: Nearly free. But look at the level. Seventeen percent, on clips the vendor chose, from a model that averages around five on the leaderboard. The word error rate you get is a property of the audio as much as the model.
+A: Then the pauses. Allison Koenecke again, with a different team, twenty twenty-four. The paper is called Careless Whisper. They ran Whisper on speech that included people with aphasia, a language disorder that often comes with long silences.
+B: And the model filled the silences.
+A: Roughly one percent of transcriptions contained entire hallucinated phrases or sentences. Thirty-eight percent of those hallucinations included explicit harms, violence among them. And the hallucinations disproportionately hit speakers with longer stretches of non-vocal time.
+B: [sighs] So the decoder hits silence, and does the only thing a language model knows how to do with nothing to go on.
+A: It keeps writing. Fluently.
+B: That's the scariest failure in this whole field, to me. Not the garbled word. A garbled word looks garbled. A hallucinated sentence reads like a transcript.
+A: And whoever reads it later has no way to tell.
+## What to do with all this
+B: Practical, then. If you're building with this, three things I'd actually do.
+A: Go.
+B: One. Measure word error on your own audio, from your own users, including the ones you suspect it'll handle worst. The leaderboard average is someone else's audio. Wittams's seventeen versus Cohere's four is the whole lesson.
+A: Two?
+B: Two. Treat silence as a risk surface. Trim long non-speech stretches before you transcribe, use the no-speech signal where the model gives you one, and when the transcript matters, spot-check it against the audio around the pauses specifically.
+A: And three.
+B: Three. Decide on purpose whether you want a readable transcript in the middle of your pipeline. A cascade is slower and it throws away tone. But it leaves a text record you can log, search and audit. A full-duplex model is faster and hears the laugh, and the words it said exist mostly as tokens inside it.
+A: You'd keep the cascade.
+B: For anything I'd ever need to audit, yes. The text in the middle is the receipt.
+A: I'll push on that, and I'm flagging this as speculation, not anything these papers claim. Look at what we covered in this one. Commercial systems with a separate acoustic model and language model, and then one network like Whisper reading spectrograms. Hand-designed codecs, and then learned ones. My bet is the cascade goes the same way for conversation, because the thing it throws away, timing, tone, the overlap, is most of what makes talking feel like talking.
+B: Moshi kept a text stream inside, though. Inner monologue.
+A: It did. Which might be your receipt, just moved inside the model.
+B: Might be. If somebody exposes it, and if it matches what got said. I'm not taking that on faith.
+A: Then we disagree on the timeline, not the receipt.
+B: We disagree on the timeline.
+## Close
+A: The thing I keep turning over is nineteen thirty-seven. Three people asking listeners which tones sounded equally far apart. That judgment is still sitting inside nearly every one of these models, eighty channels at a time. The newest speech systems listen through a psychology experiment almost ninety years old.
+B: And mine is smaller. I'm going to put Earshot on my phone, read it a paragraph with a long pause in the middle, and see what it writes in the gap.
+A: Report back.
+B: I will. Stay grounded.

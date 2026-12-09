@@ -1,0 +1,117 @@
+{
+ "date": "2026-12-09",
+ "kind": "deepdive",
+ "title": "Speech models: how sound becomes tokens, and tokens become a voice",
+ "summary": "How speech AI works in both directions: log-Mel spectrograms and Whisper's encoder-decoder for listening, neural codecs with residual vector quantization for turning audio into tokens, codec language models like VALL-E and AudioLM for speaking, and Moshi's full-duplex design for conversation — plus where it breaks, from accent gaps to hallucinated sentences in silences. Hooked to Cohere's open Transcribe 2 running on a phone within a day.",
+ "sources": [
+  {
+   "group": "Primary sources",
+   "title": "Cohere: Introducing Transcribe 2 — the new frontier for open-weight speech recognition",
+   "url": "https://cohere.com/blog/transcribe-2"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Simon Willison: A web app for running live transcription through Cohere Transcribe 2",
+   "url": "https://simonwillison.net/2026/Dec/7/transcribe-2/"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Robert Wittams: Earshot — speech to text that stays on your device",
+   "url": "https://robert.wittams.com/posts/earshot/"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Radford et al., Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)",
+   "url": "https://arxiv.org/abs/2212.04356"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Zeghidour et al., SoundStream: An End-to-End Neural Audio Codec",
+   "url": "https://arxiv.org/abs/2107.03312"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Défossez et al., High Fidelity Neural Audio Compression (EnCodec)",
+   "url": "https://arxiv.org/abs/2210.13438"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Wang et al., Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers (VALL-E)",
+   "url": "https://arxiv.org/abs/2301.02111"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Borsos et al., AudioLM: a Language Modeling Approach to Audio Generation",
+   "url": "https://arxiv.org/abs/2209.03143"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Défossez et al., Moshi: a speech-text foundation model for real-time dialogue",
+   "url": "https://arxiv.org/abs/2410.00037"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Koenecke et al., Racial disparities in automated speech recognition (PNAS, 2020)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7149386/"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Koenecke et al., Careless Whisper: Speech-to-Text Hallucination Harms",
+   "url": "https://arxiv.org/abs/2402.08021"
+  },
+  {
+   "group": "Further reading",
+   "title": "Adventists.ai: Sophon-Realtime v2 model card",
+   "url": "https://huggingface.co/adventists-ai/Sophon-Realtime-v2-29B"
+  },
+  {
+   "group": "Further reading",
+   "title": "Simon Willison: Earshot",
+   "url": "https://simonwillison.net/2026/Dec/8/earshot/"
+  },
+  {
+   "group": "Further reading",
+   "title": "Wikipedia: Mel scale",
+   "url": "https://en.wikipedia.org/wiki/Mel_scale"
+  }
+ ],
+ "topics": [
+  "deep dive: speech models — how sound becomes tokens and back"
+ ],
+ "entities": [
+  "Cohere",
+  "Transcribe 2",
+  "Earshot",
+  "Simon Willison",
+  "Robert Wittams",
+  "Whisper",
+  "OpenAI",
+  "SoundStream",
+  "EnCodec",
+  "VALL-E",
+  "AudioLM",
+  "Moshi",
+  "Kyutai",
+  "Mimi",
+  "Sophon-Realtime",
+  "Allison Koenecke"
+ ],
+ "threads": [],
+ "concepts_taught": [
+  "speech front end: 16 kHz waveform sliced into 25 ms windows at 10 ms steps, Fourier energy per window, compressed to 80 log-magnitude mel channels (the 1937 Stevens-Volkmann-Newman perceptual pitch scale); magnitude-only, so phase is discarded — fine for recognition, a problem for generation",
+  "Whisper as the template listener: conv stem with stride 2 plus Transformer encoder-decoder, task and language as special tokens (transcribe/translate, no-speech, 20 ms timestamps), 680,000 hours of weakly supervised audio, same 2.7 LibriSpeech-clean WER as wav2vec 2.0 but 55.2% fewer errors elsewhere; Transcribe 2 as a conformer descendant that does not natively stream (pause-triggered re-transcription workaround)",
+  "neural audio codecs and residual vector quantization: SoundStream's learned encoder/quantizer/decoder at 75 frames/s, 80 bits per frame needing 2^80 codebook entries as plain VQ, so eight 1,024-entry stages each quantizing the previous residual; quantizer dropout for 3-18 kbps; EnCodec's MUSHRA results and the disagreement on whether 3 kbps beats Opus at 12",
+  "text-to-speech as codec language modeling: VALL-E predicting EnCodec tokens from phonemes plus a 3-second prompt (AR first codebook, NAR for the other seven), carrying over emotion and room acoustics; AudioLM's semantic versus acoustic tokens; shared language-model failures in both directions (VALL-E skips/inserts words, Whisper repeat loops and full hallucinations); detectors that are generator-specific (98.6% vs humans at 51.2%)",
+  "full-duplex spoken dialogue: the cascade's costs (seconds of latency, lost paralinguistics, turn segmentation vs 10-20% overlapping speech and a 230 ms human gap); Moshi's two parallel streams, 12.5 Hz Mimi codec with WavLM semantics distilled into the first codebook, inner-monologue text tokens, 160/200 ms latency; endpointing pauses as the core difficulty",
+  "where speech recognition breaks: acoustic-model (not language-model) disparities in five commercial recognizers (WER 0.35 vs 0.19; 23% vs 1.6% unusable), training hours per language predicting WER, and Whisper hallucinating harmful sentences in long non-vocal stretches (Careless Whisper: ~1%, 38% harmful); measure WER on your own audio"
+ ],
+ "lore": [
+  {
+   "host": "Alan",
+   "type": "position",
+   "note": "Alan staked out that for anything he'd need to audit he keeps the speech cascade, because the text in the middle is 'the receipt'; Ada bet (flagged as speculation) that full-duplex models replace the cascade for conversation because timing and tone are most of talking, and suggested Moshi's inner-monologue text stream might be the receipt moved inside. They agreed they disagree on the timeline, not the receipt. Alan said he'd test Earshot on his phone with a long mid-paragraph pause and report what it writes in the gap."
+  }
+ ],
+ "listener_note": null,
+ "word_band": null
+}
