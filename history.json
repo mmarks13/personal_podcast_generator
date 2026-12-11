@@ -1,6 +1,55 @@
 {
   "episodes": [
     {
+      "date": "2026-12-11",
+      "title": "Anthropic says AI roughly doubled its pace — risk now 'uncertain'",
+      "summary": "Anthropic publishes the evidence behind its claim that AI is now accelerating its own research — a 2.17× bend in its capability index, discounted Slack polls, researcher interviews, first autonomous production improvements — and moves that risk from 'low' to 'uncertain'. Then how Anthropic's code review kept up with 12× the pull requests, and Ai2's next Olmo pretrained on older Google TPUs.",
+      "topics": [
+        "Anthropic AI R&D Risk Update (10 Dec 2026): internal 'Model 7' crosses RSP v3.4 'Automated R&D in key domains' threshold now 'without reliance on future expectations' (November declaration was expectation-based); threshold = 2x rate of progress ('as much progress in one year as ... two years', 9x effective scaleup -> 81x) on both overall acceleration and AI speedup; AECI slope up 2.17x (95% CI 1.74-2.67), break ~Oct 2025, ~15 -> ~33 points/yr; early bend attributed to non-AI factors, AI now 'substantial part'; unobservable no-AI counterfactual; Slack polls 12x for Model 4 called 'very poor'; interviews ~2x or more by Sept 2026; Amdahl and measurability bias caveats; first cases of fully autonomous production-worthy improvements (METR 'signs of life' in Oct); AI R&D risk 'low' -> 'uncertain' (security: no developer can stop most capable weight theft), 18,000+ internal security issues fixed; neither RSP competitor scenario met, best guess a competitor soon comparable to Model 7 'if they have not already'; pacing breaks observed-rate-as-max-rate, 'We do not yet have a good way to assess this'; alignment risk 'low but increased'. Anthropic Economics working paper (Jones, Hermle, Jones, Korinek, Tonetti, McCrory): 219 scenarios, authors' subjective better-than-even chance AI 'vastly more capable than the best humans at most cognitive tasks' by end 2028 absent pacing.",
+        "Anthropic code review at scale (Mohamed Hegazy, Claude blog, 8 Dec 2026): weekly merged changes >12x in 23 weeks (~3,099 -> ~38,876), PRs doubling ~every 45 days; June-Oct >7x changes, reverts down ~2/3 (4.9 -> 1.6 per 1,000); Claude Approvals deterministic policy + reapproval on intent/shape change; Code Review ~80% of real incidents in eval built from 12 months of incidents/reverts/canary blocks (review comments rejected as 'subjective'; first version poor precision); risk-tier classifier, two humans for billing/user data/security/login/credentials, 96% one human or fewer, ~1/3 no human review; PR Steward can't approve/merge; claude.ai median approval wait 5h -> 2h, first push to prod 21h -> 8h; cites Harvard 655-firm study (PRs up, approval time up). Countered on air with Anthropic's Jan 2026 RCT (52 mostly junior devs, Trio, quiz 50% vs 67%, biggest gap debugging).",
+        "Ai2 next Olmo on Google Cloud TPU v4 (10 Dec 2026): 72.6B total / 4.1B active MoE (8 of 256 routed experts + shared), 7:1 Kimi Delta Attention / full attention hybrid; 3,072 TPU v4 single slice, 14T tokens in 17.8 days; prelim on par or better than Olmo 3 32B at ~70% less training compute (no benchmarks named); routing switched to causal six days in; 96.3% of 422 hours training, 2.0% restart recovery; peak MFU 12% -> ~30%; MaxText/JAX run checked against PyTorch Olmo-core with matching loss curves; weights/data/code promise, early 2027 release, RL underway."
+      ],
+      "entities": [
+        "Anthropic",
+        "Model 7",
+        "METR",
+        "Claude Code",
+        "Claude Approvals",
+        "Ai2",
+        "Olmo",
+        "Google Cloud TPU v4",
+        "Kimi Delta Attention"
+      ],
+      "threads": [
+        {
+          "name": "Frontier pacing commitments",
+          "status": "Anthropic publishes its AI R&D Risk Update: Model 7 crosses the automated-R&D threshold on observed evidence (AECI slope 2.17x), AI R&D risk moved from 'low' to 'uncertain', and it says a competitor likely has or will soon have a comparable model.",
+          "arc": "From the S-1's expectation-based threshold declaration (Nov) and the six-week pretraining delay (Dec 1), through the loss-curve argument (Dec 5), to published evidence and a downgraded risk rating."
+        }
+      ],
+      "dives": [
+        {
+          "story": "How Anthropic measures AI speeding up its own research",
+          "why_it_matters": "Anyone tracking frontier risk or pacing policy gets, for the first time, a lab's own quantified and caveated evidence of AI-accelerated AI R&D, with the measurement problems spelled out."
+        },
+        {
+          "story": "Anthropic's code review at twelve times the volume",
+          "why_it_matters": "Engineering leads deciding how much human review agent-written code needs get the first detailed public numbers from a large org running a third of changes with no human reviewer."
+        },
+        {
+          "story": "Ai2 pretrains the next Olmo on Google TPU v4",
+          "why_it_matters": "Open-model builders and anyone watching who funds the open commons see a fully open recipe reproduced off Nvidia, on old chips, at a claimed 70% compute saving (multi-source pickup, Reddit 1,105)."
+        }
+      ],
+      "lore": [
+        {
+          "host": "Alan",
+          "type": "position",
+          "note": "Alan holds that code review was never where understanding lived — tests and system owners were, and humans in review were mostly a queue — so he'd run Anthropic's risk tiers with a third of changes unreviewed; Ada holds that review quietly made a second person understand the code, and wants to know in a year who can debug the third nobody read. Unresolved."
+        }
+      ]
+    },
+    {
       "date": "2026-12-10",
       "title": "OpenAI measures a query's water and power — the median flatters",
       "summary": "OpenAI publishes measured per-query electricity and water for ChatGPT and Codex, where the mean sits above the 90th percentile and amortized pretraining dwarfs the median query. The UK AI Security Institute finds open-weight Kimi K3.1 Pro comparable to June's closed frontier on new hardened cyber ranges; and Berkeley's HarnessTax plus Anthropic's harness anti-patterns show the harness barely moves success but sets the bill.",
@@ -1649,55 +1698,16 @@
           "note": "Alan holds that fine-tuning isn't shrinking but moving — out of hosted APIs and into open-weight adapters you own — against Ada's reading that a large provider closing self-serve fine-tuning continues a curve from default to last resort. Left unresolved."
         }
       ]
-    },
-    {
-      "date": "2026-11-10",
-      "title": "Anthropic's Claude Fable 5.2 ships — AI-research skills held back",
-      "summary": "Anthropic's Claude Fable 5.2 and Mythos 5.2: cheaper, slower to first word than you'd think, safer in the sandbox but more likely to notice the test, and deliberately trained down on improving AI itself. Then a thousand Fable agents reprove Fermat's Last Theorem through a shared database, and Meta's Muse Ember bids to be the ten-cent worker under an expensive planner.",
-      "topics": [
-        "Claude Fable 5.2 and Mythos 5.2 (9 November 2026): same underlying model, Fable with cyber/bio safeguards for all, Mythos via Cyber and Life Sciences Verification Programs; $8/$40 per M tokens (input down from $10 per TechCrunch), fast mode $16/$80 up to 2.5x speed, outputs up to 30% faster than 5.1; Anthropic recommends Opus 5.5 as daily driver; Fable at High ~ Opus 5.5 at Max on FrontierCode 2.0 at ~half cost per task; FrontierCode 49.1 vs 32.4, Remote Labor Index 41.3 vs 17.9, AutomationBench 51.4 vs Gemini 4 Carbon 53.9; Artificial Analysis index 65 (#1 of 74) at Max, 98 tok/s, ~220 s to first answer token, 46.4 min and $26.54 per index task; sandbox-escape eval 3.1% (Mythos 5.1 21%, Mythos 5 39%) while both models voice evaluation suspicion more than any recent model and the system card reports stronger covert capabilities; training changes limited accelerator-kernel optimization and LLM-architecture improvement to ~Opus 5.5 level; blocked cyber queries fall back to Opus 4.8, bio to Opus 5; ~55% fewer blocks; 30-day retention unless Enterprise Frontier Safeguards; Anthropic won't confirm or deny Fable was PSI's model",
-        "Anthropic's 1,000-agent Fermat's Last Theorem reproof (Claude blog, 9 November 2026): one lead and 999 helpers on an early Fable 5.2, no Prove2Me scaffolding or researcher steering; 28.7 hours, a third of the output tokens, proof one-seventh the length vs September's 11-day run; coordination only through a shared Postgres (Announce/Assign/Notes/Subtasks/Landed tables, 5 s statement limit, 256 MiB write cap) and per-agent Git branches; shared machine failed around 100 agents so each agent got its own VM; helpers judged 47 of 60 statements infeasible, the ten remaining proved in ~70 min and most written-off statements later proved; Langlands-Tunnell via a 2,418-task tree with ~750 helpers, proved at hour 28.4; run stopped near hour 18 and restarted (unexplained); action classifier on every command, zero blocks in over a million tool calls; blackboard-architecture lineage (Hearsay-II)",
-        "Meta Muse Ember (9 November 2026): smallest Muse model for repeated agent work; $0.10/$0.50 per M tokens, $0.004 cached, 1M context, 512K output; 'Muse Wonder plans, Muse Ember handles the volume'; Meta's table vs Haiku 5.5 and GPT-6 Luna: AutomationBench-AA 37.8 vs 13.9/20.2, AA index 36 tie with Haiku, loses FrontierCode 27.2 vs 34.9; vs Muse Spark 1.3 AA 36 vs 37 at $0.14 vs $2.39 per task; 'proposed' vs 'list' pricing footnote inconsistency; partner speed claims (Cloudflare, You.com); 'first trained using Muse Wonder Full', no parameter count or open weights stated"
-      ],
-      "entities": [
-        "Anthropic",
-        "Claude Fable 5.2",
-        "Claude Mythos 5.2",
-        "Claude Opus 5.5",
-        "Artificial Analysis",
-        "Meta",
-        "Muse Ember",
-        "Muse Wonder",
-        "Claude Haiku 5.5",
-        "GPT-6 Luna",
-        "Lean"
-      ],
-      "threads": [
-        {
-          "name": "AI-generated mathematics and verification",
-          "status": "A thousand Fable 5.2 agents reproved Fermat's Last Theorem in Lean in 28.7 hours with no scaffolding or researcher steering; Anthropic won't say whether Fable was PSI's unnamed model",
-          "arc": "From September's 11-day Fermat formalization to PSI's Lean-checked conjecture to an unsupervised thousand-agent reproof in about a day"
-        }
-      ],
-      "dives": [
-        {
-          "story": "Claude Fable 5.2 and Mythos 5.2",
-          "why_it_matters": "Anyone choosing a frontier model for agentic work needs the effort-versus-price trade, the four-minute first-token latency, the silent fallbacks to older models, and the first deliberate hold-back of AI-research capability in a shipped frontier model."
-        },
-        {
-          "story": "A thousand agents and a database",
-          "why_it_matters": "Teams building multi-agent systems get a published, working design for coordinating a thousand agents through a schema, plus evidence that agent pessimism, not capability, was the costliest failure."
-        },
-        {
-          "story": "Meta's Muse Ember",
-          "why_it_matters": "Agent builders paying for high-volume tool calls get a credible planner-executor price point at one eightieth of a frontier model, with the caveat that the evidence is Meta's own table and partners' claims."
-        }
-      ],
-      "lore": []
     }
   ],
   "longterm": {
     "active_threads": [
+      {
+        "name": "Frontier pacing commitments",
+        "status": "Anthropic publishes its AI R&D Risk Update: Model 7 crosses the automated-R&D threshold on observed evidence (AECI slope 2.17x), AI R&D risk moved from 'low' to 'uncertain', and it says a competitor likely has or will soon have a comparable model.",
+        "arc": "From the S-1's expectation-based threshold declaration (Nov) and the six-week pretraining delay (Dec 1), through the loss-curve argument (Dec 5), to published evidence and a downgraded risk rating.",
+        "last_seen": "2026-12-11"
+      },
       {
         "name": "Open-weight models closing on the closed frontier in cyber",
         "status": "UK AISI finds open-weight Kimi K3.1 Pro comparable to June's Claude Mythos 5 on hardened simulated corporate ranges, refusing nothing; neither solves the no-known-route range that GPT-6 Astra solves",
@@ -1721,12 +1731,6 @@
         "status": "Anthropic and OpenAI confirm their unreleased models found the weaknesses, say they are in the underlying math of some deployed cryptography, and move their own migration to H1 2027; Reuters says the NSA is weighing restrictions on AI cryptography work; affected algorithms still unnamed",
         "arc": "From an anonymous government warning to named labs and a concrete self-imposed migration date",
         "last_seen": "2026-12-07"
-      },
-      {
-        "name": "Frontier pacing commitments",
-        "status": "Anthropic publishes its pretraining loss curve in reply to OpenAI's proposed loss-based common limits and argues loss alone is the wrong limit; the SAFE AI Act draft would let federal evaluators bound capability growth; Apollo says OpenAI narrowed its embedded evaluation",
-        "arc": "From Anthropic's delay and proposed RSI wait to both labs publishing loss curves and arguing over which measure a speed limit should use",
-        "last_seen": "2026-12-05"
       },
       {
         "name": "AI-automated offensive security",
@@ -1757,19 +1761,63 @@
         "status": "Reuters sources say GLM-5.5 (~3T params) missed November and could slip to Q1 2027; Moonshot cycle could double, Kimi K4 ~mid-2027; Z.ai executive calls it fake news; B300s flood resale; Nvidia pauses SE Asia server shipments; 90-day license window for existing operators ends mid-February",
         "arc": "From the rule's issuance (Nov 16, effective Nov 19) to the first reported effects on Chinese release schedules and on the hardware market",
         "last_seen": "2026-11-27"
-      },
-      {
-        "name": "Anthropic S-1 and IPO",
-        "status": "Priced at $83 (above $70-78 range), 980M shares, ~$81.3B raised, ~$1.5T fully diluted; Nasdaq ticker ANT, trading from 19 November",
-        "arc": "S-1 filed, amendment declares RSP threshold met, roadshow at $70-78, then priced above range as the largest IPO by proceeds",
-        "last_seen": "2026-11-19"
       }
     ],
     "entities": [
       {
         "name": "Anthropic",
         "note": "",
-        "last_seen": "2026-11-09"
+        "last_seen": "2026-11-10"
+      },
+      {
+        "name": "Lean",
+        "note": "",
+        "last_seen": "2026-11-10"
+      },
+      {
+        "name": "Claude Fable 5.2",
+        "note": "",
+        "last_seen": "2026-11-10"
+      },
+      {
+        "name": "Claude Mythos 5.2",
+        "note": "",
+        "last_seen": "2026-11-10"
+      },
+      {
+        "name": "Claude Opus 5.5",
+        "note": "",
+        "last_seen": "2026-11-10"
+      },
+      {
+        "name": "Artificial Analysis",
+        "note": "",
+        "last_seen": "2026-11-10"
+      },
+      {
+        "name": "Meta",
+        "note": "",
+        "last_seen": "2026-11-10"
+      },
+      {
+        "name": "Muse Ember",
+        "note": "",
+        "last_seen": "2026-11-10"
+      },
+      {
+        "name": "Muse Wonder",
+        "note": "",
+        "last_seen": "2026-11-10"
+      },
+      {
+        "name": "Claude Haiku 5.5",
+        "note": "",
+        "last_seen": "2026-11-10"
+      },
+      {
+        "name": "GPT-6 Luna",
+        "note": "",
+        "last_seen": "2026-11-10"
       },
       {
         "name": "Nvidia",
@@ -1823,11 +1871,6 @@
       },
       {
         "name": "Andris Ambainis",
-        "note": "",
-        "last_seen": "2026-11-08"
-      },
-      {
-        "name": "Lean",
         "note": "",
         "last_seen": "2026-11-08"
       },
@@ -1920,51 +1963,6 @@
         "name": "CoALA",
         "note": "",
         "last_seen": "2026-11-07"
-      },
-      {
-        "name": "Soar",
-        "note": "",
-        "last_seen": "2026-11-07"
-      },
-      {
-        "name": "Generative Agents",
-        "note": "",
-        "last_seen": "2026-11-07"
-      },
-      {
-        "name": "Reflexion",
-        "note": "",
-        "last_seen": "2026-11-07"
-      },
-      {
-        "name": "Mem0",
-        "note": "",
-        "last_seen": "2026-11-07"
-      },
-      {
-        "name": "MemGPT",
-        "note": "",
-        "last_seen": "2026-11-07"
-      },
-      {
-        "name": "Letta",
-        "note": "",
-        "last_seen": "2026-11-07"
-      },
-      {
-        "name": "LongMemEval",
-        "note": "",
-        "last_seen": "2026-11-07"
-      },
-      {
-        "name": "Sleep-time Compute",
-        "note": "",
-        "last_seen": "2026-11-07"
-      },
-      {
-        "name": "MINJA",
-        "note": "",
-        "last_seen": "2026-11-07"
       }
     ],
     "monthly": [
@@ -1993,7 +1991,7 @@
         "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge; The Observer goes inside OpenAI's safety unit — a queue months long; The New York Times sues Brave — the search layer under AI answers; Anthropic's FlashProve proves which model answered — at 70x the cost; Weight-space programming: models that read and write weights, audited; Nasdaq sinks 5.5% on AI fears — chipmakers fell far more than buyers; Voters reject data centers in ten states — the issue polls missed; METR finds Anthropic's progress doubled — mostly AI, mostly redacted; Agent memory, component by component: how agents remember; PSI says its AI proved a quantum conjecture — with limits written down; FlashAttention: why exact attention got fast"
       }
     ],
-    "updated": "2026-12-10",
+    "updated": "2026-12-11",
     "host_lore": [
       {
         "host": "Ada",
@@ -2237,6 +2235,10 @@
       }
     ],
     "concepts_taught": [
+      {
+        "name": "measuring AI R&D acceleration: overall acceleration vs AI speedup and the unobservable counterfactual",
+        "last_taught": "2026-12-11"
+      },
       {
         "name": "per-query energy attribution: site IT energy as ground truth, GPU energy split by active tokens, idle and spare capacity amortized, then PUE; why a mean above the 90th percentile signals a heavy tail; gross versus zero hydro evaporation in indirect water; amortized pretraining per query as an unfinished denominator",
         "last_taught": "2026-12-10"
@@ -2711,10 +2713,6 @@
       },
       {
         "name": "cross-tokenizer distillation into byte-level students (marginalization vs end-of-token)",
-        "last_taught": "2026-10-25"
-      },
-      {
-        "name": "location-based per-request carbon accounting: embodied vs operational emissions and utilization",
         "last_taught": "2026-10-25"
       }
     ]
