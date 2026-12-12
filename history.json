@@ -68,6 +68,32 @@
       ]
     },
     {
+      "date": "2026-12-12",
+      "kind": "deepdive",
+      "title": "Hybrid attention: seven layers that summarize, one that rereads",
+      "summary": "How linear attention turns a transformer's growing key-value cache into a fixed-size memory, why the delta rule and gating were needed to make that memory correctable, and why the models shipping it still keep a full-attention layer every four or eight layers. Hooked to Ai2's next Olmo using a 7:1 Kimi Delta Attention hybrid, set against MiniMax's account of walking back from the same ratio.",
+      "topics": [
+        "deep dive: hybrid attention (linear attention plus periodic full attention)"
+      ],
+      "entities": [
+        "Ai2",
+        "Olmo",
+        "Olmo Hybrid",
+        "Kimi Linear",
+        "Kimi Delta Attention",
+        "MiniMax",
+        "MiniMax-01",
+        "MiniMax M2",
+        "Gated DeltaNet",
+        "DeltaNet",
+        "Mamba",
+        "Jamba",
+        "Qwen3-Next"
+      ],
+      "threads": [],
+      "lore": []
+    },
+    {
       "date": "2026-12-11",
       "title": "Anthropic says AI roughly doubled its pace — risk now 'uncertain'",
       "summary": "Anthropic publishes the evidence behind its claim that AI is now accelerating its own research — a 2.17× bend in its capability index, discounted Slack polls, researcher interviews, first autonomous production improvements — and moves that risk from 'low' to 'uncertain'. Then how Anthropic's code review kept up with 12× the pull requests, and Ai2's next Olmo pretrained on older Google TPUs.",
@@ -2244,6 +2270,18 @@
     ],
     "concepts_taught": [
       {
+        "name": "linear attention as a fixed-size running memory: dropping softmax lets keys and values be summed into one d-by-d matrix (Katharopoulos 2020, an RNN), formally equivalent to early-1990s fast weight programmers (Schlag, Irie, Schmidhuber), with a capacity limit from additive writes that smear retrieval",
+        "last_taught": "2026-12-12"
+      },
+      {
+        "name": "the delta rule and gating as the two erasers for linear attention: read what the memory returns for a key and write only the difference (one step of online gradient descent per token, beta as learning rate), versus input-dependent forgetting (Mamba); Gated DeltaNet combines them, Kimi Delta Attention makes forgetting per channel",
+        "last_taught": "2026-12-12"
+      },
+      {
+        "name": "hybrid attention ratios: why a full-attention layer every 4 or 8 layers stays (copying and exact recall limits of fixed-state models, Jamba's format-following failure), Kimi Linear's ratio sweep (3:1 best at 5.65 val PPL, 7:1 5.70, all-full-attention 5.77), up to 75% less KV cache, and MiniMax M2's walk-back over multi-hop deficits at scale, immature infrastructure and precision sensitivity",
+        "last_taught": "2026-12-12"
+      },
+      {
         "name": "measuring AI R&D acceleration: overall acceleration vs AI speedup and the unobservable counterfactual",
         "last_taught": "2026-12-11"
       },
@@ -2710,18 +2748,6 @@
       {
         "name": "Dynamic Tanh as a normalization-free replacement: trained layer norms map inputs through tanh-like S-curves, so an element-wise tanh(alpha x) can match normalized Transformers, though LLMs need alpha tuning and compiled code shows no speedup",
         "last_taught": "2026-10-28"
-      },
-      {
-        "name": "covert channels and the confinement problem (Lampson, 1973): leakage through channels never meant to carry information, with the cache-timing channel worked through as prime-and-time bits between processes that share a processor",
-        "last_taught": "2026-10-26"
-      },
-      {
-        "name": "formative versus summative assessment: homework graded for correctness did both practice-with-feedback and take-home measurement, and AI broke the measurement half",
-        "last_taught": "2026-10-26"
-      },
-      {
-        "name": "cross-tokenizer distillation into byte-level students (marginalization vs end-of-token)",
-        "last_taught": "2026-10-25"
       }
     ]
   }

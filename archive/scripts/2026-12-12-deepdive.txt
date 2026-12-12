@@ -1,0 +1,149 @@
+A: Hello — it's Saturday, December twelfth. I'm Ada.
+B: And I'm Alan. And I've got a ratio stuck in my head. Seven to one.
+A: The Olmo number.
+B: The Olmo number. In December twenty twenty-six, the week we recorded this, Ai2 wrote up how it pretrained the next version of Olmo, its fully open model. And buried in the architecture paragraph is this. Every eighth layer uses full attention. The other seven use something called Kimi Delta Attention, which Ai2 describes as a form of linear attention.
+A: Seven layers that keep a running summary, and one layer that goes back and rereads everything.
+B: Right. And that ratio has a history. MiniMax used the same seven-to-one shape in its MiniMax-01 models back in January twenty twenty-five. Then, for its next big model, MiniMax went back to plain full attention everywhere and wrote a whole post explaining why.
+A: So one serious lab tried it at scale and walked away, and another one just bet a seventy-two-billion-parameter model on it.
+B: Which is the question. What does a cheap layer actually give up? Why do you still need the expensive one at all? And why seven, and not three, or fifteen?
+A: That's what we're after here. And to answer it, I need to start with what the expensive layer costs, and then go back to a trick from twenty twenty that turned out to be an idea from the early nineties.
+B: Of course it did.
+## What full attention costs
+B: Give me the expensive layer first. What is a full attention layer actually doing when it generates a word?
+A: Every token that has come before leaves behind two vectors. A key, which is roughly "here's what I'm about", and a value, which is "here's what I'd contribute if you picked me". When a new token arrives, it makes a query, compares that query against every stored key, turns the scores into weights with a function called softmax, and takes the weighted blend of the values.
+B: So the new word looks back at every old word, individually.
+A: Individually. That's the whole power of it. If token number forty thousand needs the exact spelling of a name from token twelve, it can go and get it.
+B: And the bill is that you have to keep every key and every value around. That's the K-V cache, the key-value cache. It grows with every token, in every attention layer.
+A: And when you're generating, each new word has to sweep the whole cache. So the cost of the next word keeps rising as the conversation gets longer, and the memory keeps climbing.
+B: On a long agent run, that's the thing that kills you. It isn't the arithmetic. It's the cache not fitting, and the time spent hauling it out of memory for every single token.
+A: Which is why people have been trying to get rid of it since almost the day the transformer appeared.
+B: And the twenty twenty trick is the first one that stuck.
+## The trick: attention as a running sum
+A: Angelos Katharopoulos and colleagues, at I-C-M-L in twenty twenty. The paper is called "Transformers are RNNs". RNN as in recurrent neural network, the thing transformers supposedly replaced.
+B: Cheeky title.
+A: Earned, though. Here's the move. The softmax is what forces you to compare the query against every key one at a time. So they drop it and replace it with something simpler, a feature map applied to queries and keys, so that attention becomes a plain dot product. And once it's a plain product, you can change the order of the multiplication.
+B: Associativity. Fifth-grade math.
+A: [chuckles] Fifth-grade math with a large consequence. Instead of comparing the query with each key and then blending values, you first add up every key paired with its value into one matrix. Every new token adds its key-value pair into that matrix. Then the query just reads from the matrix.
+B: So the past isn't a list anymore. It's one fixed-size table that you keep adding to.
+A: One fixed-size table. The paper's abstract says it takes the cost from quadratic in the sequence length to linear. And it says that, written this way, the model can run step by step, exactly like a recurrent network. The authors report it being up to four thousand times faster on autoregressive prediction of very long sequences.
+B: Four thousand times faster than what, on what?
+A: Than their softmax baseline, on very long sequences, and it's an "up to" number. I wouldn't carry it anywhere else. The point that lasted is structural. Generating the next token costs the same whether you're at token ten or token ten million, because the state never grows.
+B: Okay, so where's the nineties?
+A: Imanol Schlag, Kazuki Irie and Jürgen Schmidhuber, twenty twenty-one. The title is "Linear Transformers Are Secretly Fast Weight Programmers". They show the formal equivalence between linearized attention and what they call fast weight controllers from the early nineties.
+B: Fast weights meaning...
+A: A network whose job is to write the weights of another little network on the fly. The slow weights are learned in training. The fast weights get rewritten at every step of the input. And that running key-value matrix is exactly a fast weight matrix. Each token programs it a little.
+B: So the "memory" in a linear attention layer is literally a tiny set of weights that the model is training as it reads.
+A: That's the frame that makes everything after it make sense. Hold onto it.
+## Where the running sum breaks
+B: Then let me break it. A fixed-size table, and every token adds to it. What happens after a hundred thousand tokens?
+A: Schlag and his co-authors say it in the abstract. They infer a memory capacity limitation. Songlin Yang, first author on two of the papers coming up, has a lovely explainer post on it. The state is a d-by-d matrix, the size of the key dimension squared, regardless of how long the sequence is.
+B: So when I read back with a key, I get the value I stored, plus...
+A: Plus a smear of every other value whose key overlaps with yours. Her post calls it the retrieval error. And the plain linear attention update has no way to remove anything. In her words, you can only add new key-value associations, without the ability to erase.
+B: It's a whiteboard where you can only add ink.
+A: That's a fair picture, with one fix. It's not that the board runs out of space. It's that every new note is written on top of the old ones, so the old ones get harder to read. Recall degrades smoothly rather than failing at a line.
+B: Which is honestly worse. A hard limit you can plan around.
+A: So the field's next move was to give the whiteboard an eraser, and there were two kinds of eraser.
+B: Go on.
+A: The first is a gate. Mamba, from Albert Gu and Tri Dao at the end of twenty twenty-three, is a state space model rather than linear attention, but it shares the same fixed-state shape. Their key line is that letting the model's parameters be functions of the input lets it selectively propagate or forget information along the sequence.
+B: So the model decides, token by token, how much of the old state to fade.
+A: Right. A gate is a dimmer on the whole board. It's fast, and it's blunt.
+B: And the second eraser?
+A: The delta rule. That's Schlag's fix, and it's the "Delta" in DeltaNet and in Kimi Delta Attention. Before you write a new key-value pair, you read what the memory currently returns for that key. Then you write only the difference between what you wanted and what's there.
+B: Correct the entry, don't just pile on top of it.
+A: Exactly. Yang's post writes it out as a tiny learning problem. The key is the input, the value is the target, what the memory returns now is the prediction, and a number called beta, which the model chooses at each token, is the learning rate. Each token takes one step of gradient descent on the squared error for its own key-value pair.
+B: Wait. So every one of these layers is running gradient descent on a little memory, at every token, while the big model is running inference.
+A: It's training while it reads. Which is the fast weights idea from the nineties, now with an actual error-correcting rule. And Yang's post points out the two extremes. Beta of zero, you leave memory alone. Beta of one, you completely replace the old value with the new one.
+B: And if two keys are nearly the same, writing one partly overwrites the other.
+A: Which is where the analogy to an eraser breaks. You don't cleanly erase a single note. You erase along a direction, and anything stored along that direction loses some of itself. The rule is targeted, not surgical.
+B: So how does anyone train this fast? A loop that reads, corrects and writes at every token sounds like it has to run one token at a time.
+A: That was the barrier. Yang and her colleagues' twenty twenty-four paper is about exactly that, a hardware-efficient algorithm that trains DeltaNet in parallel over the sequence. They trained a one-point-three-billion-parameter model on a hundred billion tokens and report that it beat linear-time baselines like Mamba on perplexity and zero-shot tasks.
+B: And then someone put both erasers in the same layer.
+A: Gated DeltaNet, Yang with Jan Kautz and Ali Hatamizadeh, at I-C-L-R twenty twenty-five. Their phrasing is that gating enables rapid memory erasure while the delta rule facilitates targeted updates. You need both. And notice that paper already builds hybrids, mixing Gated DeltaNet with sliding-window attention or Mamba layers.
+B: And Kimi Delta Attention is one more turn of the screw.
+A: One more turn. The Kimi team's Kimi Linear report says Gated DeltaNet uses a coarse forget gate, one per head. Kimi Delta Attention gives every feature dimension its own independent forgetting rate.
+B: So instead of one dimmer for the whole board, every row of the board gets its own dimmer.
+A: That's the right picture. Some channels can hold onto something for a long time, while others turn over every few words.
+## Why you still need one expensive layer
+B: Okay. So with two erasers and per-channel dimmers, why keep any full attention at all? Why not go linear all the way?
+A: Because of copying. Samy Jelassi and colleagues, twenty twenty-four, "Repeat After Me". They prove that a two-layer transformer can copy strings of exponential length. And that generalized state space models, which covers this whole fixed-state family, are fundamentally limited by their fixed-size latent state.
+B: That's the theory. What did they see?
+A: Their abstract says transformers dramatically outperform state space models at copying and retrieving information from context.
+B: Which makes sense from the whiteboard. If I hand you a forty-digit account number at token twelve and ask for it back at token forty thousand, a summary is the wrong tool. You need the original.
+A: And the full attention layer is the only thing in the stack that still has the original. Ai2's own description of the new Olmo says it plainly. The full attention layer can look back at individual tokens in the context.
+B: There's a version of this that's less about digits, too. The Jamba paper.
+A: AI21's Jamba, twenty twenty-four. One attention layer for every seven Mamba layers. And they report something I love, because it's so mundane. Their pure Mamba model often didn't follow the answer format. Asked to say "Positive" or "Negative", it would answer "Very Good".
+B: [laughs] Close enough, from a summary's point of view.
+A: Their guess is a difficulty with in-context learning, picking up the pattern from examples in the prompt. And the hybrid did learn it in context, even with only one layer in eight being attention.
+B: So one layer of attention is enough to rescue the format, and presumably the exact lookups.
+A: Ai2's earlier hybrid post, for Olmo Hybrid in March twenty twenty-six, puts the division of labor well. Attention appears often enough to keep information from getting stuck in a bounded recurrent state. The attention layers give you precise recall. The DeltaNet layers give you state tracking.
+B: That's a division of labor I can build on. The cheap layers keep track of what's going on. The expensive one goes back and looks things up.
+A: With one twist from the Kimi report that I didn't expect. Their full attention layers use no position encoding at all.
+B: None?
+A: None. They hand the whole job of encoding position and recency to the Kimi Delta Attention layers. A layer that decays its memory over time already knows what's recent. So the full attention layer is free to be a pure lookup, and they say it can be converted into a leaner form at inference, multi-query attention.
+B: That's elegant. Which makes me suspicious. Who has numbers?
+## Seven to one, or three to one
+A: More people than you'd think, and they don't agree on the ratio. Jamba, one attention layer in eight. MiniMax-01, one softmax layer after every seven lightning attention layers, eighty layers total. Qwen3-Next, from the Qwen team, three Gated DeltaNet layers to one attention layer. Kimi Linear, three to one. Olmo Hybrid, three to one. And now the next Olmo, seven to one.
+B: So the field is split between one in four and one in eight.
+A: And the only ratio sweep I've read is in the Kimi Linear report. They ran three to one, one to one, seven to one, fifteen to one, and zero to one, meaning all full attention.
+B: And?
+A: Validation perplexity, lower is better. Three to one, five point six five. One to one, five point six six. Seven to one, five point seven oh. Fifteen to one, five point eight two. And all full attention, five point seven seven.
+B: Wait. All full attention lost to the hybrids?
+A: On that measure, it lost to every hybrid except fifteen to one. The paper says the pure full-attention baseline performed poorly.
+B: Now let me be annoying. Five point six five against five point seven oh. The paper calls that seven-to-one result "significantly worse"?
+A: Its words are that seven to one produced a comparable training loss but led to significantly worse validation performance. And yes, the gap is a few hundredths. Two caveats from the report itself. The validation set comes from a distribution that it says differs significantly from the pretraining data. And one to one matched three to one, but they say it costs more at inference.
+B: So three to one is the sweet spot on one validation set, for one architecture, at one scale. And a different lab with different data picked seven.
+A: Which is exactly how I'd read it. Nobody has shown me that the ratio is a constant of nature. Jamba's paper actually says one to three versus one to seven made virtually no performance difference for them.
+B: Then the cost side, because that's why anyone does this. What does three to one buy you?
+A: Kimi's headline claims are up to seventy-five percent less K-V cache, and up to six times the decoding throughput at a million tokens of context.
+B: The seventy-five percent is just arithmetic, right? Only one layer in four keeps a growing cache.
+A: That's where it comes from. And by the same arithmetic, seven to one means only one layer in eight keeps one.
+B: And the six times. At a million tokens.
+A: At a million tokens, which is where the full attention cost is at its worst. It's a best-case number. Qwen's own model card has the line I'd tattoo on every one of these claims. The efficiency or throughput improvement depends highly on the implementation.
+B: That's the builder's line. A cheap layer is only cheap if somebody wrote a fast kernel for it. If your serving stack doesn't have a good one, the theory doesn't show up on your bill.
+A: There's also a quality story, which surprised me more. Kimi Linear beat its full attention twin on the RULER long-context benchmark, eighty-four point three to eighty-one point three, and on a multi-round retrieval test called MRCR, twenty-nine point six to twenty-two point six.
+B: That's the hybrid winning at retrieval. The thing it's supposed to be bad at.
+A: On those tests. But not everywhere. The full attention model was ahead on two others, LongBench V2 and a question set called Frames. Small margins, but they're there in the table.
+B: Hold onto those two. I think they're going to matter.
+A: And Ai2's Olmo Hybrid numbers lean the same way. At sixty-four thousand tokens on RULER, eighty-five against seventy-point-nine for regular Olmo 3, with the caveat that each used a different method for stretching context. And it reached Olmo 3's accuracy on the MMLU knowledge test using forty-nine percent fewer training tokens.
+B: Any catch in that post?
+A: Two, and Ai2 states both. At the end of pretraining the hybrid was slightly worse on coding and general question answering. It pulled ahead across the board only after mid-training. And their scaling fit predicts the token savings grow with size, roughly one point three times at a billion parameters up to about one point nine at seventy billion. But they say the uncertainty is large enough that the differences aren't statistically conclusive.
+B: I appreciate a lab that tells you its own curve might be noise.
+## The lab that walked back
+B: Now MiniMax. Because so far this sounds like a free lunch, and they're the ones who got indigestion.
+A: Their post is titled "Why Did MiniMax M2 End Up as a Full Attention Model?" October twenty twenty-five. And the first reason is the one you flagged. When they built MiniMax-Text-01, the hybrid looked just as good as pure full attention. At larger scale, they write, the model had clear deficits in complex, multi-hop reasoning tasks.
+B: There it is. Multi-hop. Find fact A, use it to find fact B, then combine them.
+A: And their point is that the benchmarks they had back then didn't show it. In their words, optimization issues often only surface at scale.
+B: Which is the nightmare scenario for anyone running ablations at one or three billion parameters. Your small sweep says three to one is great, and the problem only shows up in a model you can afford to train once.
+A: Their second reason is pure Alan. The infrastructure for linear and sparse attention is much less mature than for full attention. And the third, that linear attention is currently far more sensitive to numerical precision.
+B: Precision. So the running state drifts if you're not careful with your number formats.
+A: They don't go further than that sentence, so I won't either. But it fits the shape. A state you update with millions of small corrections is the kind of thing that accumulates rounding. And there's an addendum about a sliding-window hybrid they also tried. Performance degraded noticeably as context length grew, which they call unacceptable in agentic scenarios.
+B: And their bottom line?
+A: That efficient attention still has some way to go before it can definitively beat full attention. Still has some way to go. That's not "it doesn't work".
+B: So, honest read. The next Olmo is seven to one. Ai2 says, in preliminary evaluations, it matched or beat Olmo 3 thirty-two B while using roughly seventy percent less training compute. Doesn't that settle it in the hybrid's favor?
+A: I don't think it settles anything yet, for two reasons. The attention isn't the only thing that changed. The new model is a mixture of experts, seventy-two point six billion parameters total, only four point one billion active per token. So that seventy percent belongs to the whole recipe, and you can't hand it to the attention design.
+B: And second?
+A: "Preliminary", and no task list. Ai2 says it'll share a fuller picture once post-training is done, and it's targeting early twenty twenty-seven for the release. MiniMax's warning is that the deficit lives in multi-hop reasoning at scale. That's exactly the evaluation I'd want to see from a seventy-two-billion-parameter seven-to-one model.
+B: Here's where I land differently from you, though. I think MiniMax's post is a story about timing more than about the idea. Their hybrid used lightning attention, which their paper describes as linear attention. What Ai2, Kimi and Qwen are shipping are delta-rule layers, the ones with the eraser. That's a different memory.
+A: That's a fair distinction, and it's a real one. But the claim that the delta rule fixes multi-hop at scale is one I haven't seen anyone demonstrate. Kimi's own table still has full attention ahead on two of its long-context tests.
+B: By a point or so.
+A: By a point or so. And MiniMax said theirs looked just as good as full attention at that stage too.
+B: [sighs] Fine. We disagree about how worried to be. I'm not conceding that one.
+A: I'm not asking you to. I'm asking you to wait for the report.
+## What to do with this
+B: So, for someone who builds on these models. If somebody hands me a hybrid, what changes?
+A: You tell me. You're the one who'd actually run it.
+B: Okay. First thing, the memory math changes. With a hybrid, most layers hold a fixed-size state no matter how long the context is, and only the attention layers keep a growing cache. Long agent sessions, long documents, many users at once on one GPU, that's where the savings live. Short chats, you'll barely notice.
+A: And the second?
+B: Test the thing it's supposed to be bad at. Not one fact hidden in a long document. Test the chain. Facts spread across a long document that have to be combined. That's the failure MiniMax described, and it's the one your own workload will expose first.
+A: And check the serving stack before you believe a throughput chart.
+B: Check the serving stack. MiniMax said it outright, the tooling for linear attention is less mature. If it isn't mature in whatever you run, you'll pay full price for a cheap layer.
+A: I'll add the history version of that. Every time the field has found a cheaper substitute for attention, the question has been what it quietly can't do. The running sum couldn't erase. The gate couldn't target. The delta rule targets, but it's still a fixed-size memory. The full attention layer in the stack is an admission of what the cheap layers can't do yet.
+B: And the speculation, clearly labeled?
+A: Clearly labeled as speculation. If the ratio really is a dial and not a constant, I could imagine the dial being set per job rather than per model. More full attention for retrieval-heavy work, less for long streams where tracking state matters more than exact recall. Nobody I've read has shown that. It's where I'd watch.
+B: My speculation is smaller. I think the interesting number in the next Olmo report won't be the benchmark average. It'll be whether they publish their ratio ablation at full scale.
+A: Ai2's post says they ran ablations on it.
+B: Then I want the table. Five point six five against five point seven oh, at seventy-two billion parameters.
+## Close
+A: The part that stays with me is that the memory in those seven cheap layers is a little network being trained by gradient descent on every token, while the model reads. It's an idea from the early nineties that only now has the hardware and the training tricks to run at scale.
+B: Training while it reads. And it still needs to be able to go back and check the original.
+A: Then it's in good company. Stay grounded.

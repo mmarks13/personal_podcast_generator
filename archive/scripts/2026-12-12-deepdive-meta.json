@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-12",
+ "kind": "deepdive",
+ "title": "Hybrid attention: seven layers that summarize, one that rereads",
+ "summary": "How linear attention turns a transformer's growing key-value cache into a fixed-size memory, why the delta rule and gating were needed to make that memory correctable, and why the models shipping it still keep a full-attention layer every four or eight layers. Hooked to Ai2's next Olmo using a 7:1 Kimi Delta Attention hybrid, set against MiniMax's account of walking back from the same ratio.",
+ "sources": [
+  {
+   "group": "Primary sources",
+   "title": "Ai2: Training the next Olmo with Google Cloud TPUs",
+   "url": "https://allenai.org/blog/google-cloud-neurips"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Ai2: Introducing Olmo Hybrid — combining transformers and linear RNNs",
+   "url": "https://allenai.org/blog/olmohybrid"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Kimi Team, Kimi Linear: An Expressive, Efficient Attention Architecture",
+   "url": "https://arxiv.org/abs/2510.26692"
+  },
+  {
+   "group": "Primary sources",
+   "title": "MiniMax, MiniMax-01: Scaling Foundation Models with Lightning Attention",
+   "url": "https://arxiv.org/abs/2501.08313"
+  },
+  {
+   "group": "Primary sources",
+   "title": "MiniMax: Why Did MiniMax M2 End Up as a Full Attention Model?",
+   "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Katharopoulos et al., Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention",
+   "url": "https://arxiv.org/abs/2006.16236"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Schlag, Irie, Schmidhuber, Linear Transformers Are Secretly Fast Weight Programmers",
+   "url": "https://arxiv.org/abs/2102.11174"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Yang et al., Parallelizing Linear Transformers with the Delta Rule over Sequence Length",
+   "url": "https://arxiv.org/abs/2406.06484"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Yang, Kautz, Hatamizadeh, Gated Delta Networks: Improving Mamba2 with Delta Rule",
+   "url": "https://arxiv.org/abs/2412.06464"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Jelassi et al., Repeat After Me: Transformers are Better than State Space Models at Copying",
+   "url": "https://arxiv.org/abs/2402.01032"
+  },
+  {
+   "group": "Primary sources",
+   "title": "AI21, Jamba: A Hybrid Transformer-Mamba Language Model",
+   "url": "https://arxiv.org/abs/2403.19887"
+  },
+  {
+   "group": "Further reading",
+   "title": "Songlin Yang, DeltaNet Explained (Part I)",
+   "url": "https://sustcsonglin.github.io/blog/2024/deltanet-1/"
+  },
+  {
+   "group": "Further reading",
+   "title": "Gu and Dao, Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+   "url": "https://arxiv.org/abs/2312.00752"
+  },
+  {
+   "group": "Further reading",
+   "title": "Qwen3-Next-80B-A3B-Instruct model card",
+   "url": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct"
+  }
+ ],
+ "topics": [
+  "deep dive: hybrid attention (linear attention plus periodic full attention)"
+ ],
+ "entities": [
+  "Ai2",
+  "Olmo",
+  "Olmo Hybrid",
+  "Kimi Linear",
+  "Kimi Delta Attention",
+  "MiniMax",
+  "MiniMax-01",
+  "MiniMax M2",
+  "Gated DeltaNet",
+  "DeltaNet",
+  "Mamba",
+  "Jamba",
+  "Qwen3-Next"
+ ],
+ "threads": [],
+ "concepts_taught": [
+  "linear attention as a fixed-size running memory: dropping softmax lets keys and values be summed into one d-by-d matrix (Katharopoulos 2020, an RNN), formally equivalent to early-1990s fast weight programmers (Schlag, Irie, Schmidhuber), with a capacity limit from additive writes that smear retrieval",
+  "the delta rule and gating as the two erasers for linear attention: read what the memory returns for a key and write only the difference (one step of online gradient descent per token, beta as learning rate), versus input-dependent forgetting (Mamba); Gated DeltaNet combines them, Kimi Delta Attention makes forgetting per channel",
+  "hybrid attention ratios: why a full-attention layer every 4 or 8 layers stays (copying and exact recall limits of fixed-state models, Jamba's format-following failure), Kimi Linear's ratio sweep (3:1 best at 5.65 val PPL, 7:1 5.70, all-full-attention 5.77), up to 75% less KV cache, and MiniMax M2's walk-back over multi-hop deficits at scale, immature infrastructure and precision sensitivity"
+ ],
+ "lore": [],
+ "listener_note": null,
+ "word_band": null
+}
