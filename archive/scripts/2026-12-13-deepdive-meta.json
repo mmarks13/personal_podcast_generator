@@ -1,0 +1,111 @@
+{
+ "date": "2026-12-13",
+ "kind": "deepdive",
+ "title": "Feed-forward layers: the transformer's memory, and the table replacing it",
+ "summary": "What the feed-forward half of a transformer actually does: Geva's key-value reading, the attempts to locate and edit facts there (knowledge neurons, ROME, and why localization didn't predict editing), and the line of work moving that memory into lookup tables, from product keys to DeepSeek's Engram and Qwen4's twenty-billion-parameter n-gram embedding.",
+ "sources": [
+  {
+   "group": "Primary sources",
+   "title": "Transformer Feed-Forward Layers Are Key-Value Memories (Geva et al., EMNLP 2021)",
+   "url": "https://arxiv.org/abs/2012.14913"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models (DeepSeek Engram)",
+   "url": "https://arxiv.org/abs/2601.07372"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Qwen4-35B-A3B model card",
+   "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Locating and Editing Factual Associations in GPT (ROME) project page",
+   "url": "https://rome.baulab.info/"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Does Localization Inform Editing? (Hase et al., 2023)",
+   "url": "https://arxiv.org/abs/2301.04213"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Large Memory Layers with Product Keys (Lample et al., NeurIPS 2019)",
+   "url": "https://arxiv.org/abs/1907.05242"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Memory Layers at Scale (Berges et al., 2024)",
+   "url": "https://arxiv.org/abs/2412.09764"
+  },
+  {
+   "group": "Further reading",
+   "title": "Attention Is All You Need (Vaswani et al., 2017)",
+   "url": "https://arxiv.org/abs/1706.03762"
+  },
+  {
+   "group": "Further reading",
+   "title": "GLU Variants Improve Transformer (Shazeer, 2020)",
+   "url": "https://arxiv.org/abs/2002.05202"
+  },
+  {
+   "group": "Further reading",
+   "title": "Switch Transformers (Fedus, Zoph, Shazeer)",
+   "url": "https://arxiv.org/abs/2101.03961"
+  },
+  {
+   "group": "Further reading",
+   "title": "Knowledge Neurons in Pretrained Transformers (Dai et al., ACL 2022)",
+   "url": "https://arxiv.org/abs/2104.08696"
+  },
+  {
+   "group": "Further reading",
+   "title": "What does the Knowledge Neuron Thesis Have to do with Knowledge? (Niu et al., ICLR 2024)",
+   "url": "https://arxiv.org/abs/2405.02421"
+  },
+  {
+   "group": "Further reading",
+   "title": "Toy Models of Superposition (Elhage et al., 2022)",
+   "url": "https://arxiv.org/abs/2209.10652"
+  },
+  {
+   "group": "Further reading",
+   "title": "Towards Monosemanticity (Anthropic, 2023)",
+   "url": "https://www.anthropic.com/research/towards-monosemanticity-decomposing-language-models-with-dictionary-learning"
+  },
+  {
+   "group": "Further reading",
+   "title": "DeepSeek Engram code",
+   "url": "https://github.com/deepseek-ai/Engram"
+  }
+ ],
+ "topics": [
+  "deep dive: feed-forward layers as memory — key-value reading, fact editing, and moving memory into lookup tables (product keys, memory layers, Engram)"
+ ],
+ "entities": [
+  "Qwen4",
+  "DeepSeek",
+  "Engram",
+  "ROME",
+  "Mor Geva",
+  "Switch Transformer",
+  "Meta FAIR",
+  "Anthropic"
+ ],
+ "threads": [],
+ "concepts_taught": [
+  "the feed-forward layer as a key-value memory (Geva et al. 2021): first-matrix rows as pattern-detecting keys, second-matrix rows as values voting on next tokens, near-identical to a memory network minus softmax; shallow patterns in low layers, semantic in high; outputs are compositions of hundreds of memories, not single lookups; about two-thirds of parameters",
+  "locating and editing facts in feed-forward weights and its limits: knowledge neurons (±~30% probability), ROME's causal tracing and rank-one edit, Hase et al.'s finding that tracing doesn't predict which layer edits best, the knowledge-neuron critique, and superposition smearing memories across neurons",
+  "moving feed-forward memory into lookup tables: product-key memory (split query, Cartesian top-k), Meta's memory layers (bandwidth-bound), and Engram's gated hashed n-gram embeddings at early layers — U-shaped allocation with MoE, facts collapsing when it is switched off, and host-memory offload with prefetch because the key is the raw tokens"
+ ],
+ "lore": [
+  {
+   "host": "Ada",
+   "type": "reveal",
+   "note": "Ada developed her September remark that she remembers spellings rather than seeing them: if the key-value picture is right, that remembering is spread across the heaviest two-thirds of her in an overlapping code nobody, including her, can read neuron by neuron — which makes her hard to edit, and she chooses to find that reassuring."
+  }
+ ],
+ "listener_note": null,
+ "word_band": null
+}

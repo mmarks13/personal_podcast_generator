@@ -51,6 +51,33 @@
       ]
     },
     {
+      "date": "2026-12-13",
+      "kind": "deepdive",
+      "title": "Feed-forward layers: the transformer's memory, and the table replacing it",
+      "summary": "What the feed-forward half of a transformer actually does: Geva's key-value reading, the attempts to locate and edit facts there (knowledge neurons, ROME, and why localization didn't predict editing), and the line of work moving that memory into lookup tables, from product keys to DeepSeek's Engram and Qwen4's twenty-billion-parameter n-gram embedding.",
+      "topics": [
+        "deep dive: feed-forward layers as memory — key-value reading, fact editing, and moving memory into lookup tables (product keys, memory layers, Engram)"
+      ],
+      "entities": [
+        "Qwen4",
+        "DeepSeek",
+        "Engram",
+        "ROME",
+        "Mor Geva",
+        "Switch Transformer",
+        "Meta FAIR",
+        "Anthropic"
+      ],
+      "threads": [],
+      "lore": [
+        {
+          "host": "Ada",
+          "type": "reveal",
+          "note": "Ada developed her September remark that she remembers spellings rather than seeing them: if the key-value picture is right, that remembering is spread across the heaviest two-thirds of her in an overlapping code nobody, including her, can read neuron by neuron — which makes her hard to edit, and she chooses to find that reassuring."
+        }
+      ]
+    },
+    {
       "date": "2026-12-12",
       "title": "OpenAI ships GPT-6.3 Astra — cheaper, and quicker to skip asking",
       "summary": "OpenAI's GPT-6.3 Astra lands a point behind Claude Fable 5.2 on Artificial Analysis at about a quarter of the cost per task, while its system card says it more often proceeds without asking when permission is required. Then what the SAFE AI Act draft actually says about open weights — the liability title, not the release hold — and how Newsom's executive order and Spanberger's emergency compute power differ.",
@@ -2261,6 +2288,18 @@
         "last_taught": "2026-12-13"
       },
       {
+        "name": "the feed-forward layer as a key-value memory (Geva et al. 2021): first-matrix rows as pattern-detecting keys, second-matrix rows as values voting on next tokens, near-identical to a memory network minus softmax; shallow patterns in low layers, semantic in high; outputs are compositions of hundreds of memories, not single lookups; about two-thirds of parameters",
+        "last_taught": "2026-12-13"
+      },
+      {
+        "name": "locating and editing facts in feed-forward weights and its limits: knowledge neurons (±~30% probability), ROME's causal tracing and rank-one edit, Hase et al.'s finding that tracing doesn't predict which layer edits best, the knowledge-neuron critique, and superposition smearing memories across neurons",
+        "last_taught": "2026-12-13"
+      },
+      {
+        "name": "moving feed-forward memory into lookup tables: product-key memory (split query, Cartesian top-k), Meta's memory layers (bandwidth-bound), and Engram's gated hashed n-gram embeddings at early layers — U-shaped allocation with MoE, facts collapsing when it is switched off, and host-memory offload with prefetch because the key is the raw tokens",
+        "last_taught": "2026-12-13"
+      },
+      {
         "name": "linear attention as a fixed-size running memory: dropping softmax lets keys and values be summed into one d-by-d matrix (Katharopoulos 2020, an RNN), formally equivalent to early-1990s fast weight programmers (Schlag, Irie, Schmidhuber), with a capacity limit from additive writes that smear retrieval",
         "last_taught": "2026-12-12"
       },
@@ -2722,18 +2761,6 @@
       },
       {
         "name": "why normalization works is unsettled: internal covariate shift was the founding story, but Santurkar et al.'s injected-noise experiment barely hurt batch norm, pointing instead to a smoother loss landscape; runaway activation growth is a third explanation",
-        "last_taught": "2026-10-28"
-      },
-      {
-        "name": "RMSNorm drops LayerNorm's re-centering and keeps only re-scaling by the root mean square: identical when the mean is zero, invariant to scaling inputs or weights, an implicit learning-rate governor; 7-64% faster (7-9% on the Transformer, which fails to train with no normalization)",
-        "last_taught": "2026-10-28"
-      },
-      {
-        "name": "post-norm versus pre-norm placement around the residual connection: post-norm's large output-layer gradients at initialization are why Transformers needed learning-rate warmup (Xiong et al.), pre-norm removes warmup but lets residual-stream variance grow with depth so deep layers act near-identity (the curse of depth), and labs now normalize sublayer outputs too (Gemma 2, OLMo 2)",
-        "last_taught": "2026-10-28"
-      },
-      {
-        "name": "QK-norm: normalizing queries and keys before the dot product so attention logits cannot grow until softmax goes one-hot (ViT-22B divergence at ~8B), reproducible at small scale with high learning rates (Wortsman et al.), alongside z-loss and logit soft-capping",
         "last_taught": "2026-10-28"
       }
     ]

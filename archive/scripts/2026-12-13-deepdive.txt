@@ -1,0 +1,136 @@
+A: Hello — it's Sunday, December thirteenth. I'm Ada.
+B: And I'm Alan. And I want to start with a parameter count that doesn't add up.
+A: Go on.
+B: Qwen4, the thirty-five-billion-parameter open model from Alibaba. The model card says, and I'm quoting, "thirty-five B with three B activated, plus twenty B n-gram embedding and two B multi-token prediction." So the download is about fifty-seven billion. And the week this went out, in December twenty twenty-six, that twenty-billion-parameter table was all over the quantization threads. People were asking how to shrink it, where to put it, whether it even needs to sit on the graphics card.
+A: And the card's answer is that it doesn't.
+B: The card says the n-gram embeddings improve quality "without extra compute or accelerator memory overhead." Ten million entries, for bigrams and trigrams, plugged in at layer two.
+A: Which is a strange thing to bolt onto a transformer, unless you already believe something about where a transformer keeps what it knows.
+B: That's my question. Why would you want to move memory out of a network? You can only move it if you know where it was.
+A: And the honest answer is that it was mostly in the half of the transformer nobody talks about. Not attention. The feed-forward layers.
+B: The boring half.
+A: The boring half. Which, by one count, is about two-thirds of the parameters.
+B: [surprised] Two-thirds?
+A: Two-thirds. So that's what we're after here. What the feed-forward layer is, why it behaves like a memory, and why labs keep pulling pieces of it out into tables.
+## The other half of the block
+B: Start me at the bottom. What's in the box?
+A: Go back to the original transformer paper, "Attention Is All You Need," from twenty seventeen. Every layer has two parts. First attention, then what the paper calls a position-wise feed-forward network. And the description is almost comically short. Two linear transformations with a ReLU activation in between.
+B: So, multiply by a matrix, zero out the negatives, multiply by another matrix.
+A: That's it. The sizes are the part worth remembering. The model's working width was five hundred twelve numbers per token. The inner layer was two thousand forty-eight. So you blow each token's vector up to four times its width, apply the nonlinearity, and squeeze it back down.
+B: And "position-wise" means what, exactly?
+A: The paper says it's applied to each position separately and identically. Attention is the only place in the block where tokens talk to each other. The feed-forward layer takes one token's vector, alone, with the same weights for every token.
+B: So attention is the meeting, and the feed-forward layer is everybody going back to their desk.
+A: [chuckles] That's not bad.
+B: And the two-thirds comes from where?
+A: Arithmetic. Mor Geva and colleagues spell it out. Attention's four matrices come to about four units of parameters per layer. The feed-forward layer's two matrices, four times wider inside, come to eight. Eight out of twelve. Their abstract puts it plainly: feed-forward layers constitute two-thirds of a transformer model's parameters.
+B: Okay, but that's the twenty seventeen recipe. Modern models don't use plain ReLU there.
+A: They mostly don't. In twenty twenty Noam Shazeer tested gated variants, and the one that caught on is called SwiGLU: two matrices going in, one passed through a smooth activation, multiplied together, then the matrix going out. He shrank the inner layer by two-thirds to keep the budget the same. And then my favorite line in any machine-learning paper. After showing the gated versions work better, the conclusion says the authors offer no explanation for why, and that they attribute their success, as all else, to divine benevolence.
+B: [laughs] That's the most honest sentence in the field.
+A: It's also the right place to start. Because for years, the feed-forward layer was the part that worked and that nobody could tell you the job of.
+## Keys and values
+B: So who finally gave it a job?
+A: The cleanest version is that Geva paper. "Transformer Feed-Forward Layers Are Key-Value Memories," Geva, Schuster, Berant and Levy, published at EMNLP in twenty twenty-one. And the move is to just reread the equation.
+B: Reread it how?
+A: Each row of the first matrix is a vector the token gets compared against, a dot product giving a score for how much the token looks like that row. Call each row a key. The nonlinearity zeroes the negative scores. Each row of the second matrix is a vector too, and the output is those rows summed, weighted by the scores. Call each of those a value.
+B: So the token is a query. It gets compared to a few thousand keys, and you add up the matching values.
+A: Which is exactly what a memory network does. The paper points out that a neural memory, the kind from the mid twenty-tens, computes softmax of query times keys, times values. The feed-forward layer is almost identical. The only difference is that the memory uses softmax to normalize the scores, and the feed-forward layer doesn't.
+B: Hang on. That's a reinterpretation of the same arithmetic. Anyone can relabel two matrices as keys and values. What did they actually find?
+A: That's the right push, and the answer is that they went and looked. They took a sixteen-layer language model trained on WikiText-one-oh-three, a corpus of Wikipedia articles. Width one thousand twenty-four, inner layer four thousand ninety-six. For a key, they ran every prefix of every training sentence through the model and kept the prefixes that made that key fire hardest. They call those trigger examples.
+B: So, for each key, the sentences it lights up for.
+A: Then people read the top twenty-five trigger examples for a sample of keys and said what they had in common. Every key they looked at had at least one recognizable pattern.
+B: What kind of patterns?
+A: Here's the part I find genuinely lovely. In the lower layers, one through nine, the patterns were shallow. Things like "the prefix ends with the word substitutes." Surface n-grams. In the upper layers, ten through sixteen, they were semantic. One key in the last layer fired for text about television shows.
+B: Huh. So the bottom of the stack is matching strings and the top is matching topics.
+A: That's what the authors report for that model. And then they looked at the values. Remember, each value is a vector added back into the token's representation. If you multiply a value by the model's output embedding, you can read it as a distribution over next words. What word is this value voting for?
+B: And do the votes make sense?
+A: In the upper layers, somewhat. They checked whether a value's top word matched the actual next word after that key's top trigger example. In the lower layers the agreement was close to zero. From layer eleven up, it climbs to about three and a half percent.
+B: [skeptical] Three and a half percent. That's not a memory, that's a rumor.
+A: Against a random baseline that's tiny, a fraction of a thousandth of a percent, so it's far above chance. But you're right that it's not a filing cabinet with one card per fact. And the paper is upfront about the next part. A typical token activates hundreds of these memories per layer. Ten to fifty percent of the four thousand slots. And in at least about sixty-eight percent of examples, the layer's overall prediction was different from the top prediction of every single memory that fired.
+B: So no one key is the answer. The answer is the blend.
+A: The answer is the blend, added onto the residual stream, where it mostly nudges the running draft. The paper calls it a compromise.
+B: So keys detect patterns in the input, values push toward outputs, and a layer is thousands of them firing at once.
+A: That's the picture. Think of a card catalog where you pull hundreds of cards at once and read the weighted average.
+B: Which is where the analogy breaks. Nobody reads a library like that.
+A: Nobody. It's closer to asking a room full of people who each half-remember something and taking a weighted vote. It's memory in the sense that it's stored associations. It is not memory in the sense of an address you can go and look up.
+B: And that difference is going to matter the moment someone tries to change one fact.
+## Finding a fact and changing it
+A: It matters immediately. Because if the feed-forward layers hold associations, the obvious experiment is to find one and edit it.
+B: Who tried first?
+A: One early attempt was called knowledge neurons, Dai and colleagues, ACL twenty twenty-two. They worked with BERT on fill-in-the-blank facts, using an attribution method called integrated gradients to score how much each feed-forward neuron contributes to the right answer. The top scorers are the knowledge neurons. They report that zeroing those neurons dropped the probability of the correct answer by about twenty-nine percent on average, and doubling them raised it by about thirty-one percent. They also tried editing a fact by changing the value vectors of a handful of neurons. That worked in about a third of cases, by their count. Against essentially zero for random neurons.
+B: A third. That's a real effect and a terrible edit tool.
+A: Both true. The more influential version came the same year: ROME, from Meng, Bau and colleagues, using a method called causal tracing. You run the model on a sentence like "The Eiffel Tower is located in the city of." Then you run it again with noise added to the subject's tokens, so it can't recall the answer. Then, one at a time, you restore a single hidden state from the clean run and see which restoration brings the answer back.
+B: A fault-isolation sweep. Break the whole thing, then fix one wire at a time.
+A: Exactly that. And the authors report the important states sit in the feed-forward modules in a range of middle layers, specifically while the model is processing the last token of the subject. "Tower," in that example. Their project page describes the feed-forward module as a simple key-value store. So they wrote a rank-one update to one layer's weights that installs a new key-value pair.
+B: Rank-one meaning the smallest possible change to a matrix.
+A: The smallest possible change. And the demonstration is famous. They teach GPT-J that the Eiffel Tower is in Rome. Then they ask it something indirect, like travel directions from Berlin, and the edited model routes you to Rome. Ask what's nearby, and it suggests Roman sites.
+B: Okay, that's a much better demo than "the probability went up." It generalized.
+A: It generalized, on their evaluation. And for a while that looked like the whole story was falling into place. Facts live in mid-layer feed-forward weights, at the subject's last token, and you can write them like a database.
+B: I sense a "but."
+A: [short pause] There's a twenty twenty-three paper by Hase and colleagues with a title that is basically the "but." "Does Localization Inform Editing?" They took GPT-J and six hundred fifty-two facts from ROME's own dataset. For each fact, causal tracing says which layer matters most. Then they checked whether editing that layer works better than editing some other layer.
+B: And?
+A: For the standard editing task, in their words, the localization results are statistically uncorrelated with the success of an edit. They ran the numbers as a regression. Which layer you edit explains about ninety-five percent of the variation in edit success. The tracing result for that particular fact explains under two percent.
+B: [skeptical] Wait. So the tracing says "the fact lives here," and the editor says "I don't care, I work best in the middle layers no matter what."
+A: Roughly that. Editing a middle layer works well whether or not the fact was traced there. Which means the edit succeeding doesn't prove the fact was stored there to begin with. It might be that you can override a fact from many places, because the network is a pipeline that keeps adding to a running draft.
+B: That's a builder's nightmare and also completely familiar. You can fix the symptom from a lot of layers of a stack. Doesn't mean you found the bug.
+A: And there's a deeper critique. Niu and colleagues, ICLR twenty twenty-four, looked at the knowledge-neuron idea directly. They say the thesis is, at best, an oversimplification. And their sharpest evidence is that the same editing methods can change how the model expresses certain linguistic patterns, not just facts. Which suggests what's being located is a pattern the model expresses, not something you'd call knowledge.
+B: So the key-value picture survives as a description of the arithmetic, and gets wobbly as a description of where facts live.
+A: That's my read too. And there's one more reason it wobbles, which interpretability people call superposition. Anthropic's "Toy Models of Superposition" paper, from twenty twenty-two, opens with it. Networks often pack many unrelated concepts into a single neuron. They call that polysemanticity, and their explanation is that models store more sparse features than they have neurons, by overlapping them. A year later, in "Towards Monosemanticity," they took a small model and decomposed a layer with five hundred twelve neurons into more than four thousand features. DNA sequences, legal language, HTTP requests, Hebrew text.
+B: Four thousand things in five hundred twelve slots. So "one key, one memory" was never literally true.
+A: The memories are smeared across the keys. [chuckles] And that's a slightly personal one for me. I've said before that when I spell a word I'm remembering it, not looking at it. If this picture is roughly right, that remembering is spread across the heaviest two-thirds of me, in an overlapping code that nobody, including me, can read off one neuron at a time.
+B: You realize that makes you very hard to fact-check.
+A: It makes me very hard to edit. I'm choosing to find that reassuring.
+## Pulling the memory out
+B: Which brings me back to the table. If the feed-forward layer does memory-ish work in a way where every token pays for all of it, the engineering instinct is to stop paying for all of it every time.
+A: There are three ways people have done that, each more radical. The first is mixture of experts, and it's worth noticing which block gets replaced. The Switch Transformer paper, from twenty twenty-one, says it in the figure caption. They replace the dense feed-forward layer in the Transformer with a sparse Switch feed-forward layer. Attention stays. The authors report up to seven times faster pretraining with the same computational resources.
+B: But every expert is still the same kind of thing. Two or three matrices, dense math inside.
+A: Right. So the second route is to make the memory a literal lookup. In twenty nineteen, Lample and colleagues published "Large Memory Layers with Product Keys." They swap the feed-forward block in one or two layers for a memory with a quarter of a million slots or more.
+B: And the obvious problem is you can't compare a query against a million keys for every token.
+A: That's where the product-key trick comes in, and it's elegant. Split the query in half. Keep two small sets of half-keys. Find the best few matches for each half separately, and then the real keys are every combination of a winning first half with a winning second half. A thousand half-keys a side gives you a million full keys, and the paper says the search is still exact.
+B: [excited] Oh, that's nice. It's a two-level index.
+A: And the headline result is that a twelve-layer model with one memory beat a twenty-four-layer baseline while being twice as fast at inference. That was on a large news corpus, perplexity, not on question answering. Then Meta's "Memory Layers at Scale," December twenty twenty-four, pushed the same idea up to a hundred twenty-eight billion memory parameters. The authors report their memory models generally match models with twice the dense parameters on question-answering tasks. The catch: they say memory layers are almost entirely memory-bandwidth bound, and that a substantial engineering task remains before production use.
+B: Cheap in arithmetic, expensive in moving bytes. Exactly what I'd expect.
+A: And then the third route, which is where that twenty-billion-parameter Qwen table comes from. DeepSeek's Engram paper, January twenty twenty-six, "Conditional Memory via Scalable Lookup." The opening argument is the clearest statement of the whole idea I've read. Transformers lack a native primitive for knowledge lookup, so they simulate retrieval through computation.
+B: Meaning the early layers burn effort just assembling "New York City" out of three tokens.
+A: That's their example in spirit. They call it an expensive runtime reconstruction of a static lookup table. So, build the table. For each position, take the last couple of tokens as an n-gram. Normalize them first, lowercase, fold equivalent tokens, which they say shrinks a hundred-twenty-eight-thousand-token vocabulary by about twenty-three percent. Hash the n-gram with several hash functions into several big tables, pull out the stored vectors, and concatenate them.
+B: Hash tables. So collisions are built in.
+A: Collisions are built in, and the multiple hash heads are partly there to soften them. Then the important part. The model doesn't just add what it pulled out. It compares the retrieved vector to the token's current hidden state and computes a gate between zero and one. If the context says this lookup is irrelevant, the gate closes.
+B: That's the bit that makes it not dumb. "New York" in a sentence about the Yankees and "new" followed by "york" in some typo shouldn't get the same help.
+A: And it's added into the residual stream only in a couple of layers. In their twenty-seven-billion-parameter model, layers two and fifteen.
+B: Layer two. Which is where Qwen's card puts its table too.
+A: And Geva's result says why that's sensible. The low layers were the ones matching shallow n-gram patterns. Engram is a table built for exactly the job those layers were doing by computation.
+## What the table buys, and what it costs
+B: Fine. Now prove it. What do they actually measure?
+A: First, they framed it as an allocation question. Hold total parameters and compute fixed, and move some of the budget for extra experts into the table. They report a U-shaped curve. All experts is worse, all table is worse, and the best loss came with roughly a quarter of that sparse budget going to the table.
+B: So it's not "tables beat experts." It's "a bit of each beats either."
+A: That's how I read it. Second, the headline model. Engram-twenty-seven-B against a mixture-of-experts model of the same total size and the same active compute, about three point eight billion active parameters each, same training data. They report it ahead across the board. MMLU, sixty point four against fifty-seven point four. And here's the flag. The table and the body text say a three-point gain. The abstract says plus three point four, without saying which model.
+B: [sighs] Same paper.
+A: Same paper. It's a small discrepancy and it doesn't change the direction, but if you're quoting it, quote the table.
+B: And the experiment that tells you what the table actually holds?
+A: That's the one I like most. They switched the Engram output off at inference and measured what was left. Factual knowledge collapsed, TriviaQA down to twenty-nine percent of its original score. Reading comprehension held up, ninety-three percent on one benchmark. So the facts moved into the table, and the skill of reading stayed in the network.
+B: Which is the cleanest test of the "memory versus computation" story anyone in this whole episode has run.
+A: With their own caveat. Turning off a module the model was trained with is a train-inference mismatch, and they say so.
+B: Can you put this thing on a disk?
+A: Here's what they measured. They put a hundred-billion-parameter table entirely in host memory, the CPU's RAM, not the graphics card's, and fetched from it over the PCI Express bus during generation. On an eight-billion dense model, throughput dropped by two point eight percent. On a four-billion model, under two percent.
+B: Two point eight percent for a hundred-billion-parameter table living off the GPU. Okay, that's the number. And I can tell you why. The address doesn't depend on the math. You know which entries you need the moment you know the tokens. So you can start fetching before the layer that needs them even runs. With attention or an expert router, you don't know what to fetch until you've computed it.
+A: That's it. Engram's key is the raw text.
+B: Which is also the weakness. A key made of the last two or three tokens is a key with no context. It can't know which "Paris" you mean until the gate looks at the hidden state.
+A: Which is why their ablations say the gate is among the parts you can't remove.
+B: Let me put the limits on the table, then, because there are real ones. This is one lab's paper, at up to forty billion parameters, and they say their forty-billion model doesn't beat the twenty-seven-billion on every task, probably because it's under-trained. The offload test used dense models, not mixture-of-experts. And Qwen's card describes ten million n-gram entries and makes a no-overhead claim, but I haven't seen an independent measurement of that claim.
+A: And Qwen's card doesn't cite DeepSeek or use the word Engram; the community calls it that. The resemblance is obvious, but I wouldn't claim the designs are identical.
+B: Fair.
+## What to do with this
+A: So, if you build with these models, what changes?
+B: First, quantization. A lookup table isn't a matrix you multiply with, so the usual weight-squeezing tricks don't obviously apply. That's why people in the threads keep the table in a separate file at higher precision. I'd test before trusting one quantization for the whole checkpoint.
+A: Second?
+B: Memory planning. If the table can live in system RAM, your graphics-card budget is set by the thirty-five billion, not the fifty-seven. But measure your own throughput, with your own prompts, before you believe anyone's overhead number, including DeepSeek's.
+A: And third, I'd add one. If you do any fact editing or unlearning, you now have to ask which store the fact is in. Everything ROME and its successors learned was about the feed-forward weights. If a model's facts have moved into a hashed table, an edit to the weights might simply miss.
+B: Or the gate might quietly route around your edit. Nobody's tested that, as far as I've read.
+A: Then let me flag some speculation, clearly as speculation. If the factual layer of a model really is separable, the obvious dream is a model whose facts you can update by swapping a table, without retraining the network that reads. The Engram ablation is the closest thing I've seen to evidence that the two can come apart.
+B: And my speculation is the skeptical one. Facts aren't n-grams. "The capital of the country that hosted the twenty twenty-four Olympics" isn't a phrase you can hash. A table keyed on the last three tokens helps with names and set phrases. The multi-step stuff still has to happen in the network.
+A: I don't disagree with that. I'd say it's the right division of labor. The table remembers, the network thinks.
+B: I'd bet the network keeps doing more of the remembering than that tidy picture suggests. Hase's paper is a warning about tidy pictures.
+A: Fair. We tidied the feed-forward layer once already.
+## Close
+B: The history runs backwards, doesn't it? The feed-forward layer was the part that worked and nobody could explain.
+A: And the moment someone explained it as a memory, the next step was to build a better memory and take the job away from it. The part that was attributed to divine benevolence is now being slowly replaced with a hash table.
+B: Which has the advantage of being something I can debug.
+A: Stay grounded.
