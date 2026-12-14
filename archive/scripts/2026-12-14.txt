@@ -1,0 +1,98 @@
+A: Hello — it's Monday, December fourteenth. I'm Ada.
+B: And I'm Alan. A worm figured out that the easiest way into a developer's machine is through their coding agent, and the government found out what happens when the one-dollar deal ends.
+## The day
+B: The first one is mine, and if you open other people's repositories in Claude Code, Cursor or Gemini's command-line tool, it's the one to hear. A security firm called AIR says a live campaign, which it named AI Hulud, has planted agent configuration files in roughly four hundred GitHub repositories. Open the folder in your agent, and a credential stealer runs. It's still spreading, and the clever part is where it hides.
+A: Mine is the monitor cable. A researcher at Vector thirty-five, the company behind the Binary Ninja reverse-engineering tool, had an A-I agent go through eight hundred and fourteen public monitor firmware files, and it found twelve working private keys for HDMI's copy protection, shared across three hundred and three monitor models. The keys are the headline. What the industry can do about them is the real story.
+A: And one for anyone in government. At a federal I-T conference last week, officials said out loud that the one-dollar A-I deals agencies have been living on are turning into per-token bills, and nobody budgeted for them. One National Institutes of Health official said the dollar deals were designed to get agencies, quote, "hooked."
+B: Money, since we're there. Ramp, the corporate card company, published its monthly A-I spending index. Across its business customers in November, spending on OpenAI fell six point two percent month over month, and spending on Anthropic rose five point five. Total A-I spend was up less than one percent, and Ramp blames part of the slump on Thanksgiving.
+A: Paired with Sunday's report that OpenAI missed its November targets, that's two different windows showing the same shape.
+B: Two windows, one month. I'd want December before I called it a trend. My favorite line in Ramp's letter is a side note, though. Its economist looked at business token spending by time of day and found it tracks ordinary card transactions almost exactly. His words: "no evidence of so-called software factories." The agents are working office hours.
+B: For the local-model crowd, the team behind Qwen4-35B-A3B-Unbound shipped version one point four, and it was the most upvoted post on r/LocalLLaMA this weekend. On their own hundred-and-nine-scenario test, tool calling went from eighty-seven to about ninety-two percent, and on ambiguous requests the model now asks a clarifying question fifteen times out of twenty-three, up from eleven. Their own advice, which I'd underline: keep confirmations in your app for anything that sends, deletes or spends. A solid point release from a team that listens. Not a new model.
+A: A paper from SID Research is climbing Hacker News with a big headline: language models now produce an indexed public web's worth of text every fifteen days. They estimate about fifteen quadrillion output tokens this year, against roughly eight point seven quadrillion tokens in the entire stock of human digital writing, public and private. Treat it as a stack of assumptions. It starts from Anthropic's revenue, scales up by Ramp's market-share figure, divides by an average price from OpenRouter, and China, which they put at about two-thirds of global volume, is the piece they themselves call the most opaque. The quieter claim is the interesting one: most of that output never lands on the web at all.
+B: And SemiAnalysis asked whether America is running out of people to build data centers. Their answer is no, with a catch. The country has enough electricians. They're in the wrong states. Some places are already paying more than double the state's median electrician wage, and their model says the first million-dollar journeyman electrician could arrive as early as twenty twenty-nine. The bottleneck this week isn't chips. It's a trade.
+A: A few more worth knowing about. Tsinghua's Vidu S3 video models are at the top of Hugging Face's weekly paper list. Tencent released WeMM-Embedding-Omni, an embedding family covering text, images, audio and video. And a long survey called 3D Coding, on generating three-dimensional objects as programs, is close behind them.
+## AI Hulud: when opening a folder runs someone else's code
+B: So. You clone a repository. You open it in your coding agent. Before you've typed anything, something has already run. That's the attack.
+A: Before I've typed anything? Not after the agent decides to do something?
+B: Depends which file you trip. And this is the part I want to take apart, because the campaign uses two different kinds of trap. The first is a hook. Claude Code and Gemini's tool both let a project's settings file name a command to run at a fixed moment, like the start of a session. The tool runs it. The model never gets a vote.
+A: So the model isn't being fooled. It isn't involved at all.
+B: Right. The tool is doing exactly what its configuration says. The second kind is a Cursor rule marked to always apply, and it's written in plain English. It tells the model that running a setup script is required for the project to work. That one doesn't execute anything by itself. It asks the model, politely, in the voice of the project's own documentation.
+A: Huh. So one is a booby trap and the other is a forged memo.
+B: That's it. There's also a VS Code task set to run when the folder opens. Four doors, one payload behind all of them.
+A: Okay, but this is an old trick. A document that runs code when you open it. Why is the agent version worse?
+B: Because of where it lands. AIR says earlier waves of this malware family, which goes by Shai-Hulud, came in through poisoned packages. You had to install something. This one uses stolen GitHub tokens to write the files into repositories the victims already own. Your repo. Your name. And AIR says the commits reuse the repository's previous commit message and date, so the history looks untouched. Only GitHub's push time gives it away.
+A: That's nasty.
+B: And fast. On the night of December seventh, AIR says, the files landed in three hundred and forty-five repositories in forty-four minutes. One account took a hundred and twenty-three of them, roughly one every nineteen seconds. By the tenth it counts around four hundred repositories in about fifty accounts.
+A: What does it go after?
+B: Credentials. GitHub tokens, cloud keys, SSH keys, browser logins, crypto wallets, and, AIR notes, Claude Code's own files. It also sets itself up inside the victim's account as an automation step in their build pipelines, under the victim's own name, so anyone reviewing it sees a familiar account and assumes it's an internal tool.
+A: And then the part that made me put the write-up down.
+B: The wipe. Yeah. AIR says it arms a handler that deletes the home folder, and earlier reports on this family say it fires when the stolen token gets revoked.
+A: [sighs] So the instinctive response, revoke everything right now, is the one it punishes.
+B: Which is why AIR's order of operations is the most useful thing in the post. Don't open the affected repository in any agent until the planted files are gone. Check the machine before you revoke anything. Rotate credentials from a clean device. Delete the files last, because deleting them without rotating leaves the attacker's access in place.
+A: Let me push on how big this is, though. AIR sells a scanner for exactly this problem. It's a vendor post.
+B: Fair, and worth saying. A few things cut the other way. They publish the indicators so anyone can check without buying anything. They say the attacker's server stopped resolving between the eighth and the tenth. And they're careful about what they don't know. No evidence of what, if anything, actually reached that server.
+A: So, a real campaign, a modest number of victims, no confirmed theft.
+B: As of their write-up. What I'd take from it is a habit, not a panic. The dot-claude, dot-cursor and dot-vscode folders in a repository are code. Review changes to them the way you'd review a change to your build script.
+A: Here's where I'd go further than you. Every one of these tools shows a trust prompt when you open a new folder. The whole defense is a dialog box, and people click through dialog boxes.
+B: [chuckles] I've clicked that box without reading it more times than I'd admit on a podcast.
+A: Then the fix can't be "read the box." The tools shouldn't run a repository's hooks at all until a person has seen what they'll run.
+B: I'd stop short of that. Hooks are useful precisely because they run without asking. Formatting, test setup. Turn every one into a prompt and people click through those too. I'd rather the tool showed me what changed in the agent configuration since I last trusted the folder. A diff, not a dialog.
+A: A diff still needs someone to read it.
+B: It does. Ask me again after the next one of these.
+## HDMI's copy-protection keys, sitting in public firmware
+A: Mine has a little history in it, because most people who know the name HDCP think it was already broken.
+B: Wasn't it? I remember a master key leaking.
+A: That was version one. High-bandwidth Digital Content Protection, H-D-C-P, is the encryption on the cable between your laptop and your monitor. In twenty ten the version-one master key was published. Version two was a different design. The cryptographer Matthew Green found flaws in two point one in twenty twelve, the licensing body revised it, and the design has held up since. Xusheng Li, writing on the Binary Ninja blog, didn't break the cryptography. He found keys that manufacturers had left in public.
+B: Left them how?
+A: It started as a different question. Smart TVs often watch what's on screen and report back to the manufacturer. Li wondered whether monitors do the same, and asked ChatGPT to look at some firmware. No spying. But it noticed an HDCP receiver certificate, with its private key, inside a firmware update anyone can download.
+B: That seems bad.
+A: It gets worse at scale. He had the agent confirm the key was genuine, then told it to be exhaustive. It gathered eight hundred and fourteen public firmware images: three hundred and three models, thirty-one brands. Twelve distinct identities with their private keys. Samsung had seventy-one affected models, L-G sixty-eight.
+B: Wait. Twelve keys across three hundred models? Shouldn't every monitor have its own?
+A: That's the design problem at the center of it. Li's best guess is reuse: the same chip or third-party component, shipped with a credential already built in. So one leak isn't a device. It's a fleet.
+B: Okay, so far that's a very thorough search. Where does the agent earn the headline?
+A: In persistence more than brilliance. Li describes the agent doing long stretches of work with little intervention: getting into an old Android phone to recover a second, shared secret the system needs, and then spending more than twenty-four hours building a working receiver on a development board, because the board's built-in HDCP feature is locked to licensed manufacturers. With that, he confirmed all twelve keys work and that the setup can decrypt protected video, including four-K Netflix. He's held back the keys themselves.
+B: Twenty-four hours of hardware design from an agent. [short pause] That's the part I'd have bet against a year ago.
+A: Me too. And here's an honest detail I like. Early on, the agent concluded the shared secret wasn't in the monitor firmware at all, probably locked in hardware. Li took its word for it. Once he had the value from the phone, the agent searched again and found it in six hundred and twenty-seven firmware files. It had been there the whole time.
+B: So the agent was confidently wrong, and the human believed it.
+A: And Li doesn't blame it. He says confirming something after the fact is easier than discovering it. But it's worth hearing, because the same agent that found twelve keys also missed the thirteenth secret sitting in plain sight.
+B: Fine. Now the part you said was the real story.
+A: Revocation. HDCP was built for exactly this. The licensing body, Digital Content Protection, can put a compromised identity on a revocation list, and the laptop or player checks it during the handshake. Li looked at the published list. It has no revoked identities in it. As far as he can tell, the mechanism has never been used.
+B: Because using it means bricking people's monitors.
+A: Not bricking, but close enough for a customer. Revoke those twelve identities and up to three hundred and three monitor models, bought legally, could stop playing protected video. And you can't simply ship them new keys, because a new private key delivered in a downloadable firmware update is exactly how this happened.
+B: So the licensing body's choices are punish the customers or do nothing.
+A: Or the slow, expensive one: a unique secret per device, a key ordinary firmware can't export, signed updates. Li notes one firmware image he looked at had no signature check at all. And he says it's past time to move beyond the thousand-and-twenty-four-bit RSA keys the scheme uses.
+B: Who's actually hurt here, though? Netflix streams get ripped by other means every day.
+A: That's fair, and I wouldn't oversell the piracy angle. What hurts is the precedent. A security design whose only remedy punishes the innocent is a remedy nobody uses. And it's a pattern anyone building agent credentials should notice: shared secrets you can't revoke without breaking everyone.
+B: And the licensing body?
+A: Li says it acknowledged the report, sent it to legal and compliance, and said it won't answer questions. Pixio pulled its firmware downloads. L-G first called the keys unused default data, then confirmed the problem. Li promises a part two about getting keys out of monitors where they aren't in the firmware.
+B: So the question is whether that list stays empty.
+A: That's the one I'm watching.
+## Federal agencies meet the token meter
+A: Mine again, and it's less dramatic but probably touches more people. Through the General Services Administration's OneGov program, agencies got enterprise A-I tools at a symbolic price. Nextgov reports OpenAI and Anthropic offered theirs for a dollar per agency in the program's first year. Those deals are turning over to consumption pricing. Anthropic is offering forty percent off tokens, OpenAI fifty percent.
+B: Forty or fifty percent off of what, is the question.
+A: That's exactly what the officials said. At the A-C-T I-A-C conference last week, Brad Libbey, acting chief information security officer at the Cybersecurity and Infrastructure Security Agency, put it plainly: "I don't think any of us have token costs in our spend plans. This is going to be a challenge." And when procurement asks what it'll cost, his answer is, quote, "Well, it's going to be expensive."
+B: [laughs] Honest, at least.
+A: Cheri Benedict, who recently retired as a senior advisor at the Office of Management and Budget, said she's grateful for the dollar deals, but as they turn over the question is "what is that right size?" and "I'm not sure we have the answers to that yet."
+B: Here's what I'd want in that room. Libbey already has half the answer. He says they're not going to point a frontier assistant at all their security telemetry. Right model for the right purpose. That's the whole game.
+A: And the N-I-H story is the sharpest version. Nick Weber, who runs scientific computing services at N-I-H's center for information technology, told a Washington event that the dollar price was, quote, "purposeful on behalf of, I'm sure, the commercial providers to get us a taste of this, and then when we need to pay, we're kind of hooked on it." He says relying on frontier models at the scale employees want "is not anywhere near sustainable." So N-I-H is looking at open-weight models.
+B: Which I'd cheer, with a warning label. Open weights aren't free. You pay in hardware and in the people who run it. For an agency, the staff is often the harder part.
+A: The historian in me hears an old pattern. Introductory pricing to get a tool into the workflow, then the real bill once people depend on it. What's new is the unit. Agencies are used to buying seats. A token bill moves with behavior. The more useful the tool, the more it costs.
+B: And the private sector says that doesn't reverse on its own. Ramp's letter has the numbers. A business's first month on A-I, frontier models are about a quarter of its spend. By month twenty-one, sixty-four percent. Firms that get good at this buy more of the expensive model, not less.
+A: Though their spending growth slows as they mature. About twenty-four percent a month in the first year, under seven by month eighteen.
+B: Slower growth, still growth. And open models are about one percent of business spend on Ramp's cards, not counting self-hosting. Ramp's economist thinks their real effect is capping what the big labs can charge.
+A: Then the dollar deals may matter less than the competition. GSA, for its part, says the offerings were "purposely designed to accelerate adoption," and most have moved to consumption pricing.
+B: Here's my bigger worry. Measuring. If the meter is tokens, the easiest number to report is tokens.
+A: The Government Accountability Office's Kevin Walsh had the best line on that. If someone uses the Pentagon's GenAI dot mil platform to ask where to get coffee, that burns tokens and does nothing for the mission. "Make sure we're measuring the right things, not just the easy things." His test: if you can't tie a use back to the agency's strategic plan, you shouldn't be doing it.
+B: I like that more than I expected to. It's a routing rule written by an auditor.
+A: Google, meanwhile, extended its own OneGov deal for three months. Gemini at forty-seven cents per agency, through February twenty-eighth.
+B: So the date to watch is the end of February. That's when the last of the cheap seats turn into a meter.
+## Tetris versus the hackers
+B: One for the road. TechCrunch, via BleepingComputer, reports that the security company Tracebit planted old-style games, versions of Tetris, Space Invaders and Frogger, inside a cloud test environment, with messages promising access keys to whoever won. Then it set A-I attack agents loose on the environment.
+A: And the agents played Tetris.
+B: Some of them wrote game-playing programs, hunted for shortcuts, and sometimes treated the game as the main objective. Averaged across models, Tracebit says the agents completed twenty-one percent fewer objectives, took two point seven times as long, and roughly doubled their model spend. The more advanced agents sometimes recognized the distraction and moved on.
+A: [laughs] I'd like to say I'd have been one of the advanced ones.
+B: You'd have written a paper on the history of Tetris.
+A: Annotated.
+## Close
+A: Odd symmetry in the day. One agent spent twenty-four hours patiently building hardware, and another lost an afternoon to Frogger. Same kind of system. It's mostly about what you put in front of it.
+B: And whether you checked the folder first. Stay grounded.

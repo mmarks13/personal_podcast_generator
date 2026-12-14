@@ -1,6 +1,66 @@
 {
   "episodes": [
     {
+      "date": "2026-12-14",
+      "title": "AI Hulud plants malware in coding-agent configs — opening is running",
+      "summary": "A live campaign hides credential stealers in the Claude, Gemini and Cursor configuration files of repositories developers already own; an agent-assisted researcher finds twelve HDCP 2.x receiver keys in public monitor firmware, and nobody can revoke them; federal agencies' one-dollar AI deals turn into token bills. Plus Ramp's November spend split, SID's token-volume estimate, and agents distracted by Tetris.",
+      "topics": [
+        "AI Hulud (AIR Research Lab, 10 Dec 2026): Shai-Hulud-family campaign using stolen GitHub tokens to plant agent config in victims' own repos — .claude/.gemini settings SessionStart hook, always-apply Cursor rule, VS Code folder-open task — all running a ~7 MB loader; 345 repos in 44 minutes on 7 Dec (39 accounts; one account 123, ~1 per 19 s); ~385-400+ repos in ~50 accounts by 10 Dec; commits reuse previous message/date; delivery Action under victim's name; steals GitHub/cloud/SSH/browser/wallet creds and Claude Code files; armed home-folder wipe reportedly on token revocation; server stopped resolving 8-10 Dec; no evidence of exfiltrated data; AIR is a scanner vendor",
+        "HDCP 2.x keys in public monitor firmware (Xusheng Li, Vector 35 / Binary Ninja blog, 10 Dec 2026): agent searched 814 firmware images, 303 models, 31 brands; 12 receiver identities with private keys (Samsung 71 models, LG 68); shared-key reuse via components; agent initially missed LC128, later found in 627 files; agent built FPGA receiver over 24+ hours; all 12 keys work incl. 4K Netflix; keys withheld; DCP revocation list has zero entries, never used; revocation would cut legit monitors off; LG first called keys unused default data, then confirmed; Pixio pulled firmware",
+        "OneGov to token pricing (Nextgov, 10-11 Dec 2026): $1-per-agency first year from OpenAI/Anthropic shifting to consumption with 40% (Anthropic) / 50% (OpenAI) token discounts; CISA acting CISO Brad Libbey 'none of us have token costs in our spend plans'; NIH's Nick Weber 'hooked', 'not anywhere near sustainable', exploring open weights; GAO's Kevin Walsh: tie use to strategic plan; Google Gemini OneGov extended at $0.47/agency through 28 Feb; Ramp: frontier share of spend 25.2% month 1 to 64% month 21, open source ~1% of business spend"
+      ],
+      "entities": [
+        "AIR Security",
+        "Shai-Hulud",
+        "Claude Code",
+        "Cursor",
+        "Gemini CLI",
+        "Xusheng Li",
+        "Vector 35",
+        "Binary Ninja",
+        "Digital Content Protection LLC",
+        "HDCP",
+        "GSA OneGov",
+        "CISA",
+        "NIH",
+        "GAO",
+        "Ramp"
+      ],
+      "threads": [
+        {
+          "name": "Federal OneGov AI deals move to token pricing",
+          "status": "OpenAI/Anthropic $1 deals converted to discounted consumption pricing; Gemini's $0.47 deal runs to 28 Feb 2027; agencies say token costs aren't in spend plans, NIH eyes open weights",
+          "arc": "From $1 adoption deals in year one to agencies confronting per-token bills and right-sizing in December 2026"
+        },
+        {
+          "name": "Agent configuration supply-chain attacks",
+          "status": "AI Hulud live across ~400 repos as of 10 Dec; server down, no confirmed exfiltration",
+          "arc": "Shai-Hulud family moves from poisoned packages to agent hooks/rules planted in victims' own repositories"
+        }
+      ],
+      "dives": [
+        {
+          "story": "AI Hulud: agent configuration files as a malware delivery route",
+          "why_it_matters": "Anyone who opens repositories in Claude Code, Cursor or Gemini CLI now has to treat the agent config folders as executable code, and needs the safe revoke-last response order."
+        },
+        {
+          "story": "HDCP 2.x keys found in public monitor firmware by an agent",
+          "why_it_matters": "HN's top AI story (463 points): it shows what an agent can do in long-horizon reverse engineering, and a shared-secret design whose only remedy punishes legitimate owners — a lesson for anyone designing agent credentials."
+        },
+        {
+          "story": "Federal agencies move from $1 OneGov deals to token pricing",
+          "why_it_matters": "Public-sector IT and procurement leaders now have to budget, right-size and measure AI use by tokens, with no spend plans in place and a February deadline for the last cheap deal."
+        }
+      ],
+      "lore": [
+        {
+          "host": "Alan",
+          "type": "position",
+          "note": "On agent-config attacks, Alan holds that repository hooks should keep running without prompts but tools should show a diff of agent-config changes since a folder was last trusted ('a diff, not a dialog'); Ada holds that hooks shouldn't run at all until a person has seen them. Unresolved; Alan admitted he has clicked through the trust prompt unread many times."
+        }
+      ]
+    },
+    {
       "date": "2026-12-13",
       "title": "AI research agents search for their own guess — worse when they think",
       "summary": "Dan Shapiro's 1,075-run test finds AI research agents typing their guessed answer into web searches, more often at higher thinking settings, with citations that check out. Then what's actually known about the cyberattacks behind Maryland's state of emergency and the 'AI-assisted' label, and the week in review.",
@@ -1678,66 +1738,22 @@
           "note": "Alan's logging-proxy habit developed: reading the monitorability papers he realized his home proxy records every tool call but not the reasoning — he has been running 'the sixty-percent monitor', an action-only one, and called it a one-line change."
         }
       ]
-    },
-    {
-      "date": "2026-11-13",
-      "title": "Huang resigns, Kress steps in at Nvidia — open models lose a patron",
-      "summary": "Jensen Huang resigned as Nvidia's CEO and CFO Colette Kress took over as interim, with a congressional hearing, a Democratic letter on chip-export dealings and Tuesday's earnings ahead. Then what Huang's exit means for open models and the pending Hugging Face deal, and the AI-crash case built from this week's financing: Nebius's delays, SoftBank's turbine write-down and Nvidia's circular deals.",
-      "topics": [
-        "Jensen Huang resigns from Nvidia (12 November 2026): board says 'resigned as president, CEO, and member of the board, effective immediately'; TechCrunch says 'ousted'; CFO Colette Kress interim CEO (Nvidia since Sept 2013, ex-Cisco, 13 years Microsoft), 'more thorough search' under way; Oppenheimer 'massive shoes to fill and no obvious successor'; Fedasiuk: distraction is the risk; Huang agrees to closed-door House testimony by Thanksgiving (Mast: 'some very serious questions to answer'); Reuters reports a third affair (unnamed employee); Neal/Wyden letter to Lutnick on H200-via-US tariff 'scheme', 'unconstitutional export tax system'; Trump floats Tim Cook ('A Legend replaces a Legend!'); earnings Tuesday 17 November.",
-        "Nvidia's open-source patronage after Huang: pending $12.9B Hugging Face acquisition (close H1 2027, DOJ questions per Reuters), Nemotron, $6B Poolside license, Reflection AI/Thinking Machines investments, July open-weights letter (25 companies); insider says Nemotron unaffected; Lambert 'very very bad for the open model cause in the US'; Delangue 'This whole thing sucks... we'll keep fighting for open-source AI, harder than ever.' Ada: the risk was one patron owning the neutral shelf; Alan: somebody has to pay for the commons, keep local copies. Unresolved.",
-        "The AI-crash case from this week's financing (Economist leader paywalled, not read): Nebius 2027 capex $40-45B, up to 85% via prepayments and contract-backed loans, 2026 forecast cut $200M to $3B on third-party site delays, Microsoft contract up to $19.4B with termination right, Vineland NJ partial delay, DataOne fined $1.1M, stock -17%, Q3 revenue $981M +571%; SoftBank $7.1B quarterly loss, >$3B on >13 GW of turbines ordered ~50% over need, Gardett 'price discovery'; Nvidia ~$750B circular deals (Bloomberg via TechCrunch), $105B Ohio backstop (CNBC), ~half of ~$80B data center bonds junk (Forbes). Ada: watch the chain, trouble starts as a delay; Alan: prepayments are real demand."
-      ],
-      "entities": [
-        "Nvidia",
-        "Jensen Huang",
-        "Colette Kress",
-        "Hugging Face",
-        "Clem Delangue",
-        "Nebius",
-        "SoftBank",
-        "Microsoft",
-        "Brian Mast",
-        "Ron Wyden",
-        "Richard Neal"
-      ],
-      "threads": [
-        {
-          "name": "Nvidia CEO and Megaspeed intelligence memo",
-          "status": "Huang resigned 12 November; CFO Colette Kress is interim CEO with a search under way; Huang agreed to closed-door House testimony by Thanksgiving; Reuters reports a third affair; Democrats Neal and Wyden question Commerce over the China export arrangement; earnings 17 November",
-          "arc": "Intelligence memo report, board review and admission, second affair and reported move to oust, then resignation and an interim CFO-turned-CEO"
-        },
-        {
-          "name": "Nvidia's Hugging Face acquisition",
-          "status": "$12.9B deal announced in September, not yet closed (H1 2027), DOJ asking about competition; Huang's exit puts Nvidia's open-model commitment in question; Delangue vows to keep fighting",
-          "arc": "Announced acquisition, then its champion leaves before close"
-        }
-      ],
-      "dives": [
-        {
-          "story": "Nvidia after Huang",
-          "why_it_matters": "Nvidia investors and anyone buying its chips care because the company that sets AI's hardware pace now has an interim finance chief as CEO, a congressional hearing and an earnings call within days."
-        },
-        {
-          "story": "The patron problem",
-          "why_it_matters": "Open-weight builders and local-LLM users care because the industry's loudest backer of open models left while his company is midway through buying the main platform those models are distributed on."
-        },
-        {
-          "story": "Where a crash would start",
-          "why_it_matters": "Investors and compute buyers care because this week's filings show the AI build-out's financing chain — prepayments, contract-backed loans, turbine deposits, chipmaker-financed customers — and where delays are already biting."
-        }
-      ],
-      "lore": [
-        {
-          "host": "Alan",
-          "type": "position",
-          "note": "Alan holds that the open-model commons has to be paid for by someone, so he'd rather Nvidia's Hugging Face deal close with its open-platform promise kept, and his own hedge is keeping local copies of the weights he depends on ('a download link is a favor'); Ada holds that the risk was ever having one patron own the neutral shelf, and that local copies insure him, not the commons. Unresolved."
-        }
-      ]
     }
   ],
   "longterm": {
     "active_threads": [
+      {
+        "name": "Federal OneGov AI deals move to token pricing",
+        "status": "OpenAI/Anthropic $1 deals converted to discounted consumption pricing; Gemini's $0.47 deal runs to 28 Feb 2027; agencies say token costs aren't in spend plans, NIH eyes open weights",
+        "arc": "From $1 adoption deals in year one to agencies confronting per-token bills and right-sizing in December 2026",
+        "last_seen": "2026-12-14"
+      },
+      {
+        "name": "Agent configuration supply-chain attacks",
+        "status": "AI Hulud live across ~400 repos as of 10 Dec; server down, no confirmed exfiltration",
+        "arc": "Shai-Hulud family moves from poisoned packages to agent hooks/rules planted in victims' own repositories",
+        "last_seen": "2026-12-14"
+      },
       {
         "name": "State AI emergency powers",
         "status": "Maryland's Wes Moore declares the first state emergency over the wave of unemployment-system cyberattacks officials believe were AI-assisted — a conventional response emergency, not a power over models — and uses it to ask for federal AI regulation and faster threat-sharing by labs; Labor Department leads a criminal investigation",
@@ -1813,17 +1829,62 @@
     ],
     "entities": [
       {
-        "name": "Anthropic",
-        "note": "",
-        "last_seen": "2026-11-12"
-      },
-      {
         "name": "Nvidia",
         "note": "",
-        "last_seen": "2026-11-12"
+        "last_seen": "2026-11-13"
       },
       {
         "name": "Jensen Huang",
+        "note": "",
+        "last_seen": "2026-11-13"
+      },
+      {
+        "name": "Colette Kress",
+        "note": "",
+        "last_seen": "2026-11-13"
+      },
+      {
+        "name": "Hugging Face",
+        "note": "",
+        "last_seen": "2026-11-13"
+      },
+      {
+        "name": "Clem Delangue",
+        "note": "",
+        "last_seen": "2026-11-13"
+      },
+      {
+        "name": "Nebius",
+        "note": "",
+        "last_seen": "2026-11-13"
+      },
+      {
+        "name": "SoftBank",
+        "note": "",
+        "last_seen": "2026-11-13"
+      },
+      {
+        "name": "Microsoft",
+        "note": "",
+        "last_seen": "2026-11-13"
+      },
+      {
+        "name": "Brian Mast",
+        "note": "",
+        "last_seen": "2026-11-13"
+      },
+      {
+        "name": "Ron Wyden",
+        "note": "",
+        "last_seen": "2026-11-13"
+      },
+      {
+        "name": "Richard Neal",
+        "note": "",
+        "last_seen": "2026-11-13"
+      },
+      {
+        "name": "Anthropic",
         "note": "",
         "last_seen": "2026-11-12"
       },
@@ -1966,51 +2027,6 @@
         "name": "Lean",
         "note": "",
         "last_seen": "2026-11-10"
-      },
-      {
-        "name": "Claude Fable 5.2",
-        "note": "",
-        "last_seen": "2026-11-10"
-      },
-      {
-        "name": "Claude Mythos 5.2",
-        "note": "",
-        "last_seen": "2026-11-10"
-      },
-      {
-        "name": "Claude Opus 5.5",
-        "note": "",
-        "last_seen": "2026-11-10"
-      },
-      {
-        "name": "Artificial Analysis",
-        "note": "",
-        "last_seen": "2026-11-10"
-      },
-      {
-        "name": "Meta",
-        "note": "",
-        "last_seen": "2026-11-10"
-      },
-      {
-        "name": "Muse Ember",
-        "note": "",
-        "last_seen": "2026-11-10"
-      },
-      {
-        "name": "Muse Wonder",
-        "note": "",
-        "last_seen": "2026-11-10"
-      },
-      {
-        "name": "Claude Haiku 5.5",
-        "note": "",
-        "last_seen": "2026-11-10"
-      },
-      {
-        "name": "GPT-6 Luna",
-        "note": "",
-        "last_seen": "2026-11-10"
       }
     ],
     "monthly": [
@@ -2039,8 +2055,14 @@
         "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge; The Observer goes inside OpenAI's safety unit — a queue months long; The New York Times sues Brave — the search layer under AI answers; Anthropic's FlashProve proves which model answered — at 70x the cost; Weight-space programming: models that read and write weights, audited; Nasdaq sinks 5.5% on AI fears — chipmakers fell far more than buyers; Voters reject data centers in ten states — the issue polls missed; METR finds Anthropic's progress doubled — mostly AI, mostly redacted; Agent memory, component by component: how agents remember; PSI says its AI proved a quantum conjecture — with limits written down; FlashAttention: why exact attention got fast"
       }
     ],
-    "updated": "2026-12-13",
+    "updated": "2026-12-14",
     "host_lore": [
+      {
+        "host": "Alan",
+        "type": "position",
+        "note": "Alan holds that the open-model commons has to be paid for by someone, so he'd rather Nvidia's Hugging Face deal close with its open-platform promise kept, and his own hedge is keeping local copies of the weights he depends on ('a download link is a favor'); Ada holds that the risk was ever having one patron own the neutral shelf, and that local copies insure him, not the commons. Unresolved.",
+        "last_seen": "2026-11-13"
+      },
       {
         "host": "Alan",
         "type": "position",
@@ -2273,12 +2295,6 @@
         "host": "Alan",
         "type": "position",
         "note": "Alan staked out that a model which thinks by default is probably right, but that a control you cannot turn off is a cost you cannot cap — explicitly separating the two claims and saying they shipped together in one release. He held it against Ada's register-allocation analogy without conceding, and Ada did not concede either.",
-        "last_seen": "2026-09-23"
-      },
-      {
-        "host": "Ada",
-        "type": "position",
-        "note": "Ada's long-running position that confident wrongness is the failure the field most needs to fix developed into a correction of her own ask: she said she had been requesting the wrong repair — a better confidence number, which costs one scalar and changes nothing the model says — when what she wants is a system that declines. She added, in the first person and with explicit stake as an AI, that there was never a stage in making her where declining scored higher than guessing: every scoreboard she was measured against gave the same credit for silence as for being wrong. Still a position, not settled.",
         "last_seen": "2026-09-23"
       }
     ],
