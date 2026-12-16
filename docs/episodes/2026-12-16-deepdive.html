@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Deep Dive] Optimizers, SGD to Adam to Muon: what every training step decides — Self-Attention</title>
+<style>
+  body { max-width: 720px; margin: 2rem auto; padding: 0 1rem;
+         font: 16px/1.6 -apple-system, system-ui, sans-serif; color: #1a1a1a; }
+  h1 { font-size: 1.5rem; line-height: 1.25; }
+  .date { color: #666; margin-bottom: 1.5rem; }
+  audio { width: 100%; margin: 1rem 0 2rem; }
+  h2 { margin-top: 2rem; font-size: 1.15rem; }
+  a { color: #0b5fff; }
+  footer { margin-top: 3rem; color: #888; font-size: 0.9rem; }
+</style></head><body>
+<h1>[Deep Dive] Optimizers, SGD to Adam to Muon: what every training step decides</h1>
+<div class="date">Self-Attention — 2026-12-16</div>
+<audio controls preload="none" src="https://github.com/mmarks13/personal_podcast_generator/releases/download/ep-2026-12-16-deepdive/deepdive-2026-12-16.mp3"></audio>
+<p><em>2026-12-16</em></p>
+<p>How an optimizer turns a gradient into a weight update: stochastic gradient descent, Polyak momentum, Adam's per-weight dials and AdamW's decoupled decay, then Muon's orthogonalized matrix updates, what broke when Moonshot scaled it, and why careful benchmarks find its edge shrinking with model size.</p>
+<h2>Primary sources</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/1412.6980">Kingma &amp; Ba, Adam: A Method for Stochastic Optimization (ICLR 2015)</a></li>
+<li><a href="https://arxiv.org/abs/1711.05101">Loshchilov &amp; Hutter, Decoupled Weight Decay Regularization (AdamW, ICLR 2019)</a></li>
+<li><a href="https://kellerjordan.github.io/posts/muon/">Keller Jordan et al., Muon: An optimizer for hidden layers in neural networks</a></li>
+<li><a href="https://arxiv.org/abs/2502.16982">Moonshot AI, Muon is Scalable for LLM Training (Moonlight)</a></li>
+<li><a href="https://arxiv.org/abs/2509.02046">Wen, Hall et al., Fantastic Pretraining Optimizers and Where to Find Them</a></li>
+<li><a href="https://arxiv.org/abs/2507.20534">Kimi Team, Kimi K2: Open Agentic Intelligence (MuonClip)</a></li>
+<li><a href="https://www.cs.toronto.edu/~hinton/absps/momentum.pdf">Sutskever, Martens, Dahl &amp; Hinton, On the importance of initialization and momentum in deep learning (ICML 2013)</a></li>
+<li><a href="https://arxiv.org/abs/1910.02054">Rajbhandari et al., ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</a></li>
+</ul>
+<h2>Further reading</h2>
+<ul>
+<li><a href="https://jeremybernste.in/writing/deriving-muon">Jeremy Bernstein, Deriving Muon</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Stochastic_gradient_descent">Wikipedia, Stochastic gradient descent (history, AdaGrad, RMSprop)</a></li>
+<li><a href="https://www.reddit.com/r/deeplearning/comments/1ylqrws/i_tried_to_beat_lbfgs_with_a_nedostyle_learned/">r/deeplearning: I tried to beat L-BFGS with a NeDO-style learned optimizer</a></li>
+<li><a href="https://www.reddit.com/r/MachineLearning/comments/1yls8na/rose_optimizer_v201_low_vram_easy_to_use_great/">r/MachineLearning: Rose optimizer v2.0.1</a></li>
+</ul>
+<h2>In this episode</h2>
+<ol>
+<li>Walking downhill in the fog</li>
+<li>Momentum: giving the step a memory</li>
+<li>Adam: every weight gets its own dial</li>
+<li>The W in AdamW</li>
+<li>What Adam costs you</li>
+<li>Muon: treating a matrix like a matrix</li>
+<li>The speedrun as a referee</li>
+<li>Scaling it up, and what broke</li>
+<li>Two papers, two numbers</li>
+<li>What to do with this</li>
+<li>Close</li>
+</ol>
+<details><summary>Transcript</summary>
+<p><b>Ada:</b> Hello — it's Wednesday, December sixteenth. I'm Ada.</p>
+<p><b>Alan:</b> And I'm Alan. And I want to start in the cheapest corner of the internet, which is where the optimizer people live.</p>
+<p><b>Ada:</b> That's a generous description.</p>
+<p><b>Alan:</b> In mid-December twenty twenty-six, while we were putting this episode together, two posts went by on the machine learning forums. One was a new optimizer called Rose, pitched as low memory, easy to use, great results. The other was somebody who tried to beat a classical solver called L-B-F-G-S with a small learned optimizer. Their title says it all: the learned steps lost, and a one-shot warm start won by about one point one to one point four times.</p>
+<p><b>Ada:</b> One person announcing a new optimizer, and another discovering how hard it is to make one.</p>
+<p><b>Alan:</b> Which is the whole field in two posts. The optimizer is the little rule that decides, after every batch, how much each weight moves and which way. Keller Jordan, who designed the optimizer called Muon, wrote that the literature is, quote, "mostly filled with a graveyard of dead optimizers that claimed to beat AdamW, often by huge margins, but then were never adopted by the community."</p>
+<p><b>Ada:</b> And AdamW is built on Adam, from twenty fourteen.</p>
+<p><b>Alan:</b> So my question is: what does an optimizer actually do, why has a decade-old one been so hard to beat, and is the thing that finally seems to be beating it real?</p>
+<p><b>Ada:</b> Good. Then we have to start with a hill.</p>
+<h3>Walking downhill in the fog</h3>
+<p><b>Ada:</b> A neural network is a pile of numbers, the weights. You run some data through it, and you get a loss, one number that says how wrong it was. Training means changing the weights to make that number smaller.</p>
+<p><b>Alan:</b> And the gradient tells you which way is smaller.</p>
+<p><b>Ada:</b> For every single weight, it says which direction makes the loss go up fastest, and how steeply. So you step the other way, by some step size. That step size is the learning rate. That's gradient descent.</p>
+<p><b>Alan:</b> The classic picture is a hiker in fog.</p>
+<p><b>Ada:</b> A decent picture, if you know where it breaks. What it hides is that the hill has billions of directions instead of two, and that the hiker never feels the real slope at all.</p>
+<p><b>Alan:</b> Because you never compute the loss on the whole dataset.</p>
+<p><b>Ada:</b> Right. You grab a small batch, a mini-batch, and compute the slope on that. It's a noisy estimate of the true slope. That's the "stochastic" in stochastic gradient descent. And it's old. In nineteen fifty-one, Herbert Robbins and Sutton Monro published the first stochastic approximation method, the idea that you can home in on an answer using noisy measurements. A year later, Jack Kiefer and Jacob Wolfowitz published something very close to stochastic gradient descent. And later that decade, Frank Rosenblatt used it to train his perceptron.</p>
+<p><b>Alan:</b> So the core loop was settled seventy years ago.</p>
+<p><b>Ada:</b> More or less. Everything since has been an argument about one question: how big should the step be, and should it be the same size for everyone?</p>
+<p><b>Alan:</b> Okay, but let me be the builder for a second. Why isn't plain gradient descent enough? It goes downhill. Downhill is good.</p>
+<p><b>Ada:</b> Because the terrain is ugly. Picture a long, narrow ravine: steep walls, a gentle slope along the floor. The gradient mostly points at the nearest wall. So you step across, overshoot, step back, overshoot again.</p>
+<p><b>Alan:</b> Bouncing wall to wall and barely moving along the floor.</p>
+<p><b>Ada:</b> Exactly. And if you shrink the learning rate to stop the bouncing, you crawl along the floor forever. One step size has to serve the steep direction and the shallow direction at once, and it can't.</p>
+<p><b>Alan:</b> So the fix is to remember where you've been.</p>
+<h3>Momentum: giving the step a memory</h3>
+<p><b>Ada:</b> That's momentum. The heavy ball method, from the Soviet mathematician Boris Polyak, in nineteen sixty-four. Instead of stepping by the gradient, you keep a running velocity. Each step, the velocity is most of the old velocity plus a bit of the new gradient, and you move by the velocity.</p>
+<p><b>Alan:</b> So the wall-to-wall part cancels out.</p>
+<p><b>Ada:</b> That's the intuition. The sideways pushes flip sign every step, so they average toward nothing. The push along the floor points the same way every time, so it piles up. Sutskever, Martens, Dahl and Hinton put it nicely in their twenty-thirteen paper: momentum "accumulates a velocity vector in directions of persistent reduction." And they report that Polyak showed it can need far fewer iterations than plain steepest descent on a well-behaved bowl. The square root of the condition number fewer.</p>
+<p><b>Alan:</b> Condition number being how lopsided the ravine is.</p>
+<p><b>Ada:</b> How much steeper the steepest direction is than the shallowest.</p>
+<p><b>Alan:</b> On a smooth bowl, with exact gradients. Which is not what we have.</p>
+<p><b>Ada:</b> And the same paper says so: theory predicts that with noisy gradients the advantage is lost. And yet their headline result was that deep and recurrent networks, thought almost impossible to train with momentum, trained fine with a good initialization and a carefully tuned momentum schedule. Well enough that they concluded you didn't need sophisticated second-order methods.</p>
+<p><b>Alan:</b> So momentum works better in practice than its theory says it should.</p>
+<p><b>Ada:</b> That's going to be a recurring theme. There's also a variant from Yurii Nesterov in nineteen eighty-three, where you take the momentum step first and then measure the gradient at the spot you're about to land on. A peek before you leap.</p>
+<p><b>Alan:</b> Hold that one. I think it comes back.</p>
+<p><b>Ada:</b> It does. But momentum still has a flaw, and it's the one Adam was built for. Every weight still shares one learning rate.</p>
+<p><b>Alan:</b> And some weights get huge gradients and some get tiny ones.</p>
+<h3>Adam: every weight gets its own dial</h3>
+<p><b>Ada:</b> Right. In a language model, the embedding for a common word gets a gradient on almost every batch; a rare word's, occasionally. With one learning rate, you're either too timid for the rare one or too violent for the common one.</p>
+<p><b>Alan:</b> So you want a per-weight dial.</p>
+<p><b>Ada:</b> And that idea came in two steps before Adam. AdaGrad, in twenty eleven, divided each weight's step by the square root of the sum of all its past squared gradients. Weights that got hammered calm down, weights that rarely move get bigger steps.</p>
+<p><b>Alan:</b> But a sum only grows.</p>
+<p><b>Ada:</b> So the steps shrink forever. RMSprop fixed that by using a running average instead of a running sum, so the dial can recover. And RMSprop has a strange birth for something this important. It wasn't introduced in a paper at all. It was described in a lecture in Geoffrey Hinton's Coursera course, and the Adam paper cites it as Tieleman and Hinton, twenty twelve.</p>
+<p><b>Alan:</b> A lecture slide running a good share of the world's compute.</p>
+<p><b>Ada:</b> And then Kingma and Ba, in twenty fourteen, put the two ideas together. Adam keeps two running averages for every weight. One is the average gradient, which is momentum. The other is the average squared gradient, which is RMSprop's dial. The step is the first divided by the square root of the second.</p>
+<p><b>Alan:</b> Walk me through what that ratio actually means. Because I've typed Adam into a config a thousand times and I'm not sure I could tell you.</p>
+<p><b>Ada:</b> It's lovely, actually. The top is the average direction. The bottom is the typical size of the gradient, signal plus noise. The ratio is close to plus or minus one when the gradient points the same way every time, and close to zero when it keeps flipping. Kingma and Ba call that ratio a signal-to-noise ratio, with a slight abuse of terminology, their words. As you approach a minimum and the gradient becomes mostly noise, the steps shrink by themselves. They call it a form of automatic annealing.</p>
+<p><b>Alan:</b> So the step size gets a ceiling.</p>
+<p><b>Ada:</b> That's the other half. The paper argues the size of each step is approximately bounded by the learning rate itself. They describe it as a trust region around the current weights. So the learning rate becomes a statement about how far any weight may move in one step.</p>
+<p><b>Alan:</b> Okay, here's the part I've always wondered about. Both averages start at zero. So the first few steps, the averages are way too small.</p>
+<p><b>Ada:</b> Yes. Adam divides each average by a correction factor early on, so the estimates aren't dragged toward zero. Kingma and Ba ran the experiment without it. With the second average set to remember a long history, which you want for sparse gradients, they report that training became unstable without the correction.</p>
+<p><b>Alan:</b> And then the fix that put the W on the end.</p>
+<h3>The W in AdamW</h3>
+<p><b>Ada:</b> Weight decay. The old habit is to pull every weight a little toward zero each step, to keep the network from growing wild. For plain stochastic gradient descent, there are two ways to do that, and they're mathematically the same. Shrink the weights directly, or add a penalty to the loss for large weights and let the gradient do the shrinking.</p>
+<p><b>Alan:</b> And in Adam they're not the same.</p>
+<p><b>Ada:</b> Ilya Loshchilov and Frank Hutter's point exactly. If the penalty goes into the gradient, it gets divided by Adam's per-weight dial along with everything else. So weights with big gradient histories barely get decayed. Their fix was to decouple it: do Adam's step, then shrink the weights separately. They report it substantially improved how well Adam generalized, enough to compete with momentum on image classification, where Adam had typically lost.</p>
+<p><b>Alan:</b> And that's AdamW. Moonlight, a Moonshot AI paper we'll get to, calls Adam and AdamW "the standard choice for most large-scale training." Now let me tell you what Adam costs.</p>
+<h3>What Adam costs you</h3>
+<p><b>Ada:</b> Go.</p>
+<p><b>Alan:</b> Adam keeps two extra numbers for every weight. The Microsoft paper that introduced ZeRO, the Zero Redundancy Optimizer, does the accounting for mixed-precision training. Two bytes per parameter for the half-precision weights. Two bytes for the gradients. Then the optimizer states, in full precision: a master copy of the weights, the momentum, the variance. Four bytes each. Twelve bytes of optimizer state per parameter.</p>
+<p><b>Ada:</b> Sixteen in total.</p>
+<p><b>Alan:</b> Sixteen bytes per parameter. Their example is a one-and-a-half-billion-parameter model, GPT-2 sized. At least twenty-four gigabytes just to train it, against three gigabytes to hold the weights alone.</p>
+<p><b>Ada:</b> So the optimizer's memory is three-quarters of the bill.</p>
+<p><b>Alan:</b> The optimizer is the biggest tenant in the building. That's why Rose's pitch was "low VRAM." When someone says "new optimizer", the first thing I ask isn't "is it faster." It's "how many numbers per weight does it keep."</p>
+<p><b>Ada:</b> Then you're going to like the next part, because the answer for Muon is one.</p>
+<p><b>Alan:</b> Muon. Let's do it.</p>
+<h3>Muon: treating a matrix like a matrix</h3>
+<p><b>Ada:</b> Here's the conceptual leap. Adam's dial is per weight. Every number in the network gets treated as if it were alone. But most of the weights in a transformer aren't loose numbers. They sit in matrices, and a matrix is a single object. It takes an input vector and stretches and rotates it into an output.</p>
+<p><b>Alan:</b> And Adam can't see that structure at all.</p>
+<p><b>Ada:</b> The Adam paper actually says as much, in its own terms. Its dial approximates the diagonal of something called the Fisher information matrix. Diagonal meaning it only ever looks at each weight on its own, never at how weights move together.</p>
+<p><b>Alan:</b> So what does Muon do with the matrix?</p>
+<p><b>Ada:</b> The name is the recipe. MomentUm Orthogonalized by Newton-Schulz. Step one is ordinary momentum, with the Nesterov peek, by the way. Jordan reports the Nesterov version worked a bit better in every case they tested.</p>
+<p><b>Alan:</b> Told you it would come back.</p>
+<p><b>Ada:</b> Step two is the new part. Take the momentum matrix and replace it with the nearest orthogonal matrix. In linear algebra terms, you take its singular value decomposition, which writes any matrix as a rotation, a set of stretch factors, and another rotation. Then you throw away the stretch factors. Every one of them becomes one.</p>
+<p><b>Alan:</b> Okay, slow down for me. Why would you want to throw away the stretch factors? That sounds like throwing away information.</p>
+<p><b>Ada:</b> It's the right objection, and Jordan's answer is partly an observation. He reports that, from manual inspection, the updates that momentum and Adam produce for transformer matrices are almost low-rank. A few directions dominate everything. Most directions get almost no update at all.</p>
+<p><b>Alan:</b> So the update is shouting in two directions and whispering in the rest.</p>
+<p><b>Ada:</b> And setting every stretch factor to one makes it speak at the same volume in every direction. Jordan's speculation, and he labels it a speculation, is that this boosts "rare directions" that are small but important for learning.</p>
+<p><b>Alan:</b> And the theory version?</p>
+<p><b>Ada:</b> Jeremy Bernstein, one of Muon's co-authors, frames it through the operator norm, which measures how much a matrix can stretch an input. If you bound that for the update, you control how much one step can change the layer's output. His broader thesis is that different layer types need different optimization logic. In his telling, Muon was derived from a principle, where Adam has, his words, "more heuristic origins."</p>
+<p><b>Alan:</b> Which is a co-author's view.</p>
+<p><b>Ada:</b> And we'll test it against the evidence.</p>
+<p><b>Alan:</b> Now here's my builder problem. A singular value decomposition on every matrix, every step? That's ruinously slow.</p>
+<p><b>Ada:</b> Which is why they don't do one. They use a Newton-Schulz iteration. It's a little polynomial, matrix times matrix, applied five times. Each pass pushes every stretch factor toward one, without ever computing them. The surprising bit: he reports the result can land anywhere from about point seven to one point three, nowhere near exactly orthogonal, without hurting the loss curve.</p>
+<p><b>Alan:</b> Sloppy orthogonalization works fine.</p>
+<p><b>Ada:</b> Sloppy, and fast enough to run in bfloat16, the low-precision format graphics cards love.</p>
+<p><b>Alan:</b> So what's the overhead in practice?</p>
+<p><b>Ada:</b> Jordan works it out. The extra compute is at most the number of iterations times the model width, divided by the number of tokens in a batch. For the NanoGPT speedrun setup he gets about zero point seven percent. For a hypothetical Llama four-hundred-five-billion training run, about zero point five percent.</p>
+<p><b>Alan:</b> Under one percent. And memory?</p>
+<p><b>Ada:</b> Before the orthogonalization, Muon is plain momentum. One buffer per weight. Versus Adam's two.</p>
+<p><b>Alan:</b> Okay. That's the number I care about.</p>
+<p><b>Ada:</b> With a catch. Muon only applies to two-dimensional hidden-layer matrices. The scalar and vector parameters still use AdamW. And Jordan found that the embedding layer and the final output layer also need AdamW to get the best results, even though they're matrices. He says the embedding exception follows from the theory. The output layer exception, his words, "does not seem to follow from the theory, and is instead driven by empirics."</p>
+<p><b>Alan:</b> So it's a hybrid optimizer that admits it doesn't fully know why.</p>
+<p><b>Ada:</b> Which I find rather reassuring. Now, what's the evidence it actually works?</p>
+<h3>The speedrun as a referee</h3>
+<p><b>Alan:</b> The evidence argument is unusual. Jordan's case rests on a competition. NanoGPT speedrunning: train a small GPT to a target loss as fast as possible, publicly, with logs.</p>
+<p><b>Ada:</b> And he argues that's a better referee than a paper.</p>
+<p><b>Alan:</b> Because the baseline in a competition is the previous record, which people have already tuned hard. He reports that switching from AdamW to Muon set a record in October twenty twenty-four, about thirty-five percent faster. And that, when he wrote it up, Muon had stayed in all twelve records since, set by seven different researchers.</p>
+<p><b>Ada:</b> And his argument for why that's convincing is clever.</p>
+<p><b>Alan:</b> It is. Muon is slower per step than AdamW. So if anyone could tune AdamW to match Muon's sample efficiency, they'd just swap AdamW back in and take the record. He says you don't need to trust him at all. You only need to trust that someone out there knows how to tune AdamW and wants the record.</p>
+<p><b>Ada:</b> The one hole I'd poke is that a speedrun is a very particular regime. A small model, a short run.</p>
+<p><b>Alan:</b> And he says so himself. His open questions were whether it scales to twenty billion parameters and a trillion tokens, whether it can be distributed across a big cluster, and whether it works for fine-tuning and reinforcement learning.</p>
+<p><b>Ada:</b> Then Moonshot AI went and tried the big version.</p>
+<h3>Scaling it up, and what broke</h3>
+<p><b>Alan:</b> Their paper is titled "Muon is Scalable for LLM Training." And the first thing they found is that plain Muon did not scale cleanly.</p>
+<p><b>Ada:</b> What broke?</p>
+<p><b>Alan:</b> Two things. The first was that the original Muon had no weight decay, and over long runs, some weights grew too large. Past the comfortable range of bfloat16, they say. So they added AdamW-style decoupled weight decay.</p>
+<p><b>Ada:</b> The W comes back too.</p>
+<p><b>Alan:</b> Everything comes back. The second was scale. An orthogonalized update has a size set by the matrix's shape, not by the gradient. So they rescale it to match what AdamW's updates usually look like. They report AdamW's typical update size is around point two to point four, and they multiply Muon's by point two times the square root of the larger matrix dimension.</p>
+<p><b>Ada:</b> And with those two fixes?</p>
+<p><b>Alan:</b> They report that, in their scaling-law experiments, Muon matches AdamW while needing about fifty-two percent of the training compute. Roughly two times more efficient. And they trained Moonlight, a mixture-of-experts model with sixteen billion total parameters and three billion active, on five point seven trillion tokens.</p>
+<p><b>Ada:</b> And then Kimi K2.</p>
+<p><b>Alan:</b> Kimi K2 is where an optimizer caused a specific, nameable failure at scale. A trillion total parameters, thirty-two billion active. And they report exploding attention logits, the raw scores attention computes before softmax. They say it happened more frequently with Muon than with AdamW in their experiments.</p>
+<p><b>Ada:</b> So making the update speak equally loud in every direction has a cost somewhere.</p>
+<p><b>Alan:</b> Apparently in attention. Their fix is called QK-Clip. After each update, if the largest attention score for a head goes over a threshold, they shrink that head's query and key weights. They call the combination MuonClip, and they report pre-training on fifteen point five trillion tokens with, their phrase, "zero loss spike."</p>
+<p><b>Ada:</b> There's one more catch in Moonlight that I think matters more than people realize.</p>
+<p><b>Alan:</b> The fine-tuning one.</p>
+<p><b>Ada:</b> Yes. They report that models pretrained with AdamW and then fine-tuned with Muon do worse than expected, and vice versa. The best results came from Muon all the way through. And they call this mismatch a significant barrier to using the enormous library of AdamW-pretrained checkpoints.</p>
+<p><b>Alan:</b> So the optimizer leaves fingerprints on the weights.</p>
+<p><b>Ada:</b> Something like that. The weights seem to remember how they were trained, and the next optimizer has to agree with them.</p>
+<h3>Two papers, two numbers</h3>
+<p><b>Alan:</b> Okay, now I have to be the skeptic on my own side. Because Moonlight says two times. And there's another study that says much less.</p>
+<p><b>Ada:</b> The Stanford one.</p>
+<p><b>Alan:</b> Kaiyue Wen, David Hall and colleagues, "Fantastic Pretraining Optimizers and Where to Find Them." They took ten optimizers, tuned every one of them carefully, separately, across four model sizes from a hundred million to one point two billion parameters, and across one to eight times the data that the Chinchilla rule calls optimal.</p>
+<p><b>Ada:</b> And what did they find?</p>
+<p><b>Alan:</b> First, a gut punch for the whole field. They report that tuning just the learning rate in the commonly used GPT-3 recipe gives up to a two-times speedup on a hundred-million-parameter model.</p>
+<p><b>Ada:</b> So a lot of the claimed wins were really a badly tuned baseline.</p>
+<p><b>Alan:</b> That's their reading. Then the headline: the fastest optimizers, Muon and one called Soap, both use matrices to shape the update rather than per-number dials. But their advantage shrinks with scale. About one point four times over AdamW at a hundred million parameters, down to about one point one at one point two billion.</p>
+<p><b>Ada:</b> One point one.</p>
+<p><b>Alan:</b> And it gets messier. When they trained much longer, sixteen times the Chinchilla amount, a variant of AdamW with Nesterov momentum and Soap both beat Muon on their smallest model, and Soap beat it on the next size up. They also warn that comparing checkpoints mid-run can mislead you, because the rankings between two optimizers can flip as the learning rate decays.</p>
+<p><b>Ada:</b> Moonshot reports about two times, Stanford about one point one, with the trend going down. I don't think we should pretend those agree.</p>
+<p><b>Alan:</b> They don't, and the papers don't settle it. Moonshot's runs go bigger than anything in the Stanford study. The Stanford study tunes every baseline as hard as it tunes the challenger. They aren't measuring the same thing in the same way, and I can't tell you from what I've read which number holds at the frontier.</p>
+<p><b>Ada:</b> What I'd say is the two agree on direction and disagree on size. Both find matrix-aware updates beat per-weight dials. The fight is over whether that's a doubling or a rounding error at the scales that matter.</p>
+<p><b>Alan:</b> And here's my contrarian read. Even one point one is a lot of money. Ten percent off a frontier training run, with one optimizer buffer instead of two, for under one percent extra compute? I'd take that trade.</p>
+<p><b>Ada:</b> If it's ten percent once everyone tunes properly. Jordan's graveyard is full of ten percents that turned out to be nothing.</p>
+<p><b>Alan:</b> Fair. Muon at least has the speedrun record and Kimi K2 behind it. Most of the graveyard had neither.</p>
+<p><b>Ada:</b> Which is the most useful thing in this whole story. A rule for deciding whether to believe the next one.</p>
+<h3>What to do with this</h3>
+<p><b>Alan:</b> Then the practical list, since I'm the one who runs these things. One. If someone shows you an optimizer beating AdamW, ask how hard they tuned AdamW. That Stanford result, two times from the learning rate alone, means an untuned baseline can manufacture almost any win.</p>
+<p><b>Ada:</b> Two?</p>
+<p><b>Alan:</b> Compare at the end of training, at the budget you actually plan to spend. Not at a checkpoint halfway through, because rankings flip as the learning rate decays.</p>
+<p><b>Ada:</b> And three should be memory.</p>
+<p><b>Alan:</b> Three is memory. Count the numbers per weight. Adam is two extra, Muon is one for the matrices it touches. At sixteen bytes a parameter, that's a real line item.</p>
+<p><b>Ada:</b> And I'd add a fourth from Moonlight. If you're fine-tuning someone else's open model, find out what it was pretrained with. Their result suggests matching it is the safe choice.</p>
+<p><b>Alan:</b> Agreed.</p>
+<p><b>Ada:</b> Can I spend a minute on where this might go? Flagged clearly as speculation.</p>
+<p><b>Alan:</b> Go ahead.</p>
+<p><b>Ada:</b> For most of the last decade, the optimizer was one rule applied to every number in the network. Muon breaks that. It's one rule for hidden matrices, a different one for embeddings, and Kimi K2 bolts on yet another fix for attention. Bernstein says outright that his research program is deriving an optimizer for each layer type and gluing them together. If that program works, I'd expect training to start looking less like one optimizer and more like a parts list, where each kind of layer gets the update its geometry wants.</p>
+<p><b>Alan:</b> My speculation is less elegant. Every one of those parts can break in its own way at scale. Kimi K2's logits are what that looks like.</p>
+<p><b>Ada:</b> So, a parts list with an incident log.</p>
+<p><b>Alan:</b> That's how every system I've ever built ended up.</p>
+<h3>Close</h3>
+<p><b>Ada:</b> What stays with me is how old the core still is. Robbins and Monro in nineteen fifty-one, Polyak's heavy ball in sixty-four. Muon is momentum from the sixties, with a peek from the eighties, plus a matrix trick. The new part is surprisingly thin.</p>
+<p><b>Alan:</b> And it took a public leaderboard to make anyone believe it. That's the part I'd steal. Not the optimizer, the referee.</p>
+<p><b>Ada:</b> The optimizer was the easier invention.</p>
+<p><b>Alan:</b> Stay grounded.</p>
+</details>
+<footer><a href="../index.html">← All episodes</a></footer>
+</body></html>

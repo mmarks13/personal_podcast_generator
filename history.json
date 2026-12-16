@@ -51,6 +51,34 @@
       ]
     },
     {
+      "date": "2026-12-16",
+      "kind": "deepdive",
+      "title": "Optimizers, SGD to Adam to Muon: what every training step decides",
+      "summary": "How an optimizer turns a gradient into a weight update: stochastic gradient descent, Polyak momentum, Adam's per-weight dials and AdamW's decoupled decay, then Muon's orthogonalized matrix updates, what broke when Moonshot scaled it, and why careful benchmarks find its edge shrinking with model size.",
+      "topics": [
+        "deep dive: neural network optimizers, from SGD and momentum to Adam, AdamW and Muon"
+      ],
+      "entities": [
+        "Adam",
+        "AdamW",
+        "Muon",
+        "MuonClip",
+        "Moonlight",
+        "Kimi K2",
+        "Moonshot AI",
+        "Keller Jordan",
+        "Jeremy Bernstein",
+        "Shampoo",
+        "Soap",
+        "ZeRO",
+        "NanoGPT speedrun",
+        "Boris Polyak",
+        "Robbins-Monro"
+      ],
+      "threads": [],
+      "lore": []
+    },
+    {
       "date": "2026-12-15",
       "title": "OpenAI swears off 'full' recursive self-improvement — then defines it",
       "summary": "OpenAI's head of alignment says the company won't pursue full recursive self-improvement, defines it as removing the last human from the loop, and asks every lab to match it, while Dean Ball proposes insurance as the trigger. Then a seven-hundred-comment Hacker News thread on AI anxiety, read alongside Anthropic's survey of 490,074 Claude users.",
@@ -2232,6 +2260,38 @@
         "last_taught": "2026-12-16"
       },
       {
+        "name": "gradient descent and its stochastic mini-batch form (Robbins-Monro 1951, Kiefer-Wolfowitz 1952): one shared learning rate can't serve steep and shallow directions of an ill-conditioned ravine",
+        "last_taught": "2026-12-16"
+      },
+      {
+        "name": "momentum as a velocity that accumulates persistent directions and cancels oscillating ones (Polyak 1964, sqrt(condition number) fewer iterations on a quadratic; Nesterov's look-ahead); Sutskever et al. 2013: tuned momentum plus good init trains deep nets without second-order methods despite theory saying noise erases the gain",
+        "last_taught": "2026-12-16"
+      },
+      {
+        "name": "Adam as momentum divided by the root of a running mean of squared gradients (AdaGrad -> RMSprop -> Adam): per-weight step bounded by the learning rate (trust region), signal-to-noise automatic annealing, gradient-scale invariance, bias correction for zero-initialized averages, diagonal-Fisher preconditioner",
+        "last_taught": "2026-12-16"
+      },
+      {
+        "name": "AdamW's decoupled weight decay: L2 penalty and weight decay are equivalent for SGD but not for adaptive methods, where the penalty gets divided by the per-weight dial",
+        "last_taught": "2026-12-16"
+      },
+      {
+        "name": "optimizer memory cost: mixed-precision Adam needs 16 bytes per parameter (ZeRO: 2+2 for fp16 weights and grads, 12 for fp32 master weights, momentum, variance)",
+        "last_taught": "2026-12-16"
+      },
+      {
+        "name": "Muon: Nesterov momentum then approximate orthogonalization (set all singular values to ~1) via five bfloat16 Newton-Schulz steps; under 1% FLOP overhead (Tm/B), one state buffer; hidden 2D matrices only, AdamW for embeddings, head and vectors; Shampoo without accumulation; speedrun records as the evidence standard",
+        "last_taught": "2026-12-16"
+      },
+      {
+        "name": "scaling Muon and its costs: Moonlight's added weight decay and AdamW-matched update RMS (~2x compute efficiency claimed), Kimi K2's exploding attention logits fixed by QK-Clip, and the pretrain/fine-tune optimizer mismatch",
+        "last_taught": "2026-12-16"
+      },
+      {
+        "name": "rigorous optimizer benchmarking (Wen et al.): untuned AdamW baselines (up to 2x from learning rate alone), matrix-based optimizers' speedup decaying from 1.4x at 0.1B to 1.1x at 1.2B, rankings flipping mid-run under learning-rate decay",
+        "last_taught": "2026-12-16"
+      },
+      {
         "name": "confirmation bias in agent web search (positive test strategy, Wason 2-4-6)",
         "last_taught": "2026-12-13"
       },
@@ -2674,38 +2734,6 @@
       {
         "name": "unsupervised embedding translation (vec2vec) as the practical edge of convergence: embeddings are not anonymized hashes",
         "last_taught": "2026-11-01"
-      },
-      {
-        "name": "building a product eval set that survives contact: start from 20-50 real failures and error analysis (open then axial coding to saturation), structured synthetic cases by dimension, balanced should/shouldn't cases, and capability evals that start low and graduate into near-100% regression suites",
-        "last_taught": "2026-10-31"
-      },
-      {
-        "name": "labels and graders as the weak link: criteria drift, a principal domain expert giving binary pass/fail plus critique, two-experts-agree as the task test, LLM judges validated on a held-out split with true-positive and true-negative rates rather than raw agreement, and label errors that can flip model rankings",
-        "last_taught": "2026-10-31"
-      },
-      {
-        "name": "eval statistics and contamination in practice: standard errors, clustered errors for grouped questions, paired comparisons, roughly a thousand questions to detect a three-point difference; fresh matched sets (GSM1k, ImageNet v2) as the contamination test; broken graders and leaky environments (CORE-Bench, shared git history) as the commonest false signal",
-        "last_taught": "2026-10-31"
-      },
-      {
-        "name": "auditing a monitoring cascade's first layer: pass a random sample of traffic the cheap filter cleared up to the expensive reviewer, or the filter's false negatives stay invisible forever",
-        "last_taught": "2026-10-30"
-      },
-      {
-        "name": "why misalignment monitors shouldn't feed the training reward: penalizing whatever the monitor notices trains the model to stop being noticed, so flagged samples keep their reward and humans decide whether to pause the run",
-        "last_taught": "2026-10-30"
-      },
-      {
-        "name": "the Exponential Time Hypothesis: 3-SAT has no subexponential algorithm, a stronger bet than P≠NP that underwrites many conditional lower bounds, and why refuting it would not by itself give P=NP",
-        "last_taught": "2026-10-28"
-      },
-      {
-        "name": "disaggregated prefill/decode serving and how unzeroed, pooled KV-cache pages can leak one request's data into another's response",
-        "last_taught": "2026-10-28"
-      },
-      {
-        "name": "normalization layers as subtract-the-mean, divide-by-the-spread plus a learned gain and bias: batch norm averages one unit across the mini-batch (14x fewer steps, but batch-dependent with a separate inference path), layer norm averages across one example's units (identical at train and test, works per time step)",
-        "last_taught": "2026-10-28"
       }
     ]
   }
