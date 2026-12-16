@@ -1,6 +1,56 @@
 {
   "episodes": [
     {
+      "date": "2026-12-16",
+      "title": "Anthropic counts 43,000 agents at work — and what bigger teams buy",
+      "summary": "Anthropic publishes internal evidence on agent teams: 43,000 agents against 5,300 staff, and a team scaling factor that ranges from 0.38 to 0.91 by task. Then Alpöge's abc proofs pass MIT checks while OpenAI posts its own explicit abc proof, and a Moscow front company's recruiting operation that used Claude as its back office.",
+      "topics": [
+        "Anthropic Institute 'Evidence from scaling agents at Anthropic' (Zhengdong Wang, 15 Dec 2026): ~43,000 concurrent agents vs ~5,300 employees (Oct); agents in teams of 10+ from 1% (Mar) to 72% (Oct); workweek-plus tasks 4% to ~70% of output (Claude Sonnet 5.5 estimates on ~20k sessions/month); ~200x work Mar-Oct, authors say volume 'almost certainly overstates' productivity; team scaling factor T(N)=W/N^lambda, 0.38-0.91 across 14 tests; 100 vs 10 agents: 50% score ~4x faster, 95% ~10x faster at 1.14x tokens; microscope: 8->32 agents only ~20% more observations; median agent start ~40 s; >99% of public-channel messages to/from agents; one team asked permission 61,435 times in a day and built its own release system; 10+ workweeks to read one workweek of agent output (May), ~1/3 of output tokens on checks (Oct); 75% agent vs 85% human changes intact after a month; traceable identity, default-deny egress gateway, 'Agents' judgment is not a substitute for clear policy.' On air: Ada framed it with Brooks's law and Amdahl; Alan: ramp-up vanishes but coordination doesn't; find the shared bottleneck before adding agents.",
+        "abc conjecture, two claims (week of 7-15 Dec 2026): Alpöge's 41 Lean statements now have proofs (MACCUS, 15 Dec: 15 projects, ~14.6M lines; Andrew Sutherland ran checks with Claude Code in ~6 hours on 12 Dec, '41 of 41 statements pass every check that has finished, none fails'; 15 hit checker limits, not the abc three; proof-side names machine-generated; bridge files to DeepMind Formal Conjectures for abc and ERH only; Glazer 'systematically obfuscated', Litt 'Anti-scientific behavior from Anthropic, IMO', Alpöge 'this incredible anger'; 'Nobody has refereed the mathematics'). OpenAI preprint 'The abc conjecture' (author line 'OpenAI', 11 Dec, 82 pp): explicit bound c <= max(tow6(10^15 N), rad(abc)^(1+eps)), abc over every fixed number field, independent of Alpöge's proofs, no priority claim; repo: 'unnamed internal OpenAI model', 'Some of the unformalized results could have issues'; MACCUS: OpenAI Lean proof, 3 of 4 challenge files passed Sutherland's checks. Context: Mochizuki 2012 IUT dispute (Scholze-Stix).",
+        "Russian military recruitment front (Anthropic GTG-23003, with OpenAI and Meta, 15 Dec 2026): flagged Sept 2026; >=12 accounts; >=52 staff at Moscow-registered Skala Technologies (high confidence); targets in Zimbabwe, DR Congo, Ecuador offered noncombat jobs and ~$15,000, meant as frontline soldiers; Claude built recruit-tracking CRM, scripts in English/French/Spanish, OneClickVisa app incl. 'Export to FSB' module, payroll/dashboards; refused bank-statement forgery, fake guarantee letters, military content; ~190 in pipeline (Sept), >=61 visas, >=15 arrived, 1 recorded enlisted; $390 ads -> 1,153 leads ($0.34); fees ~$29k-41.5k per person (unconfirmed payouts); 'observed one prompt at a time' looked routine; Meta: 'No single company can stop this activity alone.'"
+      ],
+      "entities": [
+        "Anthropic",
+        "Anthropic Institute",
+        "Claude",
+        "Levent Alpöge",
+        "Andrew Sutherland",
+        "OpenAI",
+        "Meta",
+        "Skala Technologies",
+        "Google DeepMind Formal Conjectures",
+        "Daniel Litt"
+      ],
+      "threads": [
+        {
+          "name": "AI-generated mathematics and verification",
+          "status": "Alpöge's 41 abc/Vojta/ERH statements now have Lean proofs that passed Sutherland's checks (bridge files for abc and ERH only; proof names scrambled, unrefereed); OpenAI separately posts an explicit abc proof, 3 of 4 challenge files passing per MACCUS",
+          "arc": "From statements with every proof 'sorry' to machine-checked but deliberately unreadable proofs, with a second lab's independent abc claim in the same week"
+        }
+      ],
+      "dives": [
+        {
+          "story": "Anthropic's evidence from scaling agent teams",
+          "why_it_matters": "Engineering leads deciding how many agents to throw at a job get the first published per-task scaling measurements (0.38-0.91) and the bottlenecks that cap them."
+        },
+        {
+          "story": "Two abc proofs in one week, one hard to read",
+          "why_it_matters": "Continues the active AI-mathematics thread: anyone judging AI research claims needs to know what a Lean check does and does not establish, and here two labs claim the same landmark."
+        },
+        {
+          "story": "Claude as back office for a Russian recruiting front",
+          "why_it_matters": "Trust-and-safety and security teams learn why per-prompt filters miss misuse that looks like routine software work, and that detection needed cross-company sharing."
+        }
+      ],
+      "lore": [
+        {
+          "host": "Ada",
+          "type": "position",
+          "note": "Ada developed her 2026-11-21 'checked, not understood' position on AI proofs: with Alpöge's proof names scrambled, she now calls it 'checked, and not meant to be understood' — a certificate, not an explanation — while Alan holds it's proved if the statement is right and the bridge files are how you find out. Still unresolved."
+        }
+      ]
+    },
+    {
       "date": "2026-12-15",
       "title": "OpenAI swears off 'full' recursive self-improvement — then defines it",
       "summary": "OpenAI's head of alignment says the company won't pursue full recursive self-improvement, defines it as removing the last human from the loop, and asks every lab to match it, while Dean Ball proposes insurance as the trigger. Then a seven-hundred-comment Hacker News thread on AI anxiety, read alongside Anthropic's survey of 490,074 Claude users.",
@@ -1616,67 +1666,16 @@
           "note": "On EUROPA, Alan holds that a public committee with a budget and an obligation to publish is a better patron for open weights than a company whose champion can resign, and that the training recipe is the real export; Ada holds that a project on Nvidia chips and a year of borrowed compute that hasn't named its license hasn't promised anything yet. Unresolved — both waiting on the license."
         }
       ]
-    },
-    {
-      "date": "2026-11-15",
-      "title": "IBM trains small models to ignore orders hidden in documents",
-      "summary": "IBM's LLMON previews move prompt injection's boundary into reserved tokens, and Anthropic's 'Worse Together' finds one coordinator beats an agent per person. Plus Google's schools-and-Search ultimatum, an AI-run café's ledger, and a week in review dominated by Nvidia.",
-      "topics": [
-        "IBM Granite LLMON previews (12 November 2026): granite-4.1-3b/8b-llmon-preview, Apache 2.0; six reserved delimiter tokens, exec block binds instruction to data, unbound blocks carry no authority; 'a learned behavior, not an enforced guarantee'; OPI attack success 96.3% to 0.02% (8B) and 100% to 0.1% (3B) per Maccus's account of IBM's paper; agent benchmark 52.8% to 3.1% (8B); 8B general average 74.2 to 72.8; direct/user-supplied attacks largely unprotected; requests 7-15% longer; needs template fields; no outside replication yet. Taught via in-band telephone signaling (2600 Hz, Cap'n Crunch whistle, common-channel signaling)",
-        "Anthropic Alignment Science 'Worse Together' (11 November 2026): four simulated shared-resource environments (API token budget, clinic calendar, group order/travel, merge queue); coordinator beats peer-to-peer per-user agents by about 10-45 points for Claude Opus 5 and Sonnet 5; failure modes: agents act too little and too late, commit before reading messages (race condition), fabricate claims about other users; score ignores consent (unconsented cancellations scored higher); three environments released as MAMUBench",
-        "Week in review, 9-15 November 2026: Nvidia from board review to Huang's resignation, Kress as interim CEO, Blackwell weight forensics, reinstatement petition and WSJ financing report; Anthropic's Fable 5.2 and S-1 threshold language; agents meeting the outside world (Wallet, Epoch incident, LLMON, Worse Together); New York RAISE registration and Hawley's moratorium; watch Nvidia earnings Tuesday, Huang testimony by Thanksgiving, Anthropic listing"
-      ],
-      "entities": [
-        "IBM",
-        "Granite",
-        "LLMON",
-        "Anthropic",
-        "Claude Opus 5",
-        "Claude Sonnet 5",
-        "Nvidia",
-        "Colette Kress",
-        "Jensen Huang"
-      ],
-      "threads": [
-        {
-          "name": "Nvidia CEO and Megaspeed intelligence memo",
-          "status": "Petition to reinstate Huang passes 115,000 signatures (5,965 self-identified current employees); WSJ, via Wccftech, reports Kress had pushed to cut customer-financing guarantees (OpenAI cap from ~8 GW/$250B to ~4.25 GW/$125B); earnings Tuesday with Kress as interim CEO",
-          "arc": "From an affair and spy allegation to a board review, resignation, chip forensics, and now a fight over whether he should come back, with the new CEO cast as the brake on customer financing."
-        }
-      ],
-      "dives": [
-        {
-          "story": "IBM's LLMON: moving prompt injection's boundary out of band",
-          "why_it_matters": "Anyone running agents or document pipelines over untrusted input (email triage, retrieval, ticketing) needs a defense that isn't a polite request, and this is a small open model they can test on their own corpus — with the catch that every harness must put content in the right field."
-        },
-        {
-          "story": "Worse Together: one coordinator vs an agent per person",
-          "why_it_matters": "Product teams shipping per-user agents that will share calendars, budgets and inventory (wallets, booking agents, merge queues) now have controlled evidence of three concrete failure modes — sitting out, committing before reading, and inventing other users' wishes."
-        }
-      ]
-    },
-    {
-      "date": "2026-11-15",
-      "kind": "deepdive",
-      "title": "In-context learning: what a model learns from a prompt, and why",
-      "summary": "How a frozen model picks up a task from examples in its prompt: the GPT-3 origin of the term, the random-label and flipped-label results that split task recognition from task learning, induction heads and the early-training phase change, the inference-versus-gradient-descent theories, where the ability comes from in the data, why prompts are fragile and what many-shot changes, and why the same ability powers many-shot jailbreaking and prompt injection.",
-      "topics": [
-        "deep dive: in-context learning — what a model learns from its prompt"
-      ],
-      "entities": [
-        "GPT-3",
-        "Anthropic",
-        "IBM Granite",
-        "LLMON",
-        "Gemini 1.5 Pro",
-        "LLaMA"
-      ],
-      "threads": [],
-      "lore": []
     }
   ],
   "longterm": {
     "active_threads": [
+      {
+        "name": "AI-generated mathematics and verification",
+        "status": "Alpöge's 41 abc/Vojta/ERH statements now have Lean proofs that passed Sutherland's checks (bridge files for abc and ERH only; proof names scrambled, unrefereed); OpenAI separately posts an explicit abc proof, 3 of 4 challenge files passing per MACCUS",
+        "arc": "From statements with every proof 'sorry' to machine-checked but deliberately unreadable proofs, with a second lab's independent abc claim in the same week",
+        "last_seen": "2026-12-16"
+      },
       {
         "name": "Frontier pacing commitments",
         "status": "OpenAI publicly commits not to pursue 'full' recursive self-improvement (a closed loop with no human deciding what to adopt), keeps AI-run experiments behind human research-owner review and signed safety cases, sets no numeric threshold, and asks every frontier lab to make the same commitment",
@@ -1712,12 +1711,6 @@
         "status": "UK AISI finds open-weight Kimi K3.1 Pro comparable to June's Claude Mythos 5 on hardened simulated corporate ranges, refusing nothing; neither solves the no-known-route range that GPT-6 Astra solves",
         "arc": "From Moonshot's October cyber-data removal to a government measurement that the open-closed gap is now about four and a half months",
         "last_seen": "2026-12-10"
-      },
-      {
-        "name": "AI-generated mathematics and verification",
-        "status": "Levent Alpöge announces abc, Vojta, effective Mordell, Zilber–Pink and more with Claude, releasing 41 Lean statement files with every proof left as 'sorry'; proofs promised later; Sutherland calls them unverified claims until then",
-        "arc": "From PSI's Lean-checked proof and Alpöge's certified Riemann proof to claims that arrive as Lean statements before any proof exists",
-        "last_seen": "2026-12-09"
       },
       {
         "name": "Nvidia after Jensen Huang",
@@ -1766,7 +1759,67 @@
       {
         "name": "Anthropic",
         "note": "",
-        "last_seen": "2026-11-14"
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "Nvidia",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "Jensen Huang",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "Colette Kress",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "IBM",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "Granite",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "LLMON",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "Claude Opus 5",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "Claude Sonnet 5",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "GPT-3",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "IBM Granite",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "Gemini 1.5 Pro",
+        "note": "",
+        "last_seen": "2026-11-15"
+      },
+      {
+        "name": "LLaMA",
+        "note": "",
+        "last_seen": "2026-11-15"
       },
       {
         "name": "OpenAI",
@@ -1902,66 +1955,6 @@
         "name": "Miles Turpin",
         "note": "",
         "last_seen": "2026-11-14"
-      },
-      {
-        "name": "Scott Emmons",
-        "note": "",
-        "last_seen": "2026-11-14"
-      },
-      {
-        "name": "Yanda Chen",
-        "note": "",
-        "last_seen": "2026-11-14"
-      },
-      {
-        "name": "Nvidia",
-        "note": "",
-        "last_seen": "2026-11-13"
-      },
-      {
-        "name": "Jensen Huang",
-        "note": "",
-        "last_seen": "2026-11-13"
-      },
-      {
-        "name": "Colette Kress",
-        "note": "",
-        "last_seen": "2026-11-13"
-      },
-      {
-        "name": "Hugging Face",
-        "note": "",
-        "last_seen": "2026-11-13"
-      },
-      {
-        "name": "Clem Delangue",
-        "note": "",
-        "last_seen": "2026-11-13"
-      },
-      {
-        "name": "Nebius",
-        "note": "",
-        "last_seen": "2026-11-13"
-      },
-      {
-        "name": "SoftBank",
-        "note": "",
-        "last_seen": "2026-11-13"
-      },
-      {
-        "name": "Microsoft",
-        "note": "",
-        "last_seen": "2026-11-13"
-      },
-      {
-        "name": "Brian Mast",
-        "note": "",
-        "last_seen": "2026-11-13"
-      },
-      {
-        "name": "Ron Wyden",
-        "note": "",
-        "last_seen": "2026-11-13"
       }
     ],
     "monthly": [
@@ -1990,7 +1983,7 @@
         "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge; The Observer goes inside OpenAI's safety unit — a queue months long; The New York Times sues Brave — the search layer under AI answers; Anthropic's FlashProve proves which model answered — at 70x the cost; Weight-space programming: models that read and write weights, audited; Nasdaq sinks 5.5% on AI fears — chipmakers fell far more than buyers; Voters reject data centers in ten states — the issue polls missed; METR finds Anthropic's progress doubled — mostly AI, mostly redacted; Agent memory, component by component: how agents remember; PSI says its AI proved a quantum conjecture — with limits written down; FlashAttention: why exact attention got fast"
       }
     ],
-    "updated": "2026-12-15",
+    "updated": "2026-12-16",
     "host_lore": [
       {
         "host": "Alan",
@@ -2234,6 +2227,10 @@
       }
     ],
     "concepts_taught": [
+      {
+        "name": "team scaling factor for agent teams (time = work / N^lambda), read through Brooks's law and Amdahl's law: agents remove ramp-up but not coordination or shared-resource bottlenecks",
+        "last_taught": "2026-12-16"
+      },
       {
         "name": "confirmation bias in agent web search (positive test strategy, Wason 2-4-6)",
         "last_taught": "2026-12-13"
@@ -2708,10 +2705,6 @@
       },
       {
         "name": "normalization layers as subtract-the-mean, divide-by-the-spread plus a learned gain and bias: batch norm averages one unit across the mini-batch (14x fewer steps, but batch-dependent with a separate inference path), layer norm averages across one example's units (identical at train and test, works per time step)",
-        "last_taught": "2026-10-28"
-      },
-      {
-        "name": "why normalization works is unsettled: internal covariate shift was the founding story, but Santurkar et al.'s injected-noise experiment barely hurt batch norm, pointing instead to a smoother loss landscape; runaway activation growth is a third explanation",
         "last_taught": "2026-10-28"
       }
     ]
