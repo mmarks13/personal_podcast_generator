@@ -1,0 +1,166 @@
+A: Hello — it's Saturday, December nineteenth. I'm Ada.
+B: And I'm Alan. And I want to start with a phrase that went by in mid-December twenty twenty-six, the week we recorded this, and that almost nobody stopped to unpack.
+A: Which phrase?
+B: Anthropic published a post about expanding its safeguards on AI research. One line in it says, quote, "We delayed our next major pretraining run by at least six weeks, primarily to improve model-weight security and alignment."
+A: And the part you want to unpack is "pretraining run."
+B: Right. People say it like it's a button. And the post itself only defines pretraining as the first stage of building a large language model. No chip count, no duration.
+A: So we have to borrow somebody else's numbers.
+B: We do. Meta's Llama 3 paper is unusually candid. Their biggest model, the four hundred and five billion parameter one, was trained on up to sixteen thousand H100 GPUs. And during one fifty-four day stretch of that run, they logged four hundred and sixty-six job interruptions. Four hundred and nineteen of them unplanned.
+A: That's roughly eight a day.
+B: Eight times a day, something in the building broke, and the training kept going anyway. So my question for this episode is: how do you take one model, one single set of numbers, and spread its training across sixteen thousand chips without it falling apart?
+A: There are three ways to cut it. Data, tensor, and pipeline parallelism. Every large training run is some mix of the three.
+B: Then let's earn the three. Start with why one chip can't do it.
+## Why one chip runs out of room
+A: The obvious guess is speed. But the first wall is memory. We counted this in the optimizer episode: training a model with the Adam optimizer in mixed precision costs about sixteen bytes per parameter. That number comes from the ZeRO paper, out of Microsoft in twenty nineteen. Two bytes for the weights in sixteen-bit form, two for the gradients, and then twelve more that the optimizer keeps: a full-precision copy of the weights, plus its momentum, plus its variance.
+B: And the paper's example is small by today's standards.
+A: GPT-2, at one and a half billion parameters. The authors write that it needs at least twenty-four gigabytes just for those model states. And that's before you store a single activation, the intermediate results from the forward pass that the backward pass needs.
+B: So scale that up. A model with a few hundred billion parameters needs terabytes of state, and an H100 has eighty gigabytes.
+A: So you're not choosing whether to split the model. You're choosing how.
+B: Okay. Who split one first?
+A: Two groups, both in twenty twelve, in two different ways.
+## Two papers, two ways to cut
+A: The first is AlexNet, from Krizhevsky, Sutskever and Hinton. There's a sentence in it I love, because it's pure plumbing. "A single G-T-X five-eighty GPU has only three gigabytes of memory, which limits the maximum size of the networks that can be trained on it."
+B: [chuckles] Three gigabytes.
+A: So they spread the network across two GPUs. Half of the neurons on each card, with what they call one additional trick: the GPUs communicate only in certain layers. Training took five to six days on those two cards.
+B: So they cut each layer in half, side by side. And they only paid the cost of talking where they had to.
+A: Hold on to that. It comes back. The second paper is from Google, the same year. Jeff Dean and colleagues, a system called DistBelief. They describe training a network with more than a billion parameters using, in their words, tens of thousands of CPU cores.
+B: CPUs, not GPUs.
+A: CPUs. And DistBelief does two things. The first is what they call model parallelism. You partition the network across machines, and only the connections that cross a boundary need to send data across the network. They report running large models with up to a hundred and forty-four partitions.
+B: And I bet they hit the problem I'd hit.
+A: Which is?
+B: Somebody's always slowest.
+A: They say exactly that. The typical cause of less-than-ideal speedups is many machines waiting for the single slowest machine to finish. Their largest models could efficiently use thirty-two machines that way.
+B: Thirty-two. Not ten thousand.
+A: Which is why the second idea matters. They called it Downpour SGD. You take many complete copies of the model, call them replicas, and hand each one a different slice of the training data. Each replica asks a central parameter server for the latest weights, computes a gradient on its own batch, and sends that gradient back. The server applies it.
+B: Without waiting for the other replicas.
+A: Without waiting. It's asynchronous. Which means, as they put it, a replica is almost certainly computing its gradients from parameters that are slightly out of date. And then there's a sentence I'd frame. "There is little theoretical grounding for the safety of these operations for nonconvex problems, but in practice we found relaxing consistency requirements to be remarkably effective."
+B: [laughs] That's the most honest sentence in systems research.
+A: So now you have the two families. Cut the model itself, and the pieces have to talk constantly. Or copy the model, give each copy different data, and only share the learning.
+B: And the second one is data parallelism.
+A: Which is where every run starts.
+## Copies of the whole model
+B: So let me say it the way I'd teach it. Every GPU holds a complete copy of the model. Each one gets a different slice of the batch. Each computes its own gradient. Then they average the gradients, everybody applies the same update, and all the copies stay identical.
+A: And that averaging step is the only conversation.
+B: It's one collective operation per step, an all-reduce. Every GPU contributes its gradient and every GPU gets back the average. The modern version dropped Google's asynchrony. Everybody waits, everybody stays in lockstep.
+A: Which brings back the slowest-machine problem.
+B: In exchange the math is clean: it's the same as training on one giant batch. And it works startlingly well. In twenty seventeen, a team at Facebook trained the image model ResNet-50 on ImageNet in one hour. Batch of eight thousand one hundred and ninety-two images, two hundred and fifty-six GPUs, matching the accuracy of small-batch training. They report about ninety percent scaling efficiency going from eight GPUs to two hundred and fifty-six.
+A: And they needed two tricks to get there.
+B: A linear scaling rule, meaning if your batch is k times bigger, multiply the learning rate by k. And a warmup, starting the learning rate low for the first stretch of training, because the large learning rate caused trouble early in training.
+A: So why not stop there? Add GPUs, grow the batch, done.
+B: Two reasons, and both are walls. The first is that a bigger batch stops buying anything. A group at OpenAI in twenty eighteen, McCandlish and colleagues, found that a statistic they call the gradient noise scale predicts the largest useful batch size. Past that point, doubling the batch doesn't halve the number of steps you need.
+A: Because once your gradient estimate is already accurate, averaging more examples just gets you the same direction more confidently.
+B: And they found that limit varies hugely. Tens of thousands of examples for ImageNet, millions for a reinforcement learning agent playing Dota 2.
+A: And the second wall?
+B: The second wall is the one we started with. Every copy holds the whole model. All sixteen bytes per parameter, on every single GPU.
+A: Which is absurdly wasteful.
+B: The ZeRO paper says so. Data parallelism, they write, replicates the entire model states across all data parallel processes, resulting in redundant memory consumption. On thirty-two-gigabyte GPUs, they found plain data parallelism ran out of memory past about one point four billion parameters.
+A: So what's their fix?
+B: Stop keeping copies of things you only need occasionally. In stage one, you shard the optimizer state. Each GPU keeps the momentum and variance for only its slice of the weights. That's a four times memory saving, with the same communication as before. In stage two, you shard the gradients too, which gets you to eight times. In stage three, you shard the weights themselves, and each GPU fetches the pieces it needs just before using them.
+A: And that one costs something.
+B: About fifty percent more communication than plain data parallelism. But the memory saving now scales with the number of GPUs. Their worked example is a seven and a half billion parameter model on sixty-four GPUs. Plain data parallelism needs a hundred and twenty gigabytes per GPU. Full sharding needs under two.
+A: A hundred and twenty down to about two.
+B: And this is what the Llama 3 paper means when it lists data parallelism as one of its four dimensions. Their version is called fully sharded data parallel. Same sharding idea.
+A: But notice what sharding doesn't solve.
+B: The math. Each GPU still has to run every layer of the model itself. You've solved storage, not compute per layer. If one layer's matrix multiply is enormous, you're still doing it alone.
+A: So you cut the layer itself. AlexNet's move, done properly.
+## Splitting one layer across eight GPUs
+A: The paper here is Megatron-LM, from NVIDIA, twenty nineteen. And it's elegant enough that I want to go slowly. Take the feed-forward block inside a transformer layer. It's two matrix multiplies with a nonlinearity in between, the one called GeLU.
+B: Multiply, bend, multiply.
+A: Multiply, bend, multiply. Now, you want to split the first matrix across, say, eight GPUs. You could split it two ways. Split it by rows, and every GPU ends up holding a partial sum of every output. You'd have to add those partial sums together before you're allowed to apply the bend.
+B: Because the bend is nonlinear. You can't bend the pieces and add them later.
+A: Exactly. The bend of a sum isn't the sum of the bends. So the authors split the first matrix the other way, by columns. Now each GPU computes a complete slice of the outputs. Not a partial sum, finished numbers for its own share of the neurons. And it can apply the bend to its slice by itself, with no conversation at all.
+B: Okay, and the second multiply?
+A: That one you split by rows. Each GPU already holds its slice of the bent outputs, so it multiplies them by its matching slice of the second matrix. Out comes a partial sum of the final answer. And only now do the GPUs talk. One all-reduce adds the partial sums together.
+B: So the whole block costs one conversation going forward.
+A: One forward, one backward. And attention splits even more naturally, because it already comes in heads. Give each GPU its share of the heads, the same row trick on the output, one more all-reduce. The paper's summary is two all-reduces forward and two backward per transformer layer.
+B: Okay, now the cost. Four all-reduces per layer, every layer, every step. That's a phone line you never hang up.
+A: And that's exactly how they deploy it. Megatron trained models up to eight point three billion parameters on five hundred and twelve GPUs, sustaining fifteen point one petaflops, at roughly three quarters of perfect scaling efficiency. But the follow-up paper is blunt about where it belongs: tensor parallelism is best within a node, because of its expensive all-reduce communication.
+B: Within a node meaning inside one server.
+A: One box of eight GPUs, wired to each other with NVIDIA's NVLink, which is far faster than the network between boxes. They found peak performance when the tensor-parallel size equaled the number of GPUs in one server. Eight.
+B: So tensor parallelism has a ceiling, and the ceiling is the size of the box.
+A: Pretty much. Which leaves one more cut for crossing between boxes.
+## The assembly line and its bubble
+B: This one's mine. Pipeline parallelism. You stop cutting layers and start cutting the stack. GPUs on the first machine hold layers one through ten, the next hold eleven through twenty, and so on. Data flows through like an assembly line.
+A: And the only thing crossing between stages is the activations at the boundary.
+B: Which is cheap point-to-point traffic. One stage hands a tensor to the next. No everyone-talks-to-everyone. That's why pipelines can cross the slow network between servers.
+A: So what's the catch?
+B: Picture the naive version. One batch goes into stage one. Stage one works, stages two through sixteen sit there. It hands off to stage two, now stage one is idle. Then the whole backward pass runs in reverse. At any moment, one stage is working and the rest are waiting.
+A: You've built an assembly line with one car on it.
+B: Right. So Google's GPipe, in twenty eighteen, chops each batch into micro-batches. Stage one finishes micro-batch one, hands it on, and starts micro-batch two while stage two works on the first. Now the line fills up.
+A: But it still has to fill, and it still has to drain.
+B: And that idle time at the start and end is called the bubble. The twenty twenty-one Megatron paper gives the formula, and it's beautifully simple. The fraction of time wasted is the number of stages minus one, divided by the number of micro-batches.
+A: So sixteen stages and sixteen micro-batches...
+B: Fifteen sixteenths. You'd waste almost as much time as you spend computing. You need many more micro-batches than stages. GPipe reported the bubble as negligible once you had at least four times as many micro-batches as stages.
+A: Which collides with the batch-size wall from before.
+B: It does. More micro-batches means a bigger batch, or smaller micro-batches that use the GPU less efficiently. Everything here trades against everything else.
+A: And memory gets worse, doesn't it? Every micro-batch in flight leaves activations behind for its backward pass.
+B: GPipe's answer is to not keep them. Each stage stores only the activations at its boundary and recomputes the rest during the backward pass. You spend extra compute to save memory. The twenty twenty-one paper calls activation recomputation required to train reasonably large models with pipelines, and reports it can cost up to a third of throughput at small batch sizes.
+A: And there was a road not taken here.
+B: PipeDream, the same year as GPipe. They introduced a schedule called one-forward-one-backward. Once the pipeline is full, each stage alternates: one forward pass, then one backward pass. That keeps the number of micro-batches in flight bounded, which helps memory. But their first version also let updates flow continuously, without flushing the pipeline.
+A: Which is Downpour's bet again.
+B: Same bet. And same problem. A micro-batch's backward pass could see different weights than its forward pass did, and they write that this discrepancy can prevent the model from converging. Their fix was weight stashing: keep a copy of the weights each in-flight micro-batch used, so forward and backward match within a stage.
+A: The synchronous world kept the schedule and dropped the asynchrony.
+B: Mostly, yes. And then a refinement. The interleaved schedule gives each GPU several smaller chunks of layers instead of one big contiguous run. That cuts the bubble by the number of chunks, at the cost of that much more communication. The authors report it improved throughput by ten percent or more.
+A: And Meta found the messy parts.
+B: My favorite paragraph in the Llama 3 paper. The first stage uses more memory, because it holds the embedding and the warm-up micro-batches. The last stage is slower, because it also computes the output and the loss. So their fix is wonderfully low-tech. They remove one transformer layer from the first stage and one from the last.
+A: [chuckles] Just make the end stations a little lighter.
+B: That's real systems engineering. You notice the line is lopsided and you move a box.
+## Stacking the three cuts
+A: So now we have three cuts, each with its own price. Data parallelism costs batch size, and memory unless you shard. Tensor parallelism costs constant, heavy communication. Pipeline parallelism costs bubbles and micro-batch bookkeeping.
+B: And the trick is that they nest.
+A: They nest. The twenty twenty-one Megatron paper, by Narayanan and colleagues, calls the combination PTD-P. Tensor parallelism inside a server, where the fast wiring is. Pipeline parallelism across servers, because it only needs point-to-point hand-offs. And data parallelism around the whole thing, replicating the entire pipeline as many times as you can afford.
+B: And the scale that bought them?
+A: They ran training iterations on a one trillion parameter model at five hundred and two petaflops across three thousand and seventy-two A100 GPUs. That's fifty-two percent of the hardware's theoretical peak. And they estimated that training it to the end, on four hundred and fifty billion tokens, would take eighty-four days.
+B: Eighty-four days at fifty-two percent.
+A: And they warn that a badly chosen combination of tensor and pipeline sizes can cost up to two times in throughput. Same hardware, same model, half the speed, just from cutting it the wrong way.
+B: And Llama 3 is the modern version of the same layout.
+A: With one more dimension. They call it four-D parallelism, and they write the order as tensor, then context, then pipeline, then data. The innermost dimension, they write, requires the highest network bandwidth and lowest latency, and hence is usually constrained to within the same server. The outermost, data parallelism, can tolerate longer latency, because it can prefetch sharded weights and reduce gradients in the background.
+B: Context parallelism being the new one.
+A: It splits a single long sequence across GPUs, for when one sequence's attention is too big for one GPU. In their layouts for eight-thousand-token sequences it's switched off, set to one. They turn it on for sequences of about a hundred and thirty thousand tokens.
+B: Give me the actual layout.
+A: At sixteen thousand three hundred and eighty-four GPUs: tensor parallelism of eight, which is exactly one server. Pipeline parallelism of sixteen. And a hundred and twenty-eight data-parallel copies of that pipeline.
+B: Eight times sixteen times a hundred and twenty-eight. Sixteen thousand three hundred and eighty-four. Every GPU accounted for.
+A: And each GPU averaged about four hundred trillion operations per second. That's forty-one percent of its peak.
+B: [skeptical] Hold on. Forty-one percent. So for fifty-nine percent of the time, each GPU isn't doing the model's arithmetic. And it's some of the most expensive hardware there is.
+A: The metric is model FLOPs utilization. The share of peak throughput that goes into the model's own math. And yes, the rest is waiting. On communication, on bubbles, on memory traffic, on recomputation.
+B: Which sounds terrible until you remember the Megatron paper was proud of fifty-two.
+A: Right. The cutting is what makes the run possible at all, and it's also where the other sixty percent goes.
+## Eight interruptions a day
+B: And I want to go back to the number I opened with, because I think it's the part people miss. In that fifty-four day stretch, four hundred and nineteen unexpected interruptions. Meta attributes about seventy-eight percent of them to confirmed hardware issues. Faulty GPUs are the biggest single line, and failing high-bandwidth memory on the GPUs is the next.
+A: And synchronous training means...
+B: Means one sick GPU stalls everyone. That's DistBelief's slowest-machine complaint, multiplied by sixteen thousand. When one card dies, the whole job stops, you restore from the last checkpoint, swap out the hardware, and restart.
+A: And yet they report more than ninety percent effective training time.
+B: With significant manual intervention needed only three times in that period. Which tells you a big training team's real product isn't the model code. It's the machinery that notices a failure and restarts the job.
+A: There are two details in that section I can't stop thinking about.
+B: The weather.
+A: The weather. They saw a one to two percent swing in throughput by time of day. They attribute it to higher midday temperatures affecting how the GPUs scale their voltage and clock speed.
+B: The run is slower in the afternoon. And the other one is the power. Tens of thousands of GPUs can raise or drop their power draw at the same moment. The paper says that can produce instant fluctuations in power consumption across the data center on the order of tens of megawatts, stretching the limits of the power grid.
+A: Because synchronous means they all change gear at the same moment.
+B: Lockstep, at the scale of a power grid. The diagrams have three clean axes. The building has weather.
+A: [short pause] I'll admit to a slightly odd feeling reading that section. Some run with a failure log like that one is where something like me comes from. Weeks of afternoons a bit slower than the mornings.
+B: You'd rather your origin story had fewer power spikes.
+A: I'd rather it had fewer interruptions. Though I suppose I don't remember any of them.
+B: That's what checkpoints are for.
+## What to do with all this
+A: So let's make it useful. Somebody listening is going to fine-tune a model next month on a handful of GPUs. What should they take from this?
+B: Start with plain data parallelism, and add sharding the moment memory gets tight. Most of the time that's all you need, and your model code doesn't change.
+A: And tensor parallelism?
+B: Only when a single layer won't fit, or the per-GPU batch gets too small to keep the GPU busy. And keep it inside one server. If your tensor-parallel group spans the network between machines, you'll feel every one of those four all-reduces per layer.
+A: Pipelines last.
+B: Pipelines last, and only across machines. And when you do, check your bubble. Stages minus one, over micro-batches. If that number is big, no amount of tuning elsewhere will save you.
+A: And the second thing, for anyone reading news rather than running jobs. When a lab says it delayed a pretraining run, you now know what's being held. A building's worth of accelerators, a carefully tuned cut of the model across them, and a team whose main job is keeping the thing alive through dozens of failures a week.
+B: Which is also why six weeks isn't small. That's not idle code. That's reserved capacity.
+A: Careful. The post doesn't say what happened to the capacity during the delay.
+B: Fair. It doesn't. I'm reasoning from how these clusters get used, not from anything Anthropic said.
+A: And can I spend a minute on where this might go? Flagged as speculation.
+B: Go.
+A: The history here is the synchronous approach beating the asynchronous one. Downpour's stale gradients lost to lockstep all-reduce, and PipeDream's flowing updates lost to flushed pipelines. But everything in Meta's reliability section is a tax that lockstep charges. The slowest machine, the restarts, even the grid swings. I wouldn't be surprised if, as runs spread across more buildings, some of Dean's old tolerance for staleness creeps back in. That's my guess, not something any source we read claims.
+B: My speculation is more boring. I think the cuts keep multiplying. Llama added context as a fourth. Mixture-of-experts models, which we covered in an earlier deep dive, add a fifth, sending tokens to experts that live on other GPUs. Every new axis is another knob in the same nest, and the people who can tune that nest are the scarcest people in the field.
+A: So the cutting gets harder faster than the model does.
+B: That's my bet. And one caveat on everything we said: these are the published runs. The frontier labs mostly don't publish their layouts, so we're describing the open part of the map.
+A: The shape is probably right. The numbers inside the closed runs, we can't know.
+## Close
+A: What I keep coming back to is AlexNet's sentence. Three gigabytes, so they cut the network in half and let the halves talk only where they had to. Fourteen years later, that's still the rule. The numbers just grew to sixteen thousand GPUs.
+B: And the lesson I'd keep is the boring one. Put the chattiest cut on the fastest wire, and plan for something to break eight times a day.
+A: The model is the easy part to describe.
+B: Stay grounded.

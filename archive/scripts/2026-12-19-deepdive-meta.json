@@ -1,0 +1,93 @@
+{
+ "date": "2026-12-19",
+ "kind": "deepdive",
+ "title": "Data, tensor and pipeline parallelism: three ways to cut a model",
+ "summary": "How one model's training is spread across thousands of GPUs: copying it (data parallelism and ZeRO sharding), splitting each layer (Megatron's tensor parallelism), and splitting the stack (GPipe and PipeDream pipelines and their bubble), then how Megatron and Llama 3 nest the three cuts and what a sixteen-thousand-GPU run's failure log looks like.",
+ "sources": [
+  {
+   "group": "Primary sources",
+   "title": "Krizhevsky, Sutskever, Hinton — ImageNet Classification with Deep Convolutional Neural Networks (2012)",
+   "url": "https://proceedings.neurips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Dean et al. — Large Scale Distributed Deep Networks (DistBelief, 2012)",
+   "url": "https://papers.nips.cc/paper/2012/hash/6aca97005c68f1206823815f66102863-Abstract.html"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Goyal et al. — Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour (2017)",
+   "url": "https://arxiv.org/abs/1706.02677"
+  },
+  {
+   "group": "Primary sources",
+   "title": "McCandlish et al. — An Empirical Model of Large-Batch Training (2018)",
+   "url": "https://arxiv.org/abs/1812.06162"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Rajbhandari et al. — ZeRO: Memory Optimizations Toward Training Trillion Parameter Models (2019)",
+   "url": "https://arxiv.org/abs/1910.02054"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Shoeybi et al. — Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism (2019)",
+   "url": "https://arxiv.org/abs/1909.08053"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Huang et al. — GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism (2018)",
+   "url": "https://arxiv.org/abs/1811.06965"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Harlap, Narayanan et al. — PipeDream: Fast and Efficient Pipeline Parallel DNN Training (2018)",
+   "url": "https://arxiv.org/abs/1806.03377"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Narayanan et al. — Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM (2021)",
+   "url": "https://arxiv.org/abs/2104.04473"
+  },
+  {
+   "group": "Primary sources",
+   "title": "Llama Team, Meta — The Llama 3 Herd of Models (Section 3.3, infrastructure and reliability)",
+   "url": "https://arxiv.org/abs/2407.21783"
+  },
+  {
+   "group": "Further reading",
+   "title": "Anthropic — Expanding our safeguards on AI research (18 Dec 2026)",
+   "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+  }
+ ],
+ "topics": [
+  "deep dive: data, tensor and pipeline parallelism in large-model training"
+ ],
+ "entities": [
+  "Megatron-LM",
+  "NVIDIA",
+  "ZeRO",
+  "Microsoft",
+  "GPipe",
+  "Google",
+  "PipeDream",
+  "DistBelief",
+  "AlexNet",
+  "Llama 3",
+  "Meta",
+  "Anthropic"
+ ],
+ "threads": [],
+ "concepts_taught": [
+  "why training needs splitting at all: mixed-precision Adam's 16 bytes per parameter (ZeRO; GPT-2 1.5B needs at least 24 GB of model states) against 80 GB per GPU",
+  "the 2012 fork between model and data parallelism: AlexNet's two 3 GB GTX 580s communicating only at certain layers, DistBelief's partitioned models (up to 144 partitions, slowest-machine waits) and asynchronous Downpour SGD with stale gradients from a parameter server",
+  "synchronous data parallelism and its two walls: one all-reduce of gradients per step (Goyal's 8,192-image batch on 256 GPUs in one hour with linear LR scaling and warmup), the largest useful batch predicted by the gradient noise scale, and full model-state replication fixed by ZeRO sharding (optimizer state 4x, plus gradients 8x, plus weights linear in GPU count at 1.5x communication; FSDP)",
+  "Megatron tensor parallelism: the feed-forward block's first matrix split by columns so GeLU runs locally, the second by rows with one all-reduce; attention split by heads; two all-reduces forward and two backward per layer, so it stays inside one NVLink server of 8 GPUs",
+  "pipeline parallelism: layer stages with cheap point-to-point hand-offs, micro-batches (GPipe), the bubble fraction (stages-1)/micro-batches and the 4x micro-batches rule, activation recomputation, PipeDream's 1F1B schedule and weight stashing against stale weights, interleaved stages, and Llama 3's lighter first and last stages",
+  "nesting the cuts (PTD-P; Llama 3's [TP, CP, PP, DP] ordering by bandwidth need): 1T parameters at 502 PFLOP/s on 3,072 A100s at 52% of peak; Llama 3's 16,384 GPUs as TP 8 x PP 16 x DP 128 at 41% MFU; bad tensor/pipeline choices costing up to 2x",
+  "operating a synchronous run at scale: Llama 3's 419 unexpected interruptions in 54 days (~78% hardware), >90% effective training time, diurnal 1-2% throughput swings from heat, and tens-of-megawatt power fluctuations"
+ ],
+ "lore": [],
+ "listener_note": null,
+ "word_band": null
+}

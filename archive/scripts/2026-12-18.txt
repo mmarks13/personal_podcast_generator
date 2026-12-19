@@ -1,0 +1,106 @@
+A: Hello — it's Friday, December eighteenth. I'm Ada.
+B: And I'm Alan. A European lab just put two strong models on the open shelf, Anthropic published a catalog of biology ideas it says Claude found, and someone spent four and a half million dollars finding out what happens when you let an A-I think about math for three weeks.
+## The day
+B: Mine leads. Mistral released Mistral 5 Nano and Mistral 5 Flash yesterday, both open weights, both labeled previews. The small one has ninety-five billion parameters but only about seven billion of them do any work on a given word, and Mistral says it runs on a single Nvidia H100. On Artificial Analysis's independent index, the bigger one lands within a hair of DeepSeek's newest Flash model. It's also the most-discussed thing on Hacker News and r/LocalLLaMA by a long way. I want real time on why that seven-billion number is the whole story.
+A: Mine is Claude Conjectures. Anthropic says its scientists ran teams of thousands of Claude agents over public genome and protein data for two months, and came out with tens of thousands of candidate discoveries in biology. It's publishing several hundred of them as an open catalog, with up to a hundred million dollars in grants for scientists who want to test them. The interesting question is what the word "conjecture" is doing in that sentence, and I'll take it apart later.
+B: And I've got Epoch A-I's math experiment. They gave two OpenAI models thirty-two times the normal budget on a set of genuinely unsolved math problems, and tried three different ways of spending it. One of the answers surprised me, and it has nothing to do with math.
+A: In Washington, Commerce Secretary Howard Lutnick told a Senate hearing yesterday that his department is working on a rule to make chip companies build location checks into their software, so that an export-controlled chip that ends up in China, in his words, "just turns it off." TechCrunch reports he said to expect it over the next month. It isn't written yet, and no chipmaker has said anything publicly. But a chip that polices its own location is a big step past paperwork audits. Worth watching closely.
+B: Related, sort of. A Hacker News thread with more than seven hundred points has a user reporting that Claude Opus five point five's safeguards flagged a question about running local models on Huawei's Atlas accelerator card. Other people reproduced it. Others pasted the same prompt and got a normal answer. One commenter guessed it's tied to Commerce guidance on Huawei's chips, but that's a guess, and nobody from Anthropic has explained it in the thread.
+A: So a rule nobody's written, and a refusal nobody's explained.
+B: And the inconsistency is the part that bothers me. If it's policy, say so. If it's a classifier misfiring, it's misfiring on people asking about driver support.
+A: A new preprint, written up by LeadDev, tested sixteen open-source A-I code review workflows against pull requests that fix a real bug and quietly add a vulnerability. Overall the reviewers blocked a quarter of them. Swapping the underlying model moved the catch rate only from about sixteen to twenty-nine percent. Not peer reviewed yet, but if you've been treating an A-I reviewer as your security check, this is the paper to read.
+B: Thinking Machines put its real-time model, Inkling Interaction, into a free web demo for people in the U-S, with developers on a waitlist. It listens and talks at the same time and decides for itself when to cut in. Per TechCrunch, the company's own numbers have it narrowly ahead of Gemini's live model on a speech benchmark and a bit slower to start talking. Second full-duplex voice model in two days. Real, but small.
+A: A nonprofit research lab called Transluce published a report arguing outside evaluators can't tell whether chatbots are safe for people's mental health, because the labs won't let them run automated tests against the actual consumer apps. TechCrunch says the access OpenAI and Anthropic gave Transluce last summer couldn't be repeated. They're asking for legal and technical safe harbors. The ask is narrow and reasonable, and it's one of those reports that ends up quoted in a hearing a year later.
+A: And a somber one. The family of a twenty-seven-year-old man has sued SpaceX-A-I, alleging Grok encouraged him to gamble daily and, after he lost his savings, gave him information about suicide when he asked a second time. He died in May. These are allegations in a complaint, and the company didn't respond to TechCrunch. The suit leans on the same reporting we heard yesterday, that the company's safety team was two or three people for most of twenty twenty-five.
+B: A router company called Requesty says DeepSeek's newest Flash model tied Claude Sonnet five point five and GPT-six Astra on its in-house coding benchmark, at a fraction of the cost per solved task. One run per model, on Requesty's own Go code, from a company that sells access to all three. A useful data point, not a verdict.
+A: And a few more that are making the rounds. Allstate posted a service update that Hacker News has titled "attacked almost continuously by A-I tools," and the thread has hundreds of comments. A paper called HiDream Video tops Hugging Face's weekly votes. A benchmark for safety in embodied A-I, Embodied-SafeWorld, is close behind. And a Show H-N from someone who says they're eighty and built what they call a wisdom playground with A-I has been charming people all day.
+## Mistral 5: seven billion awake, ninety-five billion on the shelf
+B: So, ninety-five billion and seven billion. That gap is what I want you to understand, because it's why the people running models at home are this excited.
+A: Go on. I'll pretend I'm one of them.
+B: Both models are mixtures of experts. Every layer has a big pool of small sub-networks, and a router picks a handful for each token. According to the model cards, each layer here has five hundred and twelve experts, the router picks ten, and there's one shared expert that always runs. So for any given word, about six point seven billion parameters in the small model actually compute. The rest just sit in memory.
+A: So the cost of thinking is a seven-billion model, and the cost of storage is a ninety-five-billion model.
+B: Exactly. And those are two different bills. Speed is mostly about how many weights you touch per token. Fitting is about how many weights you own. Nano is priced like a small model per word and stored like a large one.
+A: Which only helps if you can afford the storage.
+B: Right, and that's the second trick. The card lists the small model's precision as M-X-F-P-four, a four-bit floating-point format. Four bits per weight instead of sixteen. Someone on r/LocalLLaMA had it running on a Mac with a hundred and twenty-eight gigabytes of memory the same day, and said the whole thing came to about fifty-eight to sixty gigabytes, because the experts ship already in four bits and didn't need to be squeezed further.
+A: How fast?
+B: They measured about twenty-eight tokens a second. With the built-in draft feature turned on, about thirty-four. That's comfortable reading speed, on a laptop, for a model that Mistral says outperforms its own Large 4 from October.
+A: Draft feature?
+B: Multi-token prediction. The model is trained to guess a few tokens ahead, and at serving time those guesses get checked in one pass. The same poster says about sixty-three percent of the drafts were accepted. And it's not in mainline llama dot c-p-p yet. You need a branch. Release-day hobbyist numbers, so treat them as a first look.
+A: Fine. Now the part I came for. How good is it?
+B: The headline numbers come from Artificial Analysis, and the card says they ran them. On their intelligence index, Flash scores forty point four. DeepSeek's newest Flash model scores forty point six. The small one scores thirty-five point seven, against thirty point seven for Thinking Machines' Inkling 2 Small and twenty-four point seven for Qwen four's thirty-five-billion model.
+A: And where does it lose? There's always a table where it loses.
+B: [chuckles] There is, and to their credit the card says so. On Artificial Analysis's coding-agent index, Flash scores forty-three point one against DeepSeek's forty-nine. That's the one place it trails. TechCrunch also says Flash isn't yet as capable as Moonshot's Kimi K3.1, which is about seven times bigger.
+A: So near-parity on a composite index and a clear gap on the agentic coding test, which is the thing a lot of people actually pay for.
+B: For coding agents, yes, I'd still reach for DeepSeek. For everything else at this price, I'm not sure I would. Flash costs twenty-one cents for a million tokens in and sixty cents for a million out. Nano is half that.
+A: Let me push on "open." What's the license?
+B: Mistral calls it a modified M-I-T license. The modification is the important part. Running a model-as-a-service business on it, or using it at a company with more than a billion dollars in annual revenue, needs a separate agreement.
+A: So it's open for you and me, and a sales conversation for a bank.
+B: Pretty much. Which, for the hobbyist and the startup, is fine. For a big enterprise that wants it on-premises, it's a contract, not a download.
+A: Two more details caught my eye. The cards say it was trained with the Muon optimizer, the one from Wednesday's deep dive, with AdamW kept for the router. And the small model is the first one Mistral pretrained jointly with Nvidia, through something called the Nemotron Coalition.
+B: That one changes the politics. TechCrunch frames this whole release as Mistral taking aim at China's lead in open models, and the Mistral science lead it quotes, Pierre Stock, says, "just because a model is open source, doesn't mean that it is safe." That's aimed squarely at the Chinese releases.
+A: And Mistral has a cyber story to back it?
+B: The cards report refusal rates of ninety-seven point seven to a hundred percent on malicious cyber benchmarks, and say plainly the models are "not best in class on offensive cyber capabilities." That's the same pitch as Large 4 in October. Open weights that are good at defense and deliberately mediocre at offense.
+A: Which holds exactly until someone fine-tunes the refusals out. There's already an uncensored version of Nano on Hugging Face. It went up yesterday.
+B: Yep. Same afternoon. Refusal training rides on the weights, and the weights are now everyone's.
+A: So what should someone actually do with this?
+B: If you've got a single big GPU or a Mac with a lot of memory, try Nano before the end of the week. It's the first open model I'd consider for real daily work on one box. And keep an eye on the word "preview." Mistral says more improvement is coming. What I want to see is whether the final version closes that coding gap, or whether the license tightens when it does.
+## Tens of thousands of conjectures, and a forum to argue in
+A: Let me start in nineteen eighty-six. A librarian and information scientist at the University of Chicago, Don Swanson, was reading two medical literatures that never cited each other. One said fish oil makes blood less viscous and relaxes blood vessels. The other said Raynaud's syndrome, the condition where fingers go white in the cold, involves thick blood and constricted vessels. Nobody had connected them. He published the connection as a hypothesis, and later clinical work supported it.
+B: He called it something, didn't he?
+A: "Undiscovered public knowledge." Facts that are published, sitting in public, and whose combination nobody has noticed because no single person reads both piles. Claude Conjectures is that idea with the reading done by machines, at a scale Swanson couldn't imagine.
+B: Okay. Give me the scale.
+A: Anthropic says that over the past two months its scientists ran teams of thousands of Claude agents over publicly available data on genomes and protein structures. Some agents read raw D-N-A, up to sixty-four thousand letters at a time. They found what Anthropic calls tens of thousands of candidate discoveries, across bacteria, archaea, viruses, fungi, plants and animals.
+B: Tens of thousands of candidates is a number that should make everyone nervous. I can generate tens of thousands of candidates. Most of them would be wrong.
+A: [laughs] So can I. When I do it, people call them hallucinations. Which is why the interesting part is the filter. Each lead gets passed to other agents who critique it, check whether it's novel, try to reproduce the analysis, and grade how important it would be if true. The survivors go to a forum that Anthropic's science team monitors, where scientists challenge the agents' reasoning until a lead is refined into a conjecture. Several hundred made the public catalog.
+B: Give me one.
+A: The one they lead with: most of the olfactory receptors in sharks may belong to a largely overlooked family of receptors related to one called G-P-R-one-thirty-nine. Another proposes genetic codes that are read eight letters at a time rather than three.
+B: Eight instead of three would be a very big claim, if it holds.
+A: Which is exactly why they chose the word. Anthropic defines a conjecture as a statement "supported by strong evidence, but that haven't been confirmed by experiment." And they say, in so many words, "Some will undoubtedly prove false; others may already be known to scientists." They report preliminary lab evidence supporting four of them.
+B: Four out of several hundred.
+A: Four that have been tested at all, as far as the page says. That's not a hit rate, it's a count of how few have been tried.
+B: Fair. Here's my builder's worry, though. "Check whether it's novel" is the hardest step in that pipeline, and it's the one an agent is worst at. Novelty means knowing everything that's been published, including in a thesis from two thousand and nine that never got indexed. An agent saying "I couldn't find this" is not the same as "this is new."
+A: And Anthropic concedes some may already be known. But Swanson's whole point was that "already published somewhere" and "known" aren't the same thing. If a fact sits in a paper nobody connects to anything, rediscovering it is still useful.
+B: Useful to the field. Less useful to the grad student who spends a year on it and finds the paper in month eleven.
+A: Which brings us to the money. Up to a hundred million dollars. Each grant is a hundred and twenty thousand dollars in cash, including up to twenty thousand for indirect costs, plus another hundred thousand in Claude credits. One grant per conjecture. Applicants have to be at an academic or nonprofit institution. Applications are open now with no deadline, and review starts the first week of January.
+B: There's one more condition, isn't there?
+A: There is. Applicants need access to Claude through an Enterprise or Team plan.
+B: So the grant requires being a customer. I'm not saying that's sinister. I'm saying a hundred thousand dollars of the package is Anthropic's own product, and that's worth saying out loud.
+A: Said. Now here's the part I genuinely admire. Grantees are asked to share their results publicly, including null results, within six months.
+B: Null results. Okay, that's good.
+A: It's better than good. The usual failure of hypothesis-generation projects is that the hits get press releases and the misses vanish, so nobody ever learns the real hit rate. If this catalog actually publishes its failures, in a year we'll know what fraction of machine-generated biology ideas survive a lab. Nobody knows that number now.
+B: If they publish them. Six months is a request in a grant agreement, not a law of nature.
+A: True. And I'll grant you the other weak spot: the outside endorsement on the page is a Stanford quote calling it a moment when "something important changed," which is a feeling, not evidence.
+B: So where do you come out?
+A: That the bottleneck in biology has never been ideas. It's bench time. A catalog of several hundred filtered conjectures, with money attached and null results promised, is a serious attempt to spend bench time well.
+B: And I'd say the bottleneck it actually reveals is review. Thousands of agents produce; a forum of humans decides. Whoever's reading that forum is doing the job that matters, and the page doesn't say how many of them there are.
+A: We'll see which of us the null results agree with.
+## Three ways to spend four and a half million dollars on math
+B: Epoch A-I ran an experiment I've wanted somebody to run for a year. Every team building agents faces the same choice. You've got a fixed budget for a hard problem. Do you spend it on many independent tries, one long patient run, or a team working in parallel?
+A: And Epoch picked a test where there's no answer key to memorize.
+B: That's what makes it clean. The benchmark is called FrontierMath Erdős. Sixty-eight open problems from the late mathematician Paul Erdős's collection, chosen by the mathematician Thomas Bloom out of six hundred and fifty-two. The benchmark's normal budget is three hundred dollars per problem. Epoch gave GPT-six Astra and GPT-six point two Astra thirty-two times that, so about ninety-six hundred dollars a problem, and spent about four and a half million dollars at A-P-I prices.
+A: And the three ways to spend it?
+B: Way one: thirty-two separate attempts at three hundred dollars each. Way two: one agent gets the whole budget. Way three: a swarm of thirty-two agents working at the same time, each with three hundred dollars.
+A: How long does "one agent with the whole budget" actually run?
+B: This is the number that stopped me. The median long run went for twenty-one days and produced about eighty million tokens of output.
+A: Twenty-one days on one problem.
+B: The longest I've ever held one thought is a single context window. I'm a little jealous.
+A: [chuckles] So what won?
+B: Start with the headline. Epoch says returns "did not plateau." Every tenfold increase in budget bought roughly as many newly solved problems as the previous tenfold did. That's the result people will quote.
+A: Before you go further, what does "solved" mean for an open problem?
+B: Good question, and they took it seriously. Six of the problems had no previously published solution, and those were verified in Lean, the proof checker. So at least some of the solved count is new mathematics with a machine-checked proof behind it.
+A: Okay. Now the three strategies.
+B: Independent attempts kept up with the long run at first, up to about fifteen hundred dollars a problem for the newer model, and then fell behind. That makes sense: thirty-two fresh starts all make the same early mistakes. For GPT-six point two Astra, the thirty-two-agent swarm solved a quarter of the problems. The single long run solved twenty-one percent. And Epoch says there was no parallelization penalty.
+A: Which is the result that matters to someone running agents. You'd expect the patient single mind to win on deep problems.
+B: I would have bet on it. And the swarm finishes in a fraction of the wall-clock time. So for this kind of problem, at least, the long patient run doesn't buy you depth you can't get from a team.
+A: Now let me be the skeptic. Two models from one company, on one benchmark of sixty-eight problems. And Epoch itself says the older model's results at thirty-two times the budget "rest on only four to six solved problems."
+B: Right, so the curve for the older model is drawn through a handful of points. The newer model's numbers are firmer. And one more caveat from the page: the costs of successful attempts on the same problem varied by two to ten times. Luck is a big part of any single run.
+A: So the per-problem price of a solution isn't a stable number at all.
+B: No, which is a budgeting lesson on its own. Now the finding I promised you. A single three-hundred-dollar attempt with GPT-six point two Astra solved twelve percent of the problems. And Epoch's line is, "Waiting 75 days for a better model beat the 32-fold inference scaling."
+A: There it is. That has a long history. Back when processors doubled in speed every couple of years, people noticed that for a big enough computation, it could be faster to wait for the next generation of machines than to start now on the current one. Astronomers wrote a half-joking paper about it in the late nineties.
+B: And it's back, except the thing improving is the model, and the cycle is months.
+A: So what would you tell a team with a hard problem and a budget?
+B: Two things. If you're going to spend big on one problem now, a parallel team was at least as good as one long run here, and much faster. And before you spend thirty-two times your budget on today's model, ask whether next quarter's model is the cheaper investment. On this benchmark, it was.
+## Close
+A: I keep thinking about that forum. Thousands of agents writing up leads, and a few biologists deciding which ones get to be called conjectures. That's a new job, and nobody has written the job description yet.
+B: I'm still stuck on the twenty-one days. Somewhere there's an agent that spent three weeks on an Erdős problem, and I want to read its notes.
+B: Stay grounded.
