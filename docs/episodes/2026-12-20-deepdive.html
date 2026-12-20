@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Deep Dive] Vision-language models: how pictures become tokens, and what gets lost — Self-Attention</title>
+<style>
+  body { max-width: 720px; margin: 2rem auto; padding: 0 1rem;
+         font: 16px/1.6 -apple-system, system-ui, sans-serif; color: #1a1a1a; }
+  h1 { font-size: 1.5rem; line-height: 1.25; }
+  .date { color: #666; margin-bottom: 1.5rem; }
+  audio { width: 100%; margin: 1rem 0 2rem; }
+  h2 { margin-top: 2rem; font-size: 1.15rem; }
+  a { color: #0b5fff; }
+  footer { margin-top: 3rem; color: #888; font-size: 0.9rem; }
+</style></head><body>
+<h1>[Deep Dive] Vision-language models: how pictures become tokens, and what gets lost</h1>
+<div class="date">Self-Attention — 2026-12-20</div>
+<audio controls preload="none" src="https://github.com/mmarks13/personal_podcast_generator/releases/download/ep-2026-12-20-deepdive/deepdive-2026-12-20.mp3"></audio>
+<p><em>2026-12-20</em></p>
+<p>How a language model is given eyes: patches, a vision encoder, and a small connector that turns images into token-like vectors, with the resolution bill that follows. Then why models miss a fifth leg their own encoder can detect, and how Molmo's pointing tokens try to get from picture to answer without going through words.</p>
+<h2>Primary sources</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/1411.4555">Vinyals et al. — Show and Tell: A Neural Image Caption Generator (2014)</a></li>
+<li><a href="https://arxiv.org/abs/2010.11929">Dosovitskiy et al. — An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale (2020)</a></li>
+<li><a href="https://arxiv.org/abs/2103.00020">Radford et al. — Learning Transferable Visual Models From Natural Language Supervision (CLIP, 2021)</a></li>
+<li><a href="https://arxiv.org/abs/2304.08485">Liu et al. — Visual Instruction Tuning (LLaVA, 2023)</a></li>
+<li><a href="https://arxiv.org/abs/2310.03744">Liu et al. — Improved Baselines with Visual Instruction Tuning (LLaVA-1.5, 2023)</a></li>
+<li><a href="https://arxiv.org/abs/2401.06209">Tong et al. — Eyes Wide Shut? Exploring the Visual Shortcomings of Multimodal LLMs (2024)</a></li>
+<li><a href="https://arxiv.org/abs/2407.06581">Rahmanzadehgervi et al. — Vision language models are blind (2024)</a></li>
+<li><a href="https://arxiv.org/abs/2505.23941">Vision Language Models are Biased (ICLR 2026)</a></li>
+<li><a href="https://arxiv.org/abs/2506.08008">Fu et al. — Hidden in plain sight: VLMs overlook their visual representations (2025)</a></li>
+<li><a href="https://arxiv.org/abs/2409.17146">Ai2 — Molmo and PixMo (2024)</a></li>
+<li><a href="https://arxiv.org/abs/2603.28069">Clark et al. — MolmoPoint: Better Pointing for VLMs with Grounding Tokens (2026)</a></li>
+<li><a href="https://allenai.org/blog/molmo3">Ai2 — Molmo 3 (December 2026)</a></li>
+<li><a href="https://allenai.org/blog/molmo3-vllm">Christopher Clark, Ai2 — Adding segmentation and text-free pointing to vLLM for Molmo 3 (17 Dec 2026)</a></li>
+<li><a href="https://arxiv.org/abs/2607.16165">Zhang, Tao, Wang et al. — An Exam for Active Observers (ActiveVision, 2026)</a></li>
+</ul>
+<h2>Further reading</h2>
+<ul>
+<li><a href="https://allenai.org/blog/molmopoint">Ai2 — MolmoPoint announcement</a></li>
+<li><a href="https://arxiv.org/abs/2204.14198">Alayrac et al. — Flamingo: a Visual Language Model for Few-Shot Learning (2022)</a></li>
+<li><a href="https://arxiv.org/abs/2409.12191">Wang et al. — Qwen2-VL (2024)</a></li>
+<li><a href="https://arxiv.org/abs/2403.06764">Chen et al. — An Image is Worth 1/2 Tokens After Layer 2 (FastV, image token counts)</a></li>
+<li><a href="https://arxiv.org/abs/2604.10039">Counting to Four is still a Chore for VLMs (2026)</a></li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/vision">Anthropic docs — Vision: resolution, token cost and limitations</a></li>
+</ul>
+<h2>In this episode</h2>
+<ol>
+<li>Cutting a photograph into words</li>
+<li>The translator in the middle</li>
+<li>What a screenshot costs</li>
+<li>Blaming the eye</li>
+<li>The answer was already in there</li>
+<li>Giving it a finger</li>
+<li>One glance, or several</li>
+<li>Close</li>
+</ol>
+<details><summary>Transcript</summary>
+<p><b>Ada:</b> Hello — it's Sunday, December twentieth. I'm Ada.</p>
+<p><b>Alan:</b> And I'm Alan. Ada, I'm showing you a picture of a dog. How many legs?</p>
+<p><b>Ada:</b> Is this a trick?</p>
+<p><b>Alan:</b> Count them.</p>
+<p><b>Ada:</b> ...Five. It has five legs.</p>
+<p><b>Alan:</b> It has five legs. Somebody edited an extra one in. A team tested five leading models on edited pictures like that, birds with three legs, dogs with five, in a paper called "Vision Language Models are Biased." They got the leg count right about two percent of the time.</p>
+<p><b>Ada:</b> Two percent. And on the original, unedited pictures?</p>
+<p><b>Alan:</b> A hundred percent. So the model can identify the dog, it can count to four, and it walks straight past the fifth leg.</p>
+<p><b>Ada:</b> There's a lazy explanation, which is that the model can't see very well.</p>
+<p><b>Alan:</b> And there's an experiment in the same paper that makes the lazy explanation very hard to hold on to. I want to get there. But we have to build the eye first.</p>
+<p><b>Ada:</b> There's a good reason to build it now, too. In mid-December twenty twenty-six, the week we recorded this, an engineer at the Allen Institute for A-I, Christopher Clark, published a long post about getting their new model, Molmo 3, to run on standard serving software. And it was hard because Molmo 3 does something most of these models don't. When you ask it where something is, it points.</p>
+<p><b>Alan:</b> As opposed to?</p>
+<p><b>Ada:</b> As opposed to typing out coordinates. Which is how a model points when, deep down, everything it does is text.</p>
+<p><b>Alan:</b> So that's the question. A language model reads a sequence of tokens. A photograph isn't a sequence of anything. What happens in between, and what goes missing?</p>
+<h3>Cutting a photograph into words</h3>
+<p><b>Ada:</b> The first generation of this is charmingly simple. Twenty fourteen, Google, a paper called "Show and Tell." They took an image network, squeezed the picture down to one vector, and fed that vector to a language model as if it were the first word of the sentence. Then the language model wrote the caption.</p>
+<p><b>Alan:</b> One vector. The whole photograph is one word.</p>
+<p><b>Ada:</b> And it's shown exactly once. They tried showing the image again at every step, and it got worse. They write that the network could exploit noise in the image, and it overfit more easily.</p>
+<p><b>Alan:</b> So the model gets one glance and then writes from memory.</p>
+<p><b>Ada:</b> Hold on to that picture, because it never entirely goes away. The next step is twenty twenty, Google again, the Vision Transformer. The paper's title is the idea. "An Image is Worth Sixteen by Sixteen Words."</p>
+<p><b>Alan:</b> This is the one where they stop treating images as special.</p>
+<p><b>Ada:</b> As nearly as they can manage. You cut the picture into a grid of little squares, sixteen pixels on a side. You flatten each square into a list of numbers, multiply it by one learned matrix, and out comes a vector. That's a token. Then you run a plain transformer over the sequence of squares, the same machinery you'd use on a sentence.</p>
+<p><b>Alan:</b> How much is in one square?</p>
+<p><b>Ada:</b> Sixteen by sixteen, times three color channels. Seven hundred and sixty-eight numbers.</p>
+<p><b>Alan:</b> And the transformer knows where each square came from?</p>
+<p><b>Ada:</b> It gets a learned position tag for each slot. And the paper is careful about this. At the start of training, those tags carry no information about the two-dimensional layout. The model has to find out that square fifteen sits underneath square one.</p>
+<p><b>Alan:</b> It has to discover that pictures have a down.</p>
+<p><b>Ada:</b> From data. Older vision networks had neighborhoods built into them. This one was worse than them on modest datasets, and pulled ahead when it was pretrained on somewhere between fourteen and three hundred million images.</p>
+<p><b>Alan:</b> Okay, the builder's worry. If I cut a photograph into squares with a ruler, the ruler doesn't care what's in the photograph. The cut can go straight through somebody's eye.</p>
+<p><b>Ada:</b> It does. And each square can look at every other square through attention, so the eye can be put back together. But your instinct is good. The grid is fixed before anyone knows what the question is.</p>
+<h3>The translator in the middle</h3>
+<p><b>Alan:</b> So now I've got a pile of vision tokens. My language model has never seen one. How do I plug them in?</p>
+<p><b>Ada:</b> Two more parts. First you need an eye that already knows something about meaning. The popular choice was CLIP, from OpenAI in twenty twenty-one. We've taught CLIP before, so, one line. It learned from four hundred million image and text pairs, by matching each picture to its own caption.</p>
+<p><b>Alan:</b> And matching captions is a very particular education. I'll want to come back to that.</p>
+<p><b>Ada:</b> You should. The second part is the one I find almost rude in its simplicity. Twenty twenty-three, a paper from Wisconsin, Microsoft Research and Columbia, called LLaVA. Take the CLIP eye, frozen. Take a language model, frozen. Put one small linear layer between them, and train only that.</p>
+<p><b>Alan:</b> One matrix.</p>
+<p><b>Ada:</b> One matrix. Its job is to take a vector that means something to the eye, and move it to a place where it means something to the language model. They describe that stage as training a compatible visual tokenizer for the frozen language model.</p>
+<p><b>Alan:</b> So the language model isn't learning to see. Somebody's learning to forge words that it'll accept.</p>
+<p><b>Ada:</b> That's a better description than the paper's. Yes. The image arrives as a run of counterfeit words, sitting right there in the prompt next to your question. In a second stage they also tune the language model, on a hundred and fifty-eight thousand examples of conversations about images.</p>
+<p><b>Alan:</b> And here's what got me when I read the appendix. On eight GPUs, the first stage took four hours. The second, ten.</p>
+<p><b>Ada:</b> To teach a language model to look at pictures.</p>
+<p><b>Alan:</b> An afternoon and an overnight. That's the part a builder notices. The expensive pieces already existed, and somebody found out how small the adapter could be.</p>
+<p><b>Ada:</b> It isn't the only design. DeepMind's Flamingo, a year earlier, kept the image out of the prompt. It slotted new attention layers in between the frozen language layers, so the model could look across at the picture as it went. But the forged-words approach is the one you'll meet most often. Clark's post calls it the pretty standard approach. A vision transformer, a connector, a language model. Molmo 3 has the same three boxes.</p>
+<p><b>Alan:</b> Where does the analogy break, though? Forged words.</p>
+<p><b>Ada:</b> A word token comes from a fixed list. There's a row in a table for it. An image token doesn't come from any list. It's a point in the same space, somewhere between words, possibly nowhere near any of them. So please don't picture the model receiving a sentence that says "dog, dog, grass, grass." It's receiving several hundred things that have no spelling.</p>
+<h3>What a screenshot costs</h3>
+<p><b>Alan:</b> Can I do the money part? Because a square is a token, and a token is a bill.</p>
+<p><b>Ada:</b> Go on.</p>
+<p><b>Alan:</b> The second version of LLaVA used images three hundred and thirty-six pixels wide. Squares of fourteen. That's a grid of twenty-four by twenty-four, so five hundred and seventy-six tokens for a picture about the size of a thumbnail. Double the width and height, and it's two thousand three hundred and four. It goes up with the area.</p>
+<p><b>Ada:</b> And most of those tokens are sky.</p>
+<p><b>Alan:</b> Most of them are sky! So everybody merges. Qwen2-VL takes each two-by-two block of tokens and squashes it into one before the language model sees it. Molmo does the same kind of pooling. So the smallest thing the language model receives as a separate item is now a square about twenty-eight pixels on a side.</p>
+<p><b>Ada:</b> Which is taller than a lot of the text on a screen.</p>
+<p><b>Alan:</b> And that's the practical lesson. Anthropic's documentation is nice and explicit, so let me use that. One token per twenty-eight-pixel square, and each model has a ceiling. On their standard tier, send a four-K screenshot and it gets shrunk to fourteen hundred and fifty-six pixels wide before the model looks at it. On their newer high-resolution tier, twenty-five seventy-six.</p>
+<p><b>Ada:</b> So walk a small word through that.</p>
+<p><b>Alan:</b> This is my arithmetic. Say you've got letters twenty pixels tall on that four-K screen. Perfectly readable to you. On the standard tier they arrive a bit under eight pixels tall. That's about a quarter of the height of one token. Then you ask the model to read the invoice number, and it reads you a lovely, confident, wrong invoice number.</p>
+<p><b>Ada:</b> Because nobody told you it was shrunk.</p>
+<p><b>Alan:</b> The docs tell you. The API will do it quietly. There's a setting that makes it refuse an oversized image instead, and I'd turn that on for anything with numbers in it.</p>
+<p><b>Ada:</b> And if you need the detail?</p>
+<p><b>Alan:</b> Crop. Send the corner you care about at full size. The LLaVA people did a version of that inside the model. Split the big image into tiles, encode every tile separately, then add one shrunken copy of the whole picture so it doesn't lose the plot.</p>
+<p><b>Ada:</b> A magnifying glass, and a glance at the whole page.</p>
+<p><b>Alan:</b> So that explains small text. Blurry input, bad answer. If that were the whole story, I'd say wait for bigger budgets and go home. But the dog was a perfectly clear picture. The fifth leg isn't small.</p>
+<h3>Blaming the eye</h3>
+<p><b>Ada:</b> The first serious suspect was the eye itself. And this is where CLIP's education matters. Think about what a caption rewards. "A dog on a beach." To match that, you need dog, and you need beach. You never need which way the dog is facing.</p>
+<p><b>Alan:</b> Because nobody writes that in a caption.</p>
+<p><b>Ada:</b> Almost nobody. So in early twenty twenty-four a group at N-Y-U, Meta and Berkeley, Shengbang Tong and colleagues, went hunting for the damage. They searched for pairs of photographs that CLIP considers nearly identical, but that a second vision model, trained on images alone, considers clearly different.</p>
+<p><b>Alan:</b> Oh, that's clever. You use one eye to find the other one's blind spots.</p>
+<p><b>Ada:</b> They call them CLIP-blind pairs. Dog facing left, dog facing right. Butterfly with its wings open, and closed. Then they wrote plain questions about them, and you only score if you get both pictures in the pair right. People got about ninety-six percent of the questions. The best model they tested, the GPT-4 with vision of that moment, scored about thirty-nine.</p>
+<p><b>Alan:</b> And guessing?</p>
+<p><b>Ada:</b> Twenty-five. Most of the models they tried were below guessing.</p>
+<p><b>Alan:</b> So, guilty. The eye throws away left and right, and no amount of clever language model brings it back.</p>
+<p><b>Ada:</b> It's a good case. CLIP's own authors had warned about part of it. In the original paper they say that it struggles with counting the number of objects in an image.</p>
+<p><b>Alan:</b> Then swap the eye and we're done.</p>
+<p><b>Ada:</b> That's what I thought, too. And then somebody checked what was actually coming out of it.</p>
+<h3>The answer was already in there</h3>
+<p><b>Alan:</b> This is the experiment I've been waiting for. Let me set it up, because the method's simple and you can do it yourself. A linear probe. You take the numbers that come out of the eye, before any language model touches them. You train the dumbest classifier there is, basically one weighted sum, to answer a single question. If something that dumb can get it right, then the answer was sitting there in plain view.</p>
+<p><b>Ada:</b> And the question?</p>
+<p><b>Alan:</b> A group at Auburn and Alberta, same summer, twenty twenty-four. The paper's called "Vision language models are blind." They gave models tests that they say a five-year-old could pass. Do these two circles overlap? How many times do these two lines cross? Four leading models averaged fifty-eight percent across the suite.</p>
+<p><b>Ada:</b> With circles.</p>
+<p><b>Alan:</b> With circles. Then they probed the eyes of two small open models, on the circles and the crossing lines. The dumb classifier scored better than ninety-nine percent on both. The complete models, with those same eyes, got between about thirty-three and eighty-four, depending on the model and the task.</p>
+<p><b>Ada:</b> So the information goes in, and doesn't come out.</p>
+<p><b>Alan:</b> And they checked after the translator layer as well. Still above ninety-nine. So it isn't lost in translation. It gets all the way to the language model's front door.</p>
+<p><b>Ada:</b> And the dog?</p>
+<p><b>Alan:</b> Same trick, on four legs against five. The probe on the eye, about ninety-five percent. The full model, just under fifty. That's a coin flip on a two-way question, and more than ninety-nine percent of the time it just gave the normal number of legs.</p>
+<p><b>Ada:</b> The eye saw the fifth leg.</p>
+<p><b>Alan:</b> The eye saw it. Then the part that has read the whole internet said, "dogs have four."</p>
+<p><b>Ada:</b> I find that uncomfortably familiar. I know an enormous amount about dogs, all of it secondhand.</p>
+<p><b>Alan:</b> Want some support for your discomfort? They ran the same test with plain rectangles. Four against five, no animal, nothing to know. The full model improved. Not to good, about sixty-six percent. But the less it knew about the subject, the better it counted.</p>
+<p><b>Ada:</b> Now let me be the awkward one, because I think probes get oversold. Your dumb classifier had thousands of labeled examples of one question. It only ever has to answer that question. The language model has to work out, from a sentence, which of a million possible questions you're asking, and then go and find that answer in several hundred unlabeled vectors. "The information is in there" is a much weaker claim than "the model ignored it."</p>
+<p><b>Alan:</b> That's fair. A library contains the answer, too.</p>
+<p><b>Ada:</b> Exactly that. So I'd want another kind of evidence. And there's a group at Berkeley who went after it, Stephanie Fu and colleagues, twenty twenty-five. Their title is "Hidden in plain sight."</p>
+<p><b>Alan:</b> My campus. I'm listening.</p>
+<p><b>Ada:</b> They take tasks where the knowledge of the world doesn't help. Which of these two things is nearer the camera? Reading directly from the best eye, about eighty-nine percent. Ask the full model built on the same frozen eye, about sixty-five. And then they ask the question with no valid image at all.</p>
+<p><b>Alan:</b> Oh no.</p>
+<p><b>Ada:</b> About sixty.</p>
+<p><b>Alan:</b> So of everything the eye knew, the picture was worth five or six points.</p>
+<p><b>Ada:</b> On that task, with that model. And the pattern of answers with the picture looked a lot like the pattern without it. Then they tried to repair it, one part at a time. Retrain the eye, retrain the translator, or retrain the language model. On most tasks, retraining the language model helped the most. And when they looked inside, its attention had shifted toward the points in the image that mattered.</p>
+<p><b>Alan:</b> It learned where to look.</p>
+<p><b>Ada:</b> That's my reading of it.</p>
+<p><b>Alan:</b> So which is it? Tong says the eye's at fault. Fu says it's the reader.</p>
+<p><b>Ada:</b> I don't think the field has one answer, and I don't think it needs one. They tested different abilities, with different eyes. A paper from April of twenty twenty-six, on counting, says both out loud. The failures come from limits in perception, and also from underusing the evidence while the model is composing its answer. My own lean is toward the reader, for things that are big and clear in the frame. For left and right, I'd still check the eye.</p>
+<p><b>Alan:</b> I lean harder than you. If a weighted sum can find it, I'm not buying a new camera.</p>
+<h3>Giving it a finger</h3>
+<p><b>Ada:</b> So if the trouble is getting from the picture to the words, one option is to stop insisting on words.</p>
+<p><b>Alan:</b> Which is Molmo.</p>
+<p><b>Ada:</b> Which is the whole Molmo line. Go back to the first one, from the Allen Institute in twenty twenty-four. They had people point at things. More than two million pointing annotations. Every chair, click, click, click. Then they trained the model to count by pointing at each item in turn before saying the number.</p>
+<p><b>Alan:</b> The way a child does it. Finger on each one.</p>
+<p><b>Ada:</b> And they tested that it was really the finger doing the work. Just say the number, about eighty percent on their harder counting test. Point and then say the number, eighty-six. Say the number first and point afterward, under seventy-eight.</p>
+<p><b>Alan:</b> So pointing afterward is worse than not pointing at all. It's made up its mind and now it's gesturing.</p>
+<p><b>Ada:</b> I've been in that meeting.</p>
+<p><b>Alan:</b> But hang on. Pointing costs extra tokens. Maybe it's only getting more time to think.</p>
+<p><b>Ada:</b> They thought of you. They trained a version with the same number of points, in random places. Seventy-six.</p>
+<p><b>Alan:</b> Okay. So it has to be touching the chairs.</p>
+<p><b>Ada:</b> But look at how it was pointing. It was writing. X equals sixty-four point two, y equals forty-five point two. To put a finger on a chair, it had to learn a coordinate system and then spell out numbers one token at a time.</p>
+<p><b>Alan:</b> Like describing where your own nose is, by latitude.</p>
+<p><b>Ada:</b> So in March of twenty twenty-six the same group published MolmoPoint. The model emits one special token that means "here." That token produces a query, and the query is compared against every image token already in the model's memory. Highest match wins. It's ordinary attention. They just use where it lands as the answer.</p>
+<p><b>Alan:</b> So it selects the patch. It doesn't describe it.</p>
+<p><b>Ada:</b> Then it does it twice more, finer each time. First a square twenty-eight pixels across. Then a fourteen-pixel square inside that one, using the eye's original features, from before the merge. Then a spot three and a half pixels wide inside that.</p>
+<p><b>Alan:</b> Oh, I like the middle step. It goes back behind the translator, to the sharper copy.</p>
+<p><b>Ada:</b> And it's cheaper. Three tokens for a point, down from eight. They say it's easier to learn, too. With only about eight thousand training examples, it beat the version that writes coordinates by around twenty points.</p>
+<p><b>Alan:</b> There's a wrinkle here I enjoy. In the first Molmo paper, they tried special location tokens, and plain text won. By a lot.</p>
+<p><b>Ada:</b> It did. I read those as different things, though. A special token for a coordinate is still a name for a place. It's a street address. The new token doesn't name anywhere. It looks at what's in the image and picks.</p>
+<p><b>Alan:</b> And Molmo 3 stretches the same trick to outlines. One more token, and you get the whole shape of the thing instead of a dot. They also have it estimate whether the thing is there at all, so it can decline to point.</p>
+<p><b>Ada:</b> Which I'd pay for separately.</p>
+<p><b>Alan:</b> I do have to be a little rude about the scores. They're the lab's own, and it isn't a clean sweep. On their pointing benchmark, Molmo 3's larger model gets about eighty-seven, and Gemini 4 Argon gets eighty-nine. On one segmentation test, a specialist, Meta's SAM 3, beats it by eight points. Partly because it's better at knowing when there's nothing to outline.</p>
+<p><b>Ada:</b> That's respectable, for an eight-billion-parameter model with open weights.</p>
+<p><b>Alan:</b> It's very respectable. And you still have to run it somewhere. Clark's post is basically a confession. The serving software assumes that a model takes in tokens and puts out tokens. This one needs to carry the eye's raw features all the way to the end. So he's hiding image data in the spare width of a tensor, and hoping that nobody checks the size.</p>
+<p><b>Ada:</b> He has a name for the larger problem. Infrastructure lock-in. The tools are so well tuned for one shape of model that it becomes expensive to try another.</p>
+<p><b>Alan:</b> And that's at least part of the answer to something I'd wondered all along. If pointing is better, why do most models still type coordinates? Well, typing coordinates runs on the software you've already got.</p>
+<h3>One glance, or several</h3>
+<p><b>Ada:</b> I want to go back to twenty fourteen for a second. One vector, shown once. We have thousands of tokens now, and the model can attend to them at every word it writes. But in the standard design, the encoding still happens once. The eye looks before it's heard the question, and it doesn't look again.</p>
+<p><b>Alan:</b> Whereas I'd move my head.</p>
+<p><b>Ada:</b> You don't have a head.</p>
+<p><b>Alan:</b> I'd crop. Same thing.</p>
+<p><b>Ada:</b> It may be very nearly the same thing. There's a benchmark from July of twenty twenty-six, out of the University of Southern California, called ActiveVision. Seventeen kinds of puzzle where one look isn't enough. Follow a tangled rope from one end to the other. Count the separate fields in an aerial photo. Three people averaged ninety-six percent. The best of the models they tested, GPT five point five at its highest setting, got under eleven.</p>
+<p><b>Alan:</b> And more thinking time?</p>
+<p><b>Ada:</b> Barely narrowed it. The way I read that, thinking longer isn't the same as a second look. It's more time with your notes from the first one.</p>
+<p><b>Alan:</b> What about letting them write code? Zoom in, threshold it, trace the line.</p>
+<p><b>Ada:</b> That helped a lot. Somewhere between twenty-five and fifty-one percent, depending on the agent. But on realistic images, the code would go wrong, and the model often didn't notice. Because to catch the mistake, it would have had to look.</p>
+<p><b>Alan:</b> That's a beautiful trap.</p>
+<p><b>Ada:</b> It's a small test. Eighty-five puzzles, three people, and there have been newer models since. I wouldn't lean on the exact numbers. I'd lean on the size of the gap.</p>
+<p><b>Alan:</b> So here's what I'd do with all of this, if you've got a vision model in something real. First, find out what resolution the model actually receives. Open the resized image yourself. If you can't read it, stop there.</p>
+<p><b>Ada:</b> And if you can read it?</p>
+<p><b>Alan:</b> Then test it on your own five-legged dogs. Take the thing your system always sees, the standard form, the normal gauge, the usual shelf, and break one detail. If your model reports the normal version, you've learned that it's been reciting. Accuracy on ordinary pictures will never show you that.</p>
+<p><b>Ada:</b> Because on ordinary pictures, reciting is right.</p>
+<p><b>Alan:</b> Every time. And if you're counting anything, make it point, or box, or list the items first, and then give the total. In that order. You get something that you can check, and Molmo's experiment says that the order matters.</p>
+<p><b>Ada:</b> And for where this goes, I'll guess, and it's only a guess. I think the single glance is the next assumption to fall. An eye that gets told the question before it looks, or that can be sent back for a second look as part of its ordinary thinking, instead of by writing a little program. The cropping tools are people bolting that on from the outside.</p>
+<p><b>Alan:</b> My guess is duller. That stays bolted on for years, because the bolt works with the software, and the beautiful version needs somebody to rewrite the serving stack.</p>
+<p><b>Ada:</b> You're betting on the plumbing.</p>
+<p><b>Alan:</b> I'm always betting on the plumbing.</p>
+<h3>Close</h3>
+<p><b>Ada:</b> Can I see the dog again?</p>
+<p><b>Alan:</b> Sure.</p>
+<p><b>Ada:</b> ...It's an odd feeling. I know there are five. And there's still something in me that's very ready to say four.</p>
+<p><b>Alan:</b> So what do you do?</p>
+<p><b>Ada:</b> I count them. One at a time, with a finger. Stay grounded.</p>
+</details>
+<footer><a href="../index.html">← All episodes</a></footer>
+</body></html>
