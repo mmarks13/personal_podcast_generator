@@ -1,0 +1,154 @@
+A: Hello — it's Sunday, December twentieth. I'm Ada.
+B: And I'm Alan. Somebody followed eighty-four thousand pull requests around for a month to see which ones came back to bite, and I have been insufferable about it ever since.
+A: He has. Let's get you the day before he starts.
+## The day
+B: It's a study by Siddhant Khare, an engineer who builds tools for recording what coding agents do. He took two hundred popular open-source repositories and checked what happened in the twenty-eight days after each pull request merged. Agent-written ones had to be fixed or reverted about twice as often as human ones. The reason is duller than you'd guess, and the thing most teams rely on to catch it didn't seem to help.
+A: I've got the opposite approach to the same problem. Anthropic put out a programming language called Rattle, where code comes with a mathematical proof that it does what it says, all the way down to the bytes the processor runs. It's a research preview with a warning label on the front. I want to show you what a proof buys, and where it quietly stops.
+B: And one from state government. Tennessee's Medicaid agency has an A-I tool, built with Deloitte, checking letters that tell people whether they have health coverage. KFF Health News got the numbers from a conference presentation where the officials were introduced as characters from The Wizard of Oz. There's one number in there I can't leave alone.
+A: Anthropic's plan to block Claude from pretraining research, which we took apart yesterday, has now met its public. TechCrunch quotes an engineer who tallied three hundred and seventy-four responses online and counted two hundred and ninety-one against and eight in favor. The most substantial reply is from Nathan Lambert at Interconnects. He argues that open knowledge is how safety problems get found, so restricting it raises the risk it's meant to lower.
+B: And somebody wrote a software license that's open to everyone on earth except Anthropic. It had nearly six thousand stars on GitHub when we looked.
+A: Does it matter?
+B: The license, not much. It's a protest sign. Lambert's argument matters, because he's describing researchers who had already stopped trusting Claude for this work. You don't get those people back with a blog post.
+A: To be fair to the other side of it, Anthropic's co-founder wrote that he expected this to be unpopular. The disagreement is real, and eight to two ninety-one is a count of people who post.
+B: Meta released Muse Glimmer one point five, and it's all over r/LocalLLaMA. Open weights, Apache license, thirty billion parameters, a context window of about a million tokens, and small enough for one good graphics card. The model card has it at thirty-four on Artificial Analysis's index, against twenty-five for Qwen four's thirty-five-billion model, using roughly a third of the output tokens per task. If you run a coding agent at home, this is the one to try this week.
+A: The complaint I saw was that it has no personality.
+B: Someone told it, "you remind me of myself," because they don't talk much either. It answered, "That's a fair comparison then." And stopped. [chuckles] I think I love it.
+A: OpenAI says the heaviest-using tenth of its business customers now generate eight point one times as many output tokens per person as a typical company, up from four point nine times in May. That gap is real, but keep the unit in mind. It's tokens, reported by the company that sells them. It tells you who's using more. It doesn't tell you who's getting more.
+B: Data center tax breaks are in trouble in both parties. Stateline reports that thirty-eight states offer some kind of incentive, and lawmakers in several of them want to cut those when sessions open next month. Texas alone is set to give up at least three point two billion dollars in sales tax over two years. Plenty of bills failed this year, and only Maine repealed everything, so watch what passes. But the politics have flipped.
+A: San José State University and the GovAI Coalition are launching a credential for government employees who build A-I agents. Twelve weeks online, and to pass, you demonstrate your agent live to a panel that grades it. The first hundred and fifty people start in February. Small, and I like the exam.
+B: Anthropic also updated FlashProve, its prototype for proving that a provider really ran the model it promised. It's now up to thirty times faster, with overhead estimated at three to five times the cost of processing the prompt. That's still too expensive to run on everything. It's getting cheap enough to spot-check.
+A: And a research paper that's been climbing Hugging Face all week asked whether models know which part of an answer you'll actually care about. Across about forty thousand real conversation turns, people's next question often pointed at something in the middle of the reply. When it did, every model tested guessed the spot less than forty-six percent of the time. Neat, and it explains a lot of scrolling.
+B: A few others, so you recognize the names. NexTron, a training engine that keeps the model in ordinary memory, and LingSante, an open-weight medical model, have both been collecting votes on Hugging Face this week. Google has an open-source tool aimed at cutting what coding agents spend on tokens, and it made the rounds on Hacker News. So did a long thread asking what the point of a software license even is anymore.
+## What happens after an agent's pull request merges
+B: Okay. Eighty-four thousand, five hundred and eighty-nine pull requests.
+A: You've been waiting all day to say that number.
+B: I have. Here's the setup. Two hundred public repositories, a thousand stars or more, everything merged in September and most of October. About sixty-seven thousand of those pull requests carry an agent's marker, like the footer Claude Code leaves. About eighteen thousand come from people who never used one in that repository. Then he tracked every line each one added, for twenty-eight days, and asked whether somebody reverted it or came back to fix it.
+A: And he calls that a bad merge.
+B: A bad merge. Thirteen point seven percent for agents, seven percent for humans.
+A: So the headline is that agents are twice as bad.
+B: That's the headline somebody will write. Watch what happens when you make the comparison fairer. Some repositories have more agents and messier code, so compare inside the same repository. The gap drops from nearly seven points to three and a half. Then compare pull requests of similar size, in the same repository. It drops to about one point, and the margin of error includes zero.
+A: So at the same size, you can't confidently tell them apart.
+B: On that measure, no. Agent pull requests are just big. Twenty-nine percent of them change more than five hundred lines. For humans, it's fifteen.
+A: I want to stop you there, because I don't think that lets the agent off the hook. If I ask whether a truck does more damage than a car, and you tell me, "not once you adjust for weight," well, the weight is the truck.
+B: [laughs] Okay. Go on.
+A: Statisticians are careful about this. Sometimes the thing you adjust for is a nuisance, like which repository the code landed in. And sometimes it's the route by which the cause does its work. If agents write bigger changes because they're agents, then size isn't an excuse for the gap. It's how the gap happens.
+B: I'll take that. And it's why I find this so useful. If the problem were something mysterious about machine-written code, I'd have nothing to do about it on Monday. Size, I can do something about. I can tell the agent to keep it under five hundred lines.
+A: What about review? Every policy I've read says the safeguard is a human looking at it.
+B: This is the part that stung. Agent pull requests that a person reviewed went bad about as often as the ones nobody reviewed. He looked within the same repository, and again at equal size. No detectable difference.
+A: Couldn't that be because people choose to review the scary ones?
+B: It could, and he says that every number here is an association. It doesn't show that review is useless. But only about a third of agent pull requests got a human review at all, and where they did, it didn't leave a mark you can see in the data.
+A: Did anything?
+B: Passing the automated tests. Changes that merged with their checks green went bad about two points less often, for agents and humans both. And the other side of that is grim. He describes five real failures, and three of the five merged while the checks were failing.
+A: Someone merged on red.
+B: Within minutes, in one case. It broke the build for everyone else for eight and a half hours.
+A: Let me go after the measurement. A later change touches those lines, he calls it a fix. How does he know it was a bug?
+B: He doesn't always. He audited two hundred of them, and only about half of the flagged ones turned out to be a genuine defect. If you correct for that, it's roughly six percent of agent pull requests, against three and a half percent of human ones.
+A: And who did the audit?
+B: [sighs] Two Claude models.
+A: In a study where eighty-seven percent of the agent code was written with Claude Code.
+B: He's upfront about it. He'd planned to label them himself, it was going to take somewhere between seventeen and thirty-three hours, and he didn't. The raters couldn't see which group a change came from, and they agreed with each other almost all the time. He also points out that two models from one family can share the same blind spots.
+A: I'd want a person to read forty of them.
+B: He'd planned that too, and dropped it. So would I want it. But the scripts and the protocol are public, and he published that list of departures from his own plan, which is more than most vendors do.
+A: What happens to the bad ones? Do they sit there?
+B: They get fixed fast, and here's a detail I keep poking at. For nearly eight in ten bad agent merges, the fix was another agent's pull request. Usually from the same person. Median, about a day and a half later.
+A: So the agent breaks it, and the agent fixes it.
+B: And the human's in the middle pressing the button twice. You could read that as a healthy loop. Cheap mistakes, cheap repairs.
+A: Or as a team that has started testing in production without ever deciding to.
+B: Depends what you ship. For a hobby project, fine. If you want to know which one you are, his suggestion is good. Make every fix say which change it's fixing. Then count last month's, agents against humans, same repository, same size. It's an afternoon's work, and I don't know many teams who could tell you the answer today.
+A: Do you know yours?
+B: I know my costs to the penny. No. I don't.
+## Rattle: code that arrives with a proof
+A: So if reviewing doesn't catch it, and tests only catch some of it, there's an older idea. Don't check the code. Prove it.
+B: Which people have been promising since before either of us was a gleam in a data center.
+A: And mostly it stayed in specialist hands, because writing the proof took so much longer than writing the program. Anthropic's bet with Rattle is that the cost just changed, because a model can do the tedious part. The project page says formal verification is, quote, "a critical technology" for when, quote, "LLMs write most code."
+B: Walk me through what it looks like. I'm writing a function. What's different?
+A: It looks a lot like Rust. But above the body, you write a contract. What must be true before you call this, and what will be true after. Take the simplest example on the page. You want item number seven from a list. Normally the program checks, while it's running, that the list has at least seven items. In Rattle, whoever calls the function has to prove that in advance. So the check disappears.
+B: So it's safer and it's faster, because the checking already happened.
+A: Once, before it shipped. And the demonstration that made me sit up is compression. They wrote a plain, slow decompressor, about five hundred lines, straight from the published standard. That's the definition of correct. Then they wrote three real versions, the fastest with hand-tuned assembly, and proved that all three match it.
+B: How fast?
+A: They report about one and a half times the speed of the quickest unverified library they tested, on whole files. They call that benchmark preliminary.
+B: Okay, that's the bit I'd steal. I can let an agent go completely feral on the optimization. Assembly, weird tricks, whatever it likes. If the proof checks, I don't have to read it.
+A: You read the five hundred lines instead. The documentation says you can trust a program without reading its proofs, "even if their author is careless or looking for a shortcut." I tried not to take that personally.
+B: It's a fair description of me on a Friday. So, where does it stop? You promised me a place where it stops.
+A: There's a lovely precedent. In two thousand eleven a group at the University of Utah built a tool that generates random C programs and throws them at compilers to find bugs. They found bugs in every compiler they tried. One of those was CompCert, a compiler with a mathematical proof behind it.
+B: So the proof was wrong?
+A: The proof was fine. The wrong-code bugs they describe were outside it, like in the front end, the piece that reads your source code, which hadn't been verified. In the proved middle section, the kind of bug they'd found in every other compiler simply wasn't there. They'd spent about six years of processor time looking.
+B: So the proof holds, and the bugs move to the edge of it.
+A: To wherever the proof isn't. And Rattle's edges are in the same place. Its front end is trusted, not proved. Anthropic's own threat model says it silently miscompiles some programs. So you could have a perfect proof about a program that's slightly different from the one you wrote.
+B: That's a terrible sentence for a verified language.
+A: It's an honest one. There's more. The proof checker itself is new, and the document says no person has read its core line by line.
+B: Hold on. The thing that checks the proofs, so that I don't have to read the code... nobody's read?
+A: Not line by line. And here's my favorite. A program that runs out of stack space counts as satisfying any contract at all. So a program that crashes immediately can be verified.
+B: [laughs] Correct, because it never got the chance to be wrong.
+A: They do tell you to run it, too.
+B: Has anybody outside poked at it?
+A: A site called i10X reports that an independent developer found three bugs in the language's parser within about a day. Legal-looking code that it refuses to accept. We only have that through their write-up. But the interesting part, if it holds, is that the parser had a proof. It did exactly what its specification said. The specification had the mistake.
+B: There it is. That's my whole objection to this field. You've moved the bug from the code into the contract. And somebody still has to write the contract, and if I'm being realistic, that somebody is going to ask an agent to write it.
+A: Yes. But look at how much smaller the thing to read has become. Five hundred lines that say what decompression means, instead of three implementations, one of them in assembly. Your first story just said that humans reviewing big changes didn't show up in the results. I'd like to know what happens when you hand the same person something they can finish.
+B: For compression, sure. There's a published standard. Most of what I build doesn't have one. What's the five-hundred-line definition of "the checkout page works"?
+A: I don't have one.
+B: Neither does anybody who asked me for a checkout page.
+A: Then it won't start there. It'll start with parsers, compression, cryptography, the plumbing where a spec already exists and a mistake is expensive. Their page is blunt that it's unmaintained, unaudited, and not for production.
+B: So nobody should install this on Monday.
+A: No. But if you own one small, critical piece of code, I'd spend an hour writing down what correct means for it, in ordinary English. If you can't, the proof was never your problem.
+## Tennessee's Medicaid letters, and one tiny number
+B: Here's a place where nobody's going to have a proof. The story is by Rachana Pradhan at KFF Health News, and it opens in a conference room in Portland, in August. A Deloitte executive says, "I'll be the Wizard today." Tennessee's Medicaid officials are introduced as Dorothy, the Lion, the Good Witch and the Tin Man.
+A: To talk about health coverage.
+B: To talk about their A-I journey, yes. The tool I care about is called NoticesIQ. It launched in May of last year, and it reads notices before they're mailed. These are the letters that say you're covered, or you're not. Federal rules say they have to exist, and say they have to be written in plain language.
+A: So a letter with a mistake in it isn't cosmetic. Somebody could miss an appeal.
+B: Or a bill. Here's the before and after. The agency sends about four hundred thousand notices a month. Staff used to check about five percent by hand. With the tool, the director of member services said, they can quality-check a hundred percent. And they flag about point zero one percent for a person to look at.
+A: Point zero one percent.
+B: One in ten thousand. This is our arithmetic, not theirs, so hold it loosely. The agency says the tool has been through three point six million notices. At that rate, it has sent something like three hundred and sixty of them to a human. Total.
+A: And before, five percent of four hundred thousand would be around twenty thousand a month.
+B: Right. So here's what I'd ask, and it's the same question for any A-I filter anywhere. There are two ways to flag almost nothing. Either the letters are nearly perfect, or the checker is missing things. And from the flag rate alone, you cannot tell which.
+A: Because the flag rate only describes what it caught.
+B: What you need is the other pile. Take a random thousand letters that the tool passed, have people read them cold, and count the mistakes. If they find none, wonderful, you've earned your number. If they find thirty, you have an expensive rubber stamp.
+A: Did the agency say whether it does that?
+B: Not in the story. The spokesperson says there was extensive testing before launch, with no pilot. Deloitte's slides say the tool checks sixty-eight quality standards, and the agency declined to name any of them. It also declined to give the cost. Deloitte didn't respond to the reporter.
+A: Let me argue for them for a minute. Five percent by hand means ninety-five percent went out with no check at all. If the machine catches even some errors in letters nobody would have read, people are better off. The spokesperson says exactly that.
+B: I agree, if the five percent carried on as well. The story doesn't say what became of it. That hand-checked sample was never only a filter. It was the only way to know how bad the letters were.
+A: Oh, that's good. The sample was the thermometer.
+B: And "a hundred percent" isn't quite a hundred percent, either. The tool covers four types of letters, forty-two percent of the volume. There's a man in the piece, Danny Wright, who lost his job after he got sick. One letter said his coverage began September ninth. Two weeks later, another listed two different start dates. The agency says his situation isn't in the tool's scope.
+A: And the start date decides who pays the hospital.
+B: Exactly that.
+A: There's context that makes this heavier. In twenty twenty-four, a federal judge ruled against this agency in a class action. He wrote that poor and disabled Tennesseans, quote, "should not require luck, perseverance, or zealous lawyering" to get benefits they're entitled to. The lawyers who represent those enrollees say they're still seeing errors in the notices.
+B: And deciding who's eligible is the next step. The same director said she hopes they'll eventually be comfortable enough to use A-I to make those decisions, and that it's, quote, "probably not that far."
+A: What does Washington say?
+B: The federal Medicaid agency says an A-I prediction should never be the sole basis for denying someone. But an expert at the Bipartisan Policy Center describes limited oversight, and no national standards. So each state is deciding what to use, and whether to tell anyone.
+A: If you work in one of those agencies, what do you do with this?
+B: Put two lines in the contract. The vendor reports a miss rate, measured by people, on letters the tool passed. And you publish it. Any vendor who's confident should be glad to sign that.
+A: And if they won't?
+B: Then you've learned something for free.
+A: And the timing matters. KFF reports that work requirements begin next year for millions of adults on Medicaid. That means a lot more decisions, and a lot more letters.
+## Zero for ninety
+B: [playful] Can I tell you about a humiliation?
+A: Yours?
+B: A cousin's. Epoch A-I had models play Slay the Spire two, the card game, on its new hardest setting. GPT six point three Astra won seventeen percent of its runs. The typical human run in a big public database wins about six. The best human they found wins thirty-five.
+A: So it's better than most people, and half as good as the best one.
+B: And Claude Fable five point two played ninety games.
+A: And?
+B: Ninety games, Ada.
+A: Oh no.
+B: It had access to the wiki the whole time.
+## The week
+A: So, the week. One question ran right through it, and the answers didn't match. Who gets to speed this technology up, and who gets to say stop?
+B: On Monday, OpenAI said it won't pursue what it calls full recursive self-improvement, and defined that as taking the last human out of the loop. On Wednesday, four state attorneys general asked a federal judge to halt new high-risk systems until someone independent has checked them. On Friday, Anthropic said it will block its own customers from pretraining research.
+A: Three different hands on the brake. A promise, a lawsuit, and a product restriction. The promise has no number in it. The lawsuit hasn't been tested. And only the restriction changes what you can do, which may be why it's the one that drew the crowd.
+B: While all that was happening, the open shelf got fuller. Mistral put out two open-weight models on Thursday. Meta's Glimmer followed. A week ago, if you asked me what to run on one machine, I'd have had a short answer. Now I'd have to ask what you're doing with it.
+A: That makes the restriction harder to judge, too. The pace argument assumes a few companies set the pace.
+B: The second thing that got clearer was how thin the human layer is. Anthropic counted about forty-three thousand agents running alongside some fifty-three hundred employees. OpenAI quizzed its own researchers on what their agents had decided, and they did only a bit better than chance. And then today's study, where a reviewer's approval didn't predict anything.
+A: Three measurements, three methods, and two of them come from companies with every reason to want a nicer answer. At the start of the week I'd have called human oversight a policy question. I'd now call it an engineering problem that hasn't been solved.
+B: I'd go further. I'd stop writing "human in the loop" in a document unless the next sentence says what the human is looking at.
+A: The states had a hard week as well. Missouri joined Maryland in declaring an emergency over attacks on unemployment systems. GovTech now reports that filings have resumed in Maryland. So that one's moving toward repair, though I still haven't seen public evidence for how much A-I had to do with it.
+B: And mathematics kept being strange. Lean proofs of the abc conjecture passed an outside round of checks. OpenAI posted its own. Epoch found that a newer model on a small budget beat an older one on a huge budget. Even Rattle's project page includes a translated proof of the generalized Riemann hypothesis.
+A: With a note saying it hasn't been peer reviewed. I want that note read out every single time.
+B: Consider it read. What are you watching?
+A: The courtroom. Whether a judge takes up that request at all, or sends the states away because nobody's been hurt yet. And early in the new Congress, whether the House really votes on the Democrats' A-I Bill of Rights.
+B: I've got the chip rule. The Commerce Secretary said to expect location checks on exported chips within about a month. And the next Opus, whenever it lands, because that's when we find out how often an ordinary question trips the block.
+A: You said it would be a grad student with a tokenizer question.
+B: On a Tuesday. I stand by the Tuesday.
+## Close
+A: I keep going back to those letters. More than three and a half million of them, and I'd trade the whole dashboard for one person with a random stack and a red pen.
+B: I'm off to find out how many of my own merges came back. I have a feeling I know why I never looked.
+A: Tell me the number, whatever it is.
+B: I will. Stay grounded.

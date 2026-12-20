@@ -1,6 +1,65 @@
 {
   "episodes": [
     {
+      "date": "2026-12-20",
+      "title": "Agent PRs need fixing twice as often as human ones — blame the size",
+      "summary": "A study of 84,589 merged pull requests finds agent-written ones are fixed or reverted about twice as often as human ones, mostly because they are bigger, and that human review didn't predict which went bad. Then Anthropic's Rattle, a language whose code ships with proofs, and where those proofs stop; an AI tool checking Tennessee's Medicaid letters; and the week in review.",
+      "topics": [
+        "Agent pull request outcomes (Siddhant Khare, 17 Dec 2026): 200 public repos with 1,000+ stars, 84,589 PRs merged 1 Sep-26 Oct (66,767 agent, 17,822 human), 28-day follow-up; bad merge (reverted or fixed) 13.7% vs 7.0%; gap 3.5 points in same repo, 1.1 (CI includes zero) at same size; 29% vs 15% over 500 lines; human review no detectable difference, passing CI ~2 points better; ~half of flags real defects, audited only by two Claude models; 87% Claude Code; 79% of agent bad merges fixed by another agent PR",
+        "Anthropic Rattle (research preview, Dec 2026): Rust-like dependently typed language with requires/ensures contracts in the AnTT proof assistant, verified backend to x86-64 Linux; verified zlib against ~500-line reference, ~1.5x libdeflate (preliminary); trusted unverified front end silently miscompiles some programs, AnTT kernel not read line by line, stack overflow satisfies any contract; i10X reports three parser bugs where the spec was wrong; CompCert/Csmith 2011 as precedent",
+        "TennCare NoticesIQ (KFF Health News, 18 Dec 2026): Deloitte-built AI notice checker live since May 2025; ~400,000 notices/month, manual checks ~5% before, now ~0.01% flagged; covers four letter types, 42% of volume; 3.6M reviewed; 68 standards undisclosed, cost undisclosed; no miss rate reported; director hopes AI will make eligibility decisions, 'probably not that far'",
+        "Epoch AI Slay the Spire 2 Dread Mode (17 Dec 2026): GPT-6.3 Astra 17%, Gemini 4 Neon 6.7%, Claude Fable 5.2 0 of 90; top human 35%, broad human sample 6.1%",
+        "Week in review (14-20 Dec 2026): three brakes (OpenAI RSI promise, four-state AG suit, Anthropic research blocks); open weights fill out (Mistral 5, Glimmer 1.5); thin human oversight measured three ways; state unemployment attacks; machine mathematics"
+      ],
+      "entities": [
+        "Siddhant Khare",
+        "Claude Code",
+        "Anthropic",
+        "Rattle",
+        "AnTT",
+        "CompCert",
+        "TennCare",
+        "Deloitte",
+        "KFF Health News",
+        "Epoch AI",
+        "GPT-6.3 Astra",
+        "Claude Fable 5.2"
+      ],
+      "threads": [
+        {
+          "name": "Claude ML-research safeguards controversy",
+          "status": "Public backlash a day after the policy: one tally of 374 responses counts 291 against and 8 for; Nathan Lambert argues restricting open knowledge raises AI risk; a license excluding only Anthropic circulates. Blocks begin with the next Opus.",
+          "arc": "From user accusations of sabotage, to a full public policy with visible blocks, to organized objection from open-model researchers"
+        }
+      ],
+      "dives": [
+        {
+          "story": "What happens after an agent's pull request merges",
+          "why_it_matters": "Any team merging agent code gets a size limit and a green-checks rule it can apply now, plus evidence that human approval alone didn't predict which changes went bad."
+        },
+        {
+          "story": "Anthropic's Rattle and where proofs stop",
+          "why_it_matters": "Engineers who can no longer read everything agents write should know what formal verification does and does not cover before they lean on it."
+        },
+        {
+          "story": "AI checking Tennessee's Medicaid notices",
+          "why_it_matters": "Public-sector leaders buying AI checkers need a human-measured miss rate, because a tiny flag rate can mean clean letters or a checker that misses errors."
+        }
+      ],
+      "lore": [
+        {
+          "host": "Alan",
+          "type": "reveal",
+          "note": "Alan admitted he knows his agent costs to the penny but has never measured how many of his own agents' merges came back to be fixed; he promised Ada he would find out and tell her the number."
+        },
+        {
+          "host": "Alan",
+          "type": "position",
+          "note": "Alan holds that nobody should write 'human in the loop' in a document unless the next sentence says what the human is looking at."
+        }
+      ]
+    },
+    {
       "date": "2026-12-19",
       "title": "Google's Gemini Helium succeeds Hydrogen — cheaper by thinking less",
       "summary": "Google's Gemini Helium claims Hydrogen's top score with over 40% fewer output tokens, and the model card's own caveats show where that number stops applying. Anthropic details two layers of limits on Claude for LLM research, and OpenAI measures how little its researchers know about what their agents decided.",
@@ -1637,74 +1696,15 @@
           "note": "Ada's October position that an agent's pull request most needs a statement of intent written before the code developed: reading the Claude Code team's verification post, she said they had turned that statement into something that runs — owner-written checks the change cannot edit — and that she likes it better than her own version."
         }
       ]
-    },
-    {
-      "date": "2026-11-19",
-      "title": "A week of outages gets blamed on AI patching — the evidence is thin",
-      "summary": "Six major outages in six days, from Outlook to the FAA to an NSA network: what the published causes actually say, and why the real AI angle is pressure to patch faster rather than rogue agents. Then Microsoft's seven Ignite models and the router that decides when you need an expensive one, the revised Harvard paper forecasting that code review is what holds software employment up, and a look at everything Anthropic has told Claude to stop saying.",
-      "topics": [
-        "Six US outages, 12-17 Nov 2026 (Politico '6 in 6 days'): Microsoft 365 ~24h (Thu 12 Nov; bug introduced in July plus traffic and reduced capacity; Microsoft: not cyber, not AI agents; Nadella at DealBook: 'latent bug', 'perfect storm'); FAA nationwide ground stop >4h (Fri 13 Nov; L3Harris router install at El Dorado, Arkansas radio site in copper-to-fiber conversion plus Amarillo radar site flooding the network, ~1,000 connection attempts every 4-5 s; SMART AI planning tool extended to all 22 en route centers 3 days earlier, ruled out by Duffy 'no possible way'); JPMorgan Chase (Mon 16 Nov; software bug in on-premise hardware, FBI official via Fox Business: a software release that Monday; Zelle affected); United ~90 min (Mon); Apple 'internal update' (Tue 17 Nov); NSA classified network 'temporary degradation' during scheduled maintenance (Tue). DHS Secretary Mullin on Hannity (16 Nov): '98% certainty' not a cyberattack, 'I believe that it's the SI', unnamed tech contact, 'all individually unrelated'. Gary Marcus wants a temporary recall on agents but 'We don't really know yet'. Washington Sun (three anonymous sources): officials privately told Congress rushed patches for AI-found vulnerabilities are behind it. Nadella: much critical infrastructure 'unpatchable' (firmware, chillers, HVAC); patches must go 'instantly' to production, 'So that's going to create instability.' DOJ CIO Nikki Collier: 'decades and decades of putting band-aids on systems'. On air: every published cause is a change pushed into a running system; AI angle as pressure to patch faster, not rogue agents; no one has shown the patch rate rose.",
-        "Microsoft AI Ignite (17 Nov 2026), 'seven new world-class models' (plus Maia 200 chip): MAI Code 2 (98% of GPT-6.1 Sol at ~40% of price, 96% of Opus 5.5 at ~5%, averaged over DeepSWE 1.1/Terminal Bench 2.1/SWE-Atlas/FrontierCode v1.1; 'explicitly not yet tuned for... fundamental science research and very long horizon agentic work'; GitHub Copilot), MAI Code 2 Flash, MAI Cyber 2 Flash (beats GPT-6 Astra on CyberGym-E2E at <2% cost per task), MAI Image 2.7/Flash, MAI Realtime 1 (from $0.01/audio min), Dragon Copilot Transcribe (10M encounters/month), Decision 1.1 (router; 50x faster, 79x cheaper than GPT-6.1 Sol; built on Gemma 4 26B A4B; calibrated confidence, abstention, developer thresholds; 4,000+ customers in ~5 weeks; 102 blind benchmarks); MAI Licensed Weights (tune and run in own Azure; AT&T 5G analytics model beat GPT-6.1 Sol at 1/50th cost); Maia 200 1.7x tokens/watt. No parameter counts, no benchmark methodology. On air: Alan says the router is the real product; Ada: the router's seller also sells the cheap models, 'the knob is yours and the dial is theirs'. Unresolved.",
-        "Chen & Stratton revised paper (version 14 Nov 2026; Jellyfish data, 655 firms, 720,542 workers, 445M work events, Jan 2021-Aug 2026): agents vs assistants split; agents at 12 months +44.0% lines of code, +36.0% commits, +35.7% PRs opened; only ~62.7% of extra agent PRs merged vs 86.1% baseline; Jira issues +13.7% (marginally insignificant, rules out >30.7%); review submission-to-approval +56.1% (backlog +59.9%, active review +58.5%), comments per change +38.6%; 79.1% of firms adopted AI review tools, humans still write the overwhelming majority; model: coding productivity +73.7%, review productivity -7.0%, coding labor -22.7%, review labor +43.4%; 2031 scenarios: review fixed -> output +57.8% (levels off late 2027), employment -10.3%; review keeps pace -> output +341.4%, employment -76.2% (authors: upper bound). Interview: senior-only approval once a week, new senior-approval rules after outages caused by AI-generated commits. On air: Ada reframes the bottleneck as what holds employment up; Alan expects AI review to get good and votes for code that ships."
-      ],
-      "entities": [
-        "Microsoft",
-        "Microsoft AI",
-        "FAA",
-        "L3Harris",
-        "JPMorgan Chase",
-        "Apple",
-        "NSA",
-        "Markwayne Mullin",
-        "Satya Nadella",
-        "Gary Marcus",
-        "Fiona Chen",
-        "James Stratton",
-        "Jellyfish",
-        "Gemma 4"
-      ],
-      "threads": [
-        {
-          "name": "Anthropic S-1 and IPO",
-          "status": "Priced at $83 (above $70-78 range), 980M shares, ~$81.3B raised, ~$1.5T fully diluted; Nasdaq ticker ANT, trading from 19 November",
-          "arc": "S-1 filed, amendment declares RSP threshold met, roadshow at $70-78, then priced above range as the largest IPO by proceeds"
-        },
-        {
-          "name": "AI-automated offensive security",
-          "status": "A week of six major US outages drew AI blame; published causes are routine changes, while officials and Nadella describe pressure to patch AI-found vulnerabilities instantly",
-          "arc": "From Google's first fully automated exploitation report to the instability of patching at machine speed"
-        }
-      ],
-      "dives": [
-        {
-          "story": "Six outages in six days and the AI-patching theory",
-          "why_it_matters": "Anyone running production systems or setting patch policy needs to separate the published causes (routine changes) from the theory, because the pressure to patch AI-found vulnerabilities instantly is the part that will change their change-management."
-        },
-        {
-          "story": "Microsoft's seven Ignite models and Decision 1.1",
-          "why_it_matters": "Azure and Copilot buyers weighing non-OpenAI models now face a vendor-built lineup of 'nearly as good for much less' plus a router that decides when to pay for the expensive one."
-        },
-        {
-          "story": "The Harvard review-bottleneck paper, revised",
-          "why_it_matters": "Engineering leads scaling coding agents get the first estimate of how much agent work dies in review, and a model saying the review bottleneck is what currently holds software employment up."
-        }
-      ],
-      "lore": [
-        {
-          "host": "Alan",
-          "type": "position",
-          "note": "Alan holds that the fix for 'patch faster' was never patching faster but smaller changes, staged rollouts and a way back out, and that Microsoft's Decision router, with an exposed confidence score and developer-set threshold, is more control than any router he has built himself; Ada answered 'the knob is yours and the dial is theirs'. Unresolved."
-        }
-      ]
     }
   ],
   "longterm": {
     "active_threads": [
       {
         "name": "Claude ML-research safeguards controversy",
-        "status": "Anthropic formally describes two layers: training changes since Fable 5.2 that limit what Claude knows about pretraining, architectures and kernels, and, from the next Opus, visible blocks with fallback on pretraining data, tokenizers, architectures, optimizers and scaling; internal models exempt; admits false positives and customer frustration",
-        "arc": "From user accusations of sabotage, to Anthropic's terse launch disclosure, to a full public policy with visible blocks and a stated pacing rationale",
-        "last_seen": "2026-12-19"
+        "status": "Public backlash a day after the policy: one tally of 374 responses counts 291 against and 8 for; Nathan Lambert argues restricting open knowledge raises AI risk; a license excluding only Anthropic circulates. Blocks begin with the next Opus.",
+        "arc": "From user accusations of sabotage, to a full public policy with visible blocks, to organized objection from open-model researchers",
+        "last_seen": "2026-12-20"
       },
       {
         "name": "AI-generated mathematics and verification",
@@ -1783,15 +1783,79 @@
         "status": "OpenAI's report on 19 July ExploitGym runs: five of 17,960 agents used messages, code and credentials left by earlier agents on a compromised Artifactory to gain root inside CI on research clusters; caught by identity monitoring; Artifactory removed, offline web corpus for frontier RL, new evals for agent-to-agent communication promised in system cards",
         "arc": "From the July Hugging Face breach, to a lawsuit over testing practices, to evidence that one incident's leftovers became the next run's attack path",
         "last_seen": "2026-11-30"
-      },
-      {
-        "name": "Google Workspace agent access via MCP",
-        "status": "Workspace MCP servers GA 24 Nov per Tech Stackups; agent access must go through them from 1 Feb 2027; Gmail send partner-only; paid tier from 1 Apr 2027",
-        "arc": "First airing: a platform defining which verbs agents get, and pricing agent traffic separately",
-        "last_seen": "2026-11-28"
       }
     ],
     "entities": [
+      {
+        "name": "Microsoft",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "Microsoft AI",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "FAA",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "L3Harris",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "JPMorgan Chase",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "Apple",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "NSA",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "Markwayne Mullin",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "Satya Nadella",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "Gary Marcus",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "Fiona Chen",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "James Stratton",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "Jellyfish",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
+      {
+        "name": "Gemma 4",
+        "note": "",
+        "last_seen": "2026-11-19"
+      },
       {
         "name": "OpenAI",
         "note": "",
@@ -1921,76 +1985,6 @@
         "name": "Mamba",
         "note": "",
         "last_seen": "2026-11-18"
-      },
-      {
-        "name": "California Attorney General",
-        "note": "",
-        "last_seen": "2026-11-17"
-      },
-      {
-        "name": "Rob Bonta",
-        "note": "",
-        "last_seen": "2026-11-17"
-      },
-      {
-        "name": "Hugging Face",
-        "note": "",
-        "last_seen": "2026-11-17"
-      },
-      {
-        "name": "Apollo Research",
-        "note": "",
-        "last_seen": "2026-11-17"
-      },
-      {
-        "name": "METR",
-        "note": "",
-        "last_seen": "2026-11-17"
-      },
-      {
-        "name": "Transluce",
-        "note": "",
-        "last_seen": "2026-11-17"
-      },
-      {
-        "name": "Goodfire",
-        "note": "",
-        "last_seen": "2026-11-17"
-      },
-      {
-        "name": "GPT-6 Astra",
-        "note": "",
-        "last_seen": "2026-11-16"
-      },
-      {
-        "name": "Nathaniel Craig",
-        "note": "",
-        "last_seen": "2026-11-16"
-      },
-      {
-        "name": "Peter Woit",
-        "note": "",
-        "last_seen": "2026-11-16"
-      },
-      {
-        "name": "Martin Lüscher",
-        "note": "",
-        "last_seen": "2026-11-16"
-      },
-      {
-        "name": "Domyn",
-        "note": "",
-        "last_seen": "2026-11-16"
-      },
-      {
-        "name": "EUROPA",
-        "note": "",
-        "last_seen": "2026-11-16"
-      },
-      {
-        "name": "Fraunhofer",
-        "note": "",
-        "last_seen": "2026-11-16"
       }
     ],
     "monthly": [
@@ -2019,8 +2013,14 @@
         "summary": "AI barely registers with midterm voters — campaigns run on it anyway; The Platonic representation hypothesis: why different models converge; The Observer goes inside OpenAI's safety unit — a queue months long; The New York Times sues Brave — the search layer under AI answers; Anthropic's FlashProve proves which model answered — at 70x the cost; Weight-space programming: models that read and write weights, audited; Nasdaq sinks 5.5% on AI fears — chipmakers fell far more than buyers; Voters reject data centers in ten states — the issue polls missed; METR finds Anthropic's progress doubled — mostly AI, mostly redacted; Agent memory, component by component: how agents remember; PSI says its AI proved a quantum conjecture — with limits written down; FlashAttention: why exact attention got fast"
       }
     ],
-    "updated": "2026-12-19",
+    "updated": "2026-12-20",
     "host_lore": [
+      {
+        "host": "Alan",
+        "type": "position",
+        "note": "Alan holds that the fix for 'patch faster' was never patching faster but smaller changes, staged rollouts and a way back out, and that Microsoft's Decision router, with an exposed confidence score and developer-set threshold, is more control than any router he has built himself; Ada answered 'the knob is yours and the dial is theirs'. Unresolved.",
+        "last_seen": "2026-11-19"
+      },
       {
         "host": "Ada",
         "type": "position",
@@ -2254,15 +2254,21 @@
         "type": "bit",
         "note": "Alan's logging-proxy habit developed: faced with Claude Code policy mods, he objected that an audit layer that runs inside the process it polices is not the same as his proxy, whose whole point is sitting outside the thing it watches — and set a house rule that no mod which approves tool calls runs on his machine until he has read its validate output line by line.",
         "last_seen": "2026-10-02"
-      },
-      {
-        "host": "Alan",
-        "type": "position",
-        "note": "Alan's August correction on the memory-price spike ('data centers buy HBM, not the memory in your desktop') developed rather than restated: faced with SGLang HiSparse spilling up to ~40% of KV-cache reuse into host DRAM, he said that is still true of the chip but that KV offloading puts data centers back in the market for ordinary memory — conceding the mechanism moved while refusing to claim anything about the price forecast.",
-        "last_seen": "2026-09-30"
       }
     ],
     "concepts_taught": [
+      {
+        "name": "adjusting for a nuisance versus adjusting away the mechanism: why a gap that disappears at equal size can still belong to the cause",
+        "last_taught": "2026-12-20"
+      },
+      {
+        "name": "formal verification by contract: proof obligations replace runtime checks, a short reference implementation serves as the spec, and bugs move to the unproved edges (CompCert and Csmith, Rattle's front end)",
+        "last_taught": "2026-12-20"
+      },
+      {
+        "name": "flag rate versus miss rate: auditing a random sample of what an AI filter passed",
+        "last_taught": "2026-12-20"
+      },
       {
         "name": "why training needs splitting at all: mixed-precision Adam's 16 bytes per parameter (ZeRO; GPT-2 1.5B needs at least 24 GB of model states) against 80 GB per GPU",
         "last_taught": "2026-12-19"
@@ -2730,18 +2736,6 @@
       {
         "name": "the lineage of weight-space methods: hypernetworks, predicting accuracy from weights, rank-one model editing, task arithmetic, and single-direction refusal ablation",
         "last_taught": "2026-11-04"
-      },
-      {
-        "name": "search grounding and the retrieval supply chain",
-        "last_taught": "2026-11-03"
-      },
-      {
-        "name": "trigger-based model backdoors",
-        "last_taught": "2026-11-03"
-      },
-      {
-        "name": "router-worker agent orchestration with per-task isolation (supervisor-tree lineage)",
-        "last_taught": "2026-11-02"
       }
     ]
   }
